@@ -1,0 +1,26 @@
+{
+  "rows": 2,
+  "cols": 3,
+  "time_step": 1,
+  "control": {"policy": "round_robin", "pattern": "straight_first", "first": 1, "second": 1},
+  "lane_capacity": [2, 2, 2],
+  "edge_capacities": {
+    "0,0->0,1": [2, 1, 2]
+  },
+  "intersections": {
+    "0,0": {
+      "patterns": [
+        [[false, false, false], [false, false, false], [true, true, true], [false, false, false]]
+      ],
+      "durations": [1]
+    }
+  },
+  "vehicles": [
+    {"id": "A", "start": "W0", "destination": "E0", "path": ["0,0->0,1", "0,1->0,2"], "spawn_time": 0},
+    {"id": "B", "start": "W0", "destination": "E0", "path": ["0,0->0,1", "0,1->0,2"], "spawn_time": 0},
+    {"id": "C", "start": "W0", "destination": "E0", "path": ["0,0->0,1", "0,1->0,2"], "spawn_time": 0},
+    {"id": "D", "start": "N1", "destination": "E1", "path": ["0,1->1,1", "1,1->1,2"], "spawn_time": 0.5},
+    {"id": "E", "start": "E1", "destination": "S1", "path": ["1,2->1,1"], "spawn_time": 0},
+    {"id": "F", "start": "S0", "destination": "W1", "path": [], "spawn_time": 2}
+  ]
+}

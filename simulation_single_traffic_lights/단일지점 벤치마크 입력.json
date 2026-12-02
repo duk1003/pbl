@@ -1,0 +1,2198 @@
+{
+  "random_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "cases": [
+    {
+      "id": "01",
+      "name": "차량 한 대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "02",
+      "name": "한 대씩 분산 진입",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 2,
+                "direction": "E",
+                "turn": "L",
+                "id": "V02"
+              },
+              {
+                "step": 3,
+                "direction": "S",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "L",
+                "id": "V04"
+              },
+              {
+                "step": 5,
+                "direction": "N",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "S",
+                "id": "V06"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "03",
+      "name": "한 차로에 8대 동시 진입",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V08"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "04",
+      "name": "마주 보는 직진 8대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V08"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "05",
+      "name": "서로 교차하는 직진 8대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V08"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "06",
+      "name": "네 방향 직진 12대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "07",
+      "name": "네 방향 좌회전만 8대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "L",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "L",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "L",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "L",
+                "id": "V08"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "08",
+      "name": "한 방향 직진과 좌회전 10대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V09"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V10"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "09",
+      "name": "네 방향 직진과 좌회전 16대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "L",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V09"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V11"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "L",
+                "id": "V13"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V14"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "L",
+                "id": "V15"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V16"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "name": "반대 방향 좌회전과 직진 경합",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 3,
+                "direction": "S",
+                "turn": "L",
+                "id": "V09"
+              },
+              {
+                "step": 3,
+                "direction": "N",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 3,
+                "direction": "S",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 5,
+                "direction": "N",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 5,
+                "direction": "S",
+                "turn": "L",
+                "id": "V13"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "11",
+      "name": "북쪽 쏠림과 남쪽 직진",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 2,
+                "direction": "N",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 2,
+                "direction": "N",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 2,
+                "direction": "S",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 3,
+                "direction": "N",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 4,
+                "direction": "N",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 4,
+                "direction": "N",
+                "turn": "L",
+                "id": "V12"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "S",
+                "id": "V13"
+              },
+              {
+                "step": 6,
+                "direction": "S",
+                "turn": "S",
+                "id": "V14"
+              },
+              {
+                "step": 6,
+                "direction": "N",
+                "turn": "S",
+                "id": "V15"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "12",
+      "name": "남북과 동서 직진의 교대 진입",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 2,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 2,
+                "direction": "W",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 3,
+                "direction": "N",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 3,
+                "direction": "S",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 4,
+                "direction": "E",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 5,
+                "direction": "N",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 5,
+                "direction": "S",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 6,
+                "direction": "W",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 7,
+                "direction": "N",
+                "turn": "S",
+                "id": "V13"
+              },
+              {
+                "step": 7,
+                "direction": "S",
+                "turn": "S",
+                "id": "V14"
+              },
+              {
+                "step": 8,
+                "direction": "E",
+                "turn": "S",
+                "id": "V15"
+              },
+              {
+                "step": 8,
+                "direction": "W",
+                "turn": "S",
+                "id": "V16"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "13",
+      "name": "직진과 좌회전의 두 차례 집중 진입",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "L",
+                "id": "V04"
+              },
+              {
+                "step": 2,
+                "direction": "S",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 2,
+                "direction": "N",
+                "turn": "L",
+                "id": "V06"
+              },
+              {
+                "step": 2,
+                "direction": "W",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 7,
+                "direction": "W",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 7,
+                "direction": "W",
+                "turn": "L",
+                "id": "V09"
+              },
+              {
+                "step": 7,
+                "direction": "E",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 7,
+                "direction": "E",
+                "turn": "L",
+                "id": "V11"
+              },
+              {
+                "step": 8,
+                "direction": "N",
+                "turn": "L",
+                "id": "V12"
+              },
+              {
+                "step": 8,
+                "direction": "N",
+                "turn": "S",
+                "id": "V13"
+              },
+              {
+                "step": 8,
+                "direction": "S",
+                "turn": "S",
+                "id": "V14"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "14",
+      "name": "20단계 이후 첫 진입",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 20,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 20,
+                "direction": "S",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 21,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 21,
+                "direction": "W",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 23,
+                "direction": "S",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 23,
+                "direction": "S",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 23,
+                "direction": "N",
+                "turn": "L",
+                "id": "V07"
+              },
+              {
+                "step": 28,
+                "direction": "E",
+                "turn": "S",
+                "id": "V08"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "15",
+      "name": "세 차례 방향별 집중 진입",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V03"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "L",
+                "id": "V06"
+              },
+              {
+                "step": 3,
+                "direction": "W",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 6,
+                "direction": "S",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 6,
+                "direction": "S",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 6,
+                "direction": "N",
+                "turn": "L",
+                "id": "V10"
+              },
+              {
+                "step": 6,
+                "direction": "N",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 9,
+                "direction": "W",
+                "turn": "L",
+                "id": "V12"
+              },
+              {
+                "step": 9,
+                "direction": "W",
+                "turn": "S",
+                "id": "V13"
+              },
+              {
+                "step": 9,
+                "direction": "E",
+                "turn": "S",
+                "id": "V14"
+              },
+              {
+                "step": 9,
+                "direction": "E",
+                "turn": "L",
+                "id": "V15"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "16",
+      "name": "균등 확률 혼합 24대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 9,
+                "direction": "E",
+                "turn": "L",
+                "id": "V01"
+              },
+              {
+                "step": 7,
+                "direction": "S",
+                "turn": "L",
+                "id": "V02"
+              },
+              {
+                "step": 8,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 4,
+                "direction": "E",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 7,
+                "direction": "N",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 9,
+                "direction": "E",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "L",
+                "id": "V07"
+              },
+              {
+                "step": 7,
+                "direction": "E",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 4,
+                "direction": "N",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V10"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 6,
+                "direction": "S",
+                "turn": "S",
+                "id": "V13"
+              },
+              {
+                "step": 4,
+                "direction": "N",
+                "turn": "S",
+                "id": "V14"
+              },
+              {
+                "step": 9,
+                "direction": "S",
+                "turn": "S",
+                "id": "V15"
+              },
+              {
+                "step": 7,
+                "direction": "S",
+                "turn": "S",
+                "id": "V16"
+              },
+              {
+                "step": 8,
+                "direction": "W",
+                "turn": "L",
+                "id": "V17"
+              },
+              {
+                "step": 2,
+                "direction": "W",
+                "turn": "L",
+                "id": "V18"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V19"
+              },
+              {
+                "step": 8,
+                "direction": "W",
+                "turn": "S",
+                "id": "V20"
+              },
+              {
+                "step": 2,
+                "direction": "S",
+                "turn": "S",
+                "id": "V21"
+              },
+              {
+                "step": 7,
+                "direction": "E",
+                "turn": "S",
+                "id": "V22"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "S",
+                "id": "V23"
+              },
+              {
+                "step": 2,
+                "direction": "E",
+                "turn": "S",
+                "id": "V24"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "17",
+      "name": "북쪽과 동쪽 우세 혼합 24대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 4,
+                "direction": "E",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 4,
+                "direction": "E",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 2,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "L",
+                "id": "V04"
+              },
+              {
+                "step": 8,
+                "direction": "E",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 2,
+                "direction": "E",
+                "turn": "L",
+                "id": "V06"
+              },
+              {
+                "step": 8,
+                "direction": "E",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "L",
+                "id": "V08"
+              },
+              {
+                "step": 9,
+                "direction": "E",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "L",
+                "id": "V10"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V11"
+              },
+              {
+                "step": 2,
+                "direction": "N",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 8,
+                "direction": "W",
+                "turn": "L",
+                "id": "V13"
+              },
+              {
+                "step": 8,
+                "direction": "E",
+                "turn": "S",
+                "id": "V14"
+              },
+              {
+                "step": 2,
+                "direction": "W",
+                "turn": "L",
+                "id": "V15"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "L",
+                "id": "V16"
+              },
+              {
+                "step": 9,
+                "direction": "W",
+                "turn": "L",
+                "id": "V17"
+              },
+              {
+                "step": 8,
+                "direction": "E",
+                "turn": "S",
+                "id": "V18"
+              },
+              {
+                "step": 6,
+                "direction": "N",
+                "turn": "S",
+                "id": "V19"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "S",
+                "id": "V20"
+              },
+              {
+                "step": 7,
+                "direction": "N",
+                "turn": "L",
+                "id": "V21"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "L",
+                "id": "V22"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V23"
+              },
+              {
+                "step": 9,
+                "direction": "E",
+                "turn": "S",
+                "id": "V24"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "18",
+      "name": "진입 기록 행 순서 섞기",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "L",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 4,
+                "direction": "E",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 2,
+                "direction": "W",
+                "turn": "L",
+                "id": "V07"
+              },
+              {
+                "step": 2,
+                "direction": "E",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 1,
+                "direction": "S",
+                "turn": "L",
+                "id": "V09"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 3,
+                "direction": "N",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 3,
+                "direction": "N",
+                "turn": "L",
+                "id": "V12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "19",
+      "name": "긴 공백 뒤 재진입",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 2,
+                "direction": "S",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 2,
+                "direction": "W",
+                "turn": "L",
+                "id": "V06"
+              },
+              {
+                "step": 12,
+                "direction": "N",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 12,
+                "direction": "S",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 14,
+                "direction": "E",
+                "turn": "L",
+                "id": "V09"
+              },
+              {
+                "step": 14,
+                "direction": "E",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 14,
+                "direction": "W",
+                "turn": "L",
+                "id": "V11"
+              },
+              {
+                "step": 14,
+                "direction": "W",
+                "turn": "S",
+                "id": "V12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "20",
+      "name": "좌회전 비중이 높은 혼합 24대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "cross",
+            "arrivals": [
+              {
+                "step": 2,
+                "direction": "N",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 7,
+                "direction": "N",
+                "turn": "L",
+                "id": "V02"
+              },
+              {
+                "step": 3,
+                "direction": "W",
+                "turn": "L",
+                "id": "V03"
+              },
+              {
+                "step": 7,
+                "direction": "N",
+                "turn": "L",
+                "id": "V04"
+              },
+              {
+                "step": 6,
+                "direction": "N",
+                "turn": "L",
+                "id": "V05"
+              },
+              {
+                "step": 7,
+                "direction": "N",
+                "turn": "L",
+                "id": "V06"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 4,
+                "direction": "S",
+                "turn": "L",
+                "id": "V08"
+              },
+              {
+                "step": 3,
+                "direction": "E",
+                "turn": "L",
+                "id": "V09"
+              },
+              {
+                "step": 8,
+                "direction": "S",
+                "turn": "L",
+                "id": "V10"
+              },
+              {
+                "step": 1,
+                "direction": "N",
+                "turn": "L",
+                "id": "V11"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 8,
+                "direction": "N",
+                "turn": "L",
+                "id": "V13"
+              },
+              {
+                "step": 8,
+                "direction": "E",
+                "turn": "L",
+                "id": "V14"
+              },
+              {
+                "step": 3,
+                "direction": "W",
+                "turn": "S",
+                "id": "V15"
+              },
+              {
+                "step": 5,
+                "direction": "N",
+                "turn": "L",
+                "id": "V16"
+              },
+              {
+                "step": 3,
+                "direction": "N",
+                "turn": "L",
+                "id": "V17"
+              },
+              {
+                "step": 7,
+                "direction": "S",
+                "turn": "L",
+                "id": "V18"
+              },
+              {
+                "step": 7,
+                "direction": "N",
+                "turn": "L",
+                "id": "V19"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "L",
+                "id": "V20"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "L",
+                "id": "V21"
+              },
+              {
+                "step": 7,
+                "direction": "W",
+                "turn": "L",
+                "id": "V22"
+              },
+              {
+                "step": 3,
+                "direction": "N",
+                "turn": "S",
+                "id": "V23"
+              },
+              {
+                "step": 8,
+                "direction": "E",
+                "turn": "S",
+                "id": "V24"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "21",
+      "name": "직선 양방향 동시 진입 12대",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "line",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "22",
+      "name": "직선 한 방향에 12대 집중",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "line",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "23",
+      "name": "직선 양방향 수요 불균형",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "line",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 1,
+                "direction": "W",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 2,
+                "direction": "E",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 2,
+                "direction": "E",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 2,
+                "direction": "W",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 4,
+                "direction": "E",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 4,
+                "direction": "W",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 7,
+                "direction": "W",
+                "turn": "S",
+                "id": "V13"
+              },
+              {
+                "step": 7,
+                "direction": "W",
+                "turn": "S",
+                "id": "V14"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "24",
+      "name": "직선 양방향 진입 시차",
+      "scenario": {
+        "nodes": [
+          {
+            "type": "line",
+            "arrivals": [
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V01"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V02"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V03"
+              },
+              {
+                "step": 1,
+                "direction": "E",
+                "turn": "S",
+                "id": "V04"
+              },
+              {
+                "step": 3,
+                "direction": "W",
+                "turn": "S",
+                "id": "V05"
+              },
+              {
+                "step": 3,
+                "direction": "W",
+                "turn": "S",
+                "id": "V06"
+              },
+              {
+                "step": 3,
+                "direction": "W",
+                "turn": "S",
+                "id": "V07"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "S",
+                "id": "V08"
+              },
+              {
+                "step": 6,
+                "direction": "E",
+                "turn": "S",
+                "id": "V09"
+              },
+              {
+                "step": 6,
+                "direction": "W",
+                "turn": "S",
+                "id": "V10"
+              },
+              {
+                "step": 6,
+                "direction": "W",
+                "turn": "S",
+                "id": "V11"
+              },
+              {
+                "step": 10,
+                "direction": "W",
+                "turn": "S",
+                "id": "V12"
+              },
+              {
+                "step": 10,
+                "direction": "W",
+                "turn": "S",
+                "id": "V13"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

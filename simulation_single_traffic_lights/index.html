@@ -1,0 +1,406 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="traffic-simulator" content="single"><title>도로 시뮬레이터</title>
+<style>
+#lane-settings{border:1px solid #d8ddd4;border-radius:8px;margin:0;padding:8px 10px 10px}
+#lane-settings legend{font-size:13px;font-weight:650}
+.lane-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lane-fields label{margin:0}
+.lane-fields input{width:100%;font:inherit;padding:4px;border:1px solid #cbd3cb;border-radius:6px}
+#comparison table{table-layout:fixed;font-variant-numeric:tabular-nums}#comparison th:first-child{text-align:left}#comparison th[scope="col"]{color:#315c54}#comparison th,#comparison td{overflow-wrap:anywhere}
+*{box-sizing:border-box}body{margin:0;color:#172e30;background:#f5f5ef;font:15px/1.55 Inter,"Malgun Gothic",sans-serif;word-break:keep-all}main{max-width:1240px;margin:auto;padding:34px clamp(16px,4vw,64px) 56px}header{display:flex;align-items:center;gap:16px;border-bottom:2px solid #244443;padding-bottom:22px;margin-bottom:24px}header svg{background:#244443;border-radius:11px;padding:8px}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.065em;line-height:1.2}h2{font-size:18px;letter-spacing:-.045em}h2:before{content:"";display:inline-block;width:6px;height:15px;border-radius:2px;background:#dd9b61;margin-right:9px;vertical-align:-1px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:18px;align-items:start}.card{background:#fffefa;border:1px solid #d6dbd3;border-radius:16px;padding:20px;min-width:0}.bar,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tools{justify-content:flex-start}#clock{font:600 13px/1.5 monospace;color:#315c54;background:#e7efe7;padding:6px 10px;border-radius:6px}#roads{display:flex;overflow:auto;background:#e5ebdf;border-radius:10px;margin:16px 0}.tile{min-width:min(290px,100%);flex:1 0 0}.tile:only-child{max-width:480px;margin:auto}.tile strong{display:block;padding:8px 12px;color:#465c50;font-size:12px}.tile canvas{display:block;width:100%;aspect-ratio:1}#counts{font-size:13px;color:#415b55;margin-bottom:14px;overflow-wrap:anywhere}button,select{font:inherit;border:1px solid #cbd3cb;background:#fffefa;color:inherit;border-radius:8px;padding:8px 12px;cursor:pointer}button:hover:not(:disabled){border-color:#507669;background:#eff3ed}#play,#apply{background:#214e43;color:white;border-color:#214e43}#play:hover,#apply:hover{background:#326555}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #66a891;outline-offset:2px}aside{display:grid;gap:14px}.hint,small{display:block;color:#5c6963;font-size:13px;margin:10px 0}details{border:1px solid #d8ddd4;border-radius:8px;padding:10px 12px;margin:12px 0;background:#f6f7f1}summary{cursor:pointer;font-weight:650}label{display:block;font-size:13px;margin:12px 0 5px}textarea{display:block;width:100%;height:94px;resize:vertical;border:1px solid #c9d1c8;border-radius:6px;padding:8px;font:14px/1.5 monospace}select{padding:4px}.remove{margin-top:10px;color:#904136}#error{color:#963c33}#log{max-height:200px;overflow:auto;font-size:13px}#log div{padding:8px 0;border-bottom:1px solid #e1e5dd}#log:empty:after{content:"진행한 단계가 없습니다.";display:block;color:#68766e;margin-top:9px}@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding-top:18px}.card{padding:15px}}
+.phase-list{display:flex;gap:5px;flex-wrap:wrap;padding:8px;background:#f4f6ee}.phase-list span{padding:3px 7px;border-radius:5px;background:#e3e6df;color:#47534e;font-size:12px;font-weight:650}.phase-list .permitted{background:#174d39;color:#daffe9}#metrics{margin-top:22px;border-top:1px solid #d6dbd3;padding-top:18px}#metrics dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px}#metrics dl div{background:#eef2ec;padding:10px;border-radius:8px}#metrics dt,#metrics th{font-size:12px}#metrics dd{margin:4px 0 0;font-weight:700}#metrics table{width:100%;text-align:right;border-collapse:collapse}#metrics td,#metrics th{padding:5px;border-bottom:1px solid #ddd}#metrics summary{font-size:13px}</style><main><header><svg width="48" height="48" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 0v32M23 0v32M0 9h32M0 23h32" fill="none" stroke="#b6dfb8" stroke-width="2"/><circle cx="23" cy="9" r="4" fill="#efb679"/></svg><h1>도로 시뮬레이터</h1></header>
+<div class="layout"><section class="card"><div class="bar"><h2>도로 지도</h2><strong id="clock"></strong></div><div id="roads"></div><p id="counts"></p><div class="tools"><button id="play" disabled>자동 재생</button><button id="step" disabled>한 단계 진행</button><button id="reset">처음으로</button></div><section id="metrics"><h2>교통 성능 평가</h2><div id="comparison"></div><details id="live-metrics"><summary>지도 재생 중 성능</summary><div id="live-values"></div></details><small>시간 단위는 단계입니다. 차량별 지표는 여정을 마친 차량 기준입니다. 지체는 실제 소요 단계에서 지점당 1단계의 자유 통행 시간을 뺀 값입니다. 연속 대기는 정지 1회로 셉니다. 처리량은 차량이 지점을 통과할 때마다 1회로 집계합니다.</small></section></section>
+<aside><section class="card"><h2>도로 구성</h2>
+<fieldset id="lane-settings">
+<legend>방향별 차로 수 · 네 방향 공통</legend>
+<div class="lane-fields">
+<label>좌회전 <input id="lanes-L" type="number" min="0" step="1" value="1" required></label>
+<label>직진 <input id="lanes-S" type="number" min="0" step="1" value="1" required></label>
+<label>우회전 <input id="lanes-R" type="number" min="0" step="1" value="1" required></label>
+<label>직진·좌회전 공용 <input id="lanes-LS" type="number" min="0" step="1" value="1" required></label>
+</div>
+</fieldset>
+<label>신호 제어 <select id="control">
+<option value="legacy">기존 제어</option><option value="pattern" selected>v1.1 패턴 제어</option>
+</select></label>
+<small id="control-hint"></small>
+<small id="right-turn-hint"></small>
+<div id="pattern-settings">
+<label>신호 패턴 <select id="pattern">
+<option value="straight_first">직진 → 동시 → 전체 적색</option>
+<option value="combined_first">동시 → 직진 → 전체 적색</option>
+<option value="separate">직진 → 좌회전 전용 → 전체 적색</option>
+</select></label>
+<label>첫 구간 길이 (단계) <input id="first" type="number" min="1" max="60" value="1" required></label>
+<label>두 번째 구간 길이 (단계) <input id="second" type="number" min="1" max="60" value="1" required></label>
+</div>
+<label>신호 생성 방식 <select id="mode"><option value="fifo">FIFO</option><option value="greedy">Greedy</option><option value="round_robin">고정 순환 (동·서·남·북)</option><option id="dp-option" value="dp">DP (단일 지점)</option><option id="shared-dp-option" value="dp_shared">공용 차로 DP</option></select></label>
+<small id="algorithm-hint"></small>
+<div id="editor"></div><div class="tools"><button id="add">+ 지점 추가</button><button id="apply">설정 적용</button></div>
+<small id="file-help" style="display:none">실행 중인 서버에 접속하세요. <a href="http://127.0.0.1:8765/">단일 신호등 시뮬레이터 열기</a></small>
+<p id="error" role="alert"></p></section><section class="card"><h2>이동 기록</h2><div id="log"></div></section></aside></div></main>
+<script>
+const $=id=>document.getElementById(id),names=['N','S','E','W'];
+const algorithms={fifo:'FIFO',greedy:'Greedy',round_robin:'고정 순환',dp:'DP',dp_shared:'공용 차로 DP'};
+const turns=['L','S','R'],turnLabels=['좌회전','직진','우회전'];
+const laneTypes=[...turns,'LS'],laneLabels=[...turnLabels,'직진·좌회전 공용'];
+const exitDirections=[[2,3,1,0],[1,0,3,2],[3,2,0,1]];
+let nodes=[],simulation,timer=null,horizon=0,nextId=1;
+function updateControls(){
+ const editor=$('editor'),control=$('control');
+ const single=editor.children.length===1;
+ const patternAvailable=single&&editor.firstElementChild.querySelector('select').value==='cross';
+ $('lane-settings').hidden=!patternAvailable;
+ control.options[1].disabled=!patternAvailable;
+ if(!patternAvailable)control.value='legacy';
+ const usePatterns=control.value==='pattern';
+ $('pattern-settings').hidden=!usePatterns;
+ $('control-hint').textContent=usePatterns
+  ?'동시 신호에서는 같은 방향의 좌회전과 직진을 허용합니다. 전체 적색은 1단계입니다.'
+  :patternAvailable?'v1.1 패턴 제어는 단일 사거리에서 사용할 수 있습니다.'
+  :'지점을 서쪽에서 동쪽 순서로 배치하세요. v1.1 패턴 제어는 단일 사거리에서 사용할 수 있습니다.';
+ $('algorithm-hint').textContent=usePatterns
+  ?'FIFO는 가장 오래 기다린 차량을 우선하고, Greedy는 한 패턴에서 가장 많은 대기 차량을 보낼 수 있는 방향을 고릅니다. 고정 순환은 빈 방향도 건너뛰지 않고 동·서·남·북에 같은 길이의 패턴을 줍니다. DP는 전체 대기를 최소화합니다.'
+  :'FIFO는 가장 먼저 도착한 차량을 우선합니다. Greedy는 다음 지점의 예상 대기를 고려합니다. 고정 순환은 동·서·남·북을 한 단계씩, 직선 신호는 동·서를 한 단계씩 반복합니다. DP는 동시 통과를 고려합니다.';
+ $('dp-option').disabled=!single;
+ $('shared-dp-option').disabled=!patternAvailable;
+ const mode=$('mode');
+ if((!single&&mode.value==='dp')||(!patternAvailable&&mode.value==='dp_shared'))mode.value='fifo';
+ $('right-turn-hint').textContent=mode.value==='dp_shared'
+  ?'공용 차로 DP에서는 우회전이 신호와 독립적으로 통과하며, 우회전 대기는 별도로 계산합니다.'
+  :'우회전은 신호와 관계없이 가능합니다. 같은 단계에 같은 출구 차선으로 들어오는 직진·좌회전 차량이 있으면 양보합니다.';
+}
+function addNode(first=false){
+ const id=nextId++,row=document.createElement('details');
+ row.dataset.id=id;row.open=true;
+ row.innerHTML='<summary></summary><label>도로 유형 <select><option value="cross">사거리</option><option value="line">직선 신호</option></select></label><label>진입 기록 · 단계 방향 [L 좌회전 / S 직진 / R 우회전] 차량ID<br>차로를 지정하려면 끝에 L, S, R 또는 LS 추가<textarea class="cars"></textarea></label><button class="remove">지점 삭제</button>';
+ const type=row.querySelector('select');
+ type.value=first?'cross':'line';
+ row.querySelector('.cars').value=first?'1 N L V1\n1 N S V2\n2 N S V3\n1 W L V4\n2 W S V5\n1 N R V6':'';
+ const title=()=>row.querySelector('summary').textContent='신호 '+id+' · '+type.selectedOptions[0].text;
+ type.onchange=()=>{title();updateControls()};title();
+ row.querySelector('.remove').onclick=()=>{row.remove();updateControls()};
+ $('editor').append(row);updateControls()
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='자동 재생'}
+function destination(k,total,i,lane){const out=exitDirections[lane][i];const next=out===2?k+1:out===3?k-1:-1;return {out,nextIndex:next>=0&&next<total?next:-1}}
+async function fetchSchedule(scenario,algorithm){
+ const response=await fetch('/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario,algorithm})});
+ if(!response.ok){
+ const message=(await response.text()).trim();
+ if(response.status===400&&(message==="'"+algorithm+"'"||message==='Unknown scheduling algorithm: '+algorithm))throw Error('실행 중인 서버가 이 알고리즘을 지원하지 않습니다. scheduler.py serve를 다시 실행하세요.');
+ throw Error(message||'신호 생성 요청에 실패했습니다. (HTTP '+response.status+')');
+ }
+ return response.json()
+}
+async function apply(){
+ const button=$('apply');button.disabled=true;
+ if(location.protocol==='file:'){$('file-help').style.display='block';return}
+ try{
+ const mode=$('mode').value;const rows=Array.from($('editor').children),ids=new Set();
+ if(!rows.length)throw Error('신호 지점을 하나 이상 추가하세요.');
+ const useLaneRule=!$('lane-settings').hidden;
+ const laneCounts=useLaneRule?laneTypes.map(lane=>$('lanes-'+lane).valueAsNumber):[1,1,1,0];
+ if(laneCounts.some(count=>!Number.isSafeInteger(count)||count<0)||!laneCounts.some(Boolean))
+  throw Error('각 차로 수를 0 이상의 정수로 입력하고 한 차로 이상을 남겨 주세요.');
+ const model=rows.map(row=>{
+ const id=row.dataset.id,cross=row.querySelector('select').value==='cross';
+ const lines=row.querySelector('.cars').value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.trim().split(/\s+/));
+ const arrivals=new Map();
+ for(const v of lines){
+ const [s,d,third,fourth,preference]=v,car=v.length===3?third:fourth;
+ const turn=v.length===3?1:turns.indexOf(third),i=names.indexOf(d),time=Number(s);
+ if((v.length!==3&&v.length!==4&&v.length!==5)||turn<0||(!cross&&turn!==1)||!Number.isSafeInteger(time)||time<1||time>10000||i<(cross?0:2)||ids.has(car))throw Error('신호 '+id+'의 진입 단계, 방향, 차로 또는 중복 차량 ID를 확인하세요.');
+ const canShare=turn!==2&&laneCounts[3]>0;
+ if(preference==='LS'&&!canShare)throw Error(car+' 차량은 직진·좌회전 공용 차로(LS)를 사용할 수 없습니다.');
+ if(preference&&preference!=='LS'&&(preference!==turns[turn]||!laneCounts[turn]))throw Error(car+' 차량은 지정한 전용 차로를 사용할 수 없습니다.');
+ if(!laneCounts[turn]&&!canShare)throw Error(car+' 차량에 필요한 '+turnLabels[turn]+' 차로가 없습니다.');
+ ids.add(car);if(!arrivals.has(time))arrivals.set(time,[]);arrivals.get(time).push([i,turn,car,preference])}
+ return {id,cross,arrivals,laneCounts:cross?laneCounts:[0,1,0,0]}
+ });
+ const scenario={nodes:model.map(n=>({type:n.cross?'cross':'line',arrivals:Array.from(n.arrivals).flatMap(([step,entries])=>entries.map(([i,turn,id,lane])=>({step,direction:names[i],turn:turns[turn],id,...(lane?{lane}:{})})))}))};
+ if(useLaneRule)scenario.lane_counts=Object.fromEntries(laneTypes.map((lane,i)=>[lane,laneCounts[i]]));
+ const usePatterns=$('control').value==='pattern';
+ const independentRightTurns=mode==='dp_shared';
+ let controlLabel='기존 제어';
+ if(usePatterns){
+ const pattern=$('pattern'),first=$('first'),second=$('second');
+ if(!first.validity.valid||!second.validity.valid)throw Error('신호 구간 길이는 1~60단계의 정수로 입력하세요.');
+ scenario.signal_control={pattern:pattern.value,first:first.valueAsNumber,second:second.valueAsNumber};
+ if(independentRightTurns)scenario.signal_control.right_turns='independent';
+ controlLabel=pattern.selectedOptions[0].text+' ('+first.valueAsNumber+' / '+second.valueAsNumber+' / 1단계)';
+ }else if(independentRightTurns){
+ scenario.signal_control={mode:'legacy',right_turns:'independent'};
+ }
+ const keys=Object.keys(algorithms).filter(algorithm=>{
+ if(algorithm==='dp_shared')return independentRightTurns;
+ if(algorithm==='dp')return model.length===1&&!independentRightTurns;
+ return true;
+ });
+ const results=await Promise.allSettled(keys.map(algorithm=>fetchSchedule(scenario,algorithm)));
+ const comparisons=results.filter(result=>result.status==='fulfilled').map(result=>evaluate(model,result.value));
+ const messages=results.flatMap((result,i)=>result.status==='rejected'?[algorithms[keys[i]]+' · '+result.reason.message]:[]);
+ const selected=results[keys.indexOf(mode)];
+ if(selected.status==='rejected'){
+ drawComparison(comparisons,messages,usePatterns,independentRightTurns);
+ throw Error(algorithms[mode]+' 신호 생성 실패. 교통 성능 평가에서 오류를 확인하세요.');
+ }
+ model.forEach((n,k)=>Object.assign(n,selected.value.nodes[k]));
+ const limit=Math.max(...model.map(n=>n.phases.length));
+ stop();nodes.forEach(n=>cancelAnimationFrame(n.frame));nodes=model;horizon=limit;
+ $('roads').replaceChildren();
+ for(const n of nodes){
+ const tile=document.createElement('div');tile.className='tile';
+ tile.innerHTML='<strong></strong><canvas></canvas><div class="phase-list"></div>';
+ const description=n.cross?'사거리 · 방향마다 '+n.laneCounts.flatMap((count,i)=>count?[laneLabels[i]+' '+count+'차로']:[]).join(' / '):'직선';
+ tile.firstChild.textContent='신호 '+n.id+' · '+description+' · '+controlLabel;
+ n.canvas=tile.querySelector('canvas');n.legend=tile.lastChild;$('roads').append(tile);
+ }
+ $('live-metrics').querySelector('summary').textContent='지도 재생 중 성능 · '+algorithms[mode];
+ drawComparison(comparisons,messages,usePatterns,independentRightTurns);
+ $('error').textContent='';restart()
+ }catch(e){$('error').textContent=e.message}finally{button.disabled=false}}
+function startSimulation(roads){
+ for(const n of roads){n.queues=names.map(()=>new Map(turns.map((_,i)=>[i,[]])));n.departures=[];n.received=new Set()}
+ return {t:0,exits:[],stats:{cars:new Map(),done:[],passes:0}}
+}
+function restart(){
+ if(!nodes.length)return;
+ stop();simulation=startSimulation(nodes);
+ for(const n of nodes)n.lastStep=-1;
+ $('log').replaceChildren();draw()
+}
+function signal(n,t){return n.phases[t-1]}
+function simulateStep(nodes,state,events){
+ const t=++state.t,{stats,exits}=state;
+ for(const n of nodes){
+ n.received=new Set();
+ for(const [i,turn,id] of n.arrivals.get(t)||[]){
+ const shared=n.shared_lanes&&Object.prototype.hasOwnProperty.call(n.shared_lanes,id);
+ const lane=shared?3+n.shared_lanes[id]:turn;
+ if(!n.queues[i].has(lane))n.queues[i].set(lane,[]);
+ n.queues[i].get(lane).push(id);stats.cars.set(id,{turn,start:t,hops:0,wait:0,stops:0,stopped:false})
+ }
+ n.departures=[];
+ const grant=n.grants[t-1],granted=new Set(Array.isArray(grant)?grant:grant==null?[]:[grant]);
+ n.queues.forEach((lanes,i)=>lanes.forEach((q,lane)=>{
+ let count=0;
+ while(count<q.length&&granted.has(q[count]))count++;
+ q.splice(0,count).forEach((id,slot)=>n.departures.push({id,i,lane,slot,turn:stats.cars.get(id).turn}));
+ }))}
+
+ // Sample queues after service, before transfers eligible for the next step.
+ for(const n of nodes)for(const lanes of n.queues)for(const q of lanes.values())for(const id of q){
+ const v=stats.cars.get(id);v.wait++;if(!v.stopped)v.stops++;v.stopped=true
+ }
+ nodes.forEach((n,k)=>n.departures.forEach(({id,i,turn})=>{
+ const {out,nextIndex}=destination(k,nodes.length,i,turn);
+ const next=nodes[nextIndex];const v=stats.cars.get(id);v.hops++;v.stopped=false;stats.passes++;if(!next)stats.done.push({...v,delay:t-v.start+1-v.hops});
+ if(next){v.turn=1;next.queues[out^1].get(1).push(id);next.received.add(id)}else exits.push(id);
+ events?.push(id+' · '+names[i]+' '+turnLabels[turn]+' → '+names[out]+' '+(next?'신호 '+next.id:'출구'))
+ }));
+}
+function evaluate(model,schedule){
+ const roads=model.map(({id,arrivals},k)=>({id,arrivals,...schedule.nodes[k]}));
+ const limit=Math.max(...roads.map(n=>n.phases.length)),state=startSimulation(roads);
+ while(state.t<limit)simulateStep(roads,state);
+ return {...summarize(state),algorithm:schedule.algorithm}
+}
+function advance(){
+ if(!simulation||simulation.t>=horizon)return;
+ const events=[];simulateStep(nodes,simulation,events);
+ const {t}=simulation;
+ const line=document.createElement('div');line.textContent=t+'단계 · '+(events.join(' / ')||'통과 없음');$('log').prepend(line);
+ if(t===horizon)stop();draw()
+}
+const angles=[0,Math.PI,Math.PI/2,-Math.PI/2];
+const directions=['북','남','동','서'];
+const indications={
+ G:['↑','직진'],GL:['←','좌회전'],B:['←↑','직진·좌회전 동시'],
+ L:['←','좌회전 전용'],R:['','적색']
+};
+function indication(n,t,i){
+ const light=signal(n,t)[i];
+ return light==='GL'&&n.departures.some(move=>move.i===i&&move.turn===1)?indications.B:indications[light]
+}
+function paintRoad(n){
+ const canvas=n.canvas,c=canvas.getContext('2d');
+ const {t}=simulation;
+ const [left,straight,right,shared]=n.laneCounts;
+ const totalLanes=left+straight+right+shared,laneWidth=84/totalLanes;
+ const laneOffsets=[0,left+shared,left+shared+straight,left];
+ const laneX=(lane,slot)=>-(laneOffsets[lane>=3?3:lane]+(lane>=3?lane-3:slot)+.5)*laneWidth;
+ const scale=Math.min(window.devicePixelRatio||1,2)*Math.max(1,canvas.clientWidth/480);
+ canvas.width=canvas.height=Math.round(480*scale);
+ if(n.lastStep!==t){
+   n.moving=n.departures;
+   n.lastStep=t;n.animationStart=performance.now()
+ }
+ cancelAnimationFrame(n.frame);
+ function render(now){
+ const f=Math.min(1,(now-n.animationStart)/650);
+ c.setTransform(canvas.width/480,0,0,canvas.height/480,0,0);
+ const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+ // Cache the street surface so animation only redraws signals and vehicles.
+ if(!n.surface){
+ const base=document.createElement('canvas');base.width=base.height=960;
+ const g=base.getContext('2d');g.scale(2,2);
+ const fill=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+ const disk=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()};
+ fill(0,0,480,480,'#b6c4a6');
+ for(const x of [0,340])for(const y of [0,340]){
+   fill(x+9,y+10,108,80,'#9ca593');fill(x+6,y+6,108,80,'#d0cbbd');
+   fill(x+11,y+11,98,70,'#bbb8ad');fill(x+24,y+22,25,15,'#dedbd1');
+   for(const [dx,dy] of [[26,107],[105,110],[122,30]]){
+     disk(x+dx+3,y+dy+4,13,'#8b9e84');disk(x+dx,y+dy,13,'#708e70');disk(x+dx-3,y+dy-3,9,'#839d79')
+   }
+ }
+ for(const [width,color] of [[194,'#d9d5c8'],[174,'#a8aaa2'],[168,'#464b4e']]){
+   const edge=(480-width)/2;
+   fill(0,edge,480,width,color);if(n.cross)fill(edge,0,width,480,color)
+ }
+ let seed=47;
+ const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+ for(let k=0;k<9000;k++){const x=rand()*480,y=rand()*480;
+   if((y>156&&y<324)||(n.cross&&x>156&&x<324))fill(x,y,1.3,.8,k%2?'#505457':'#404649')
+ }
+ for(let i=0;i<4;i++){if(!n.cross&&i<2)continue;
+   g.save();g.translate(240,240);g.rotate(angles[i]);
+   for(const x of [-3,1])fill(x,-240,2,132,'#e1b65b');
+   fill(-83,-240,1.5,147,'#e8e3d6');fill(81,-240,1.5,147,'#e8e3d6');
+   if(n.cross||i===2)for(let x=-78;x<78;x+=13)fill(x,-106,7,16,'#d8d8cf');
+   fill(-81,-117,77,4,'#ecebe2');
+   if(n.cross){
+     // On dense maps the movement groups remain visible even when lanes fall below a pixel.
+     const stripes=laneWidth>=1?Array.from({length:totalLanes-1},(_,k)=>k+1):[left,left+shared,left+shared+straight];
+     for(const boundary of new Set(stripes)){
+       if(boundary<=0||boundary>=totalLanes)continue;
+       for(let y=-240;y< -119;y+=20)fill(-boundary*laneWidth,y,Math.min(1,laneWidth/4),11,'#deded4');
+       for(let y=-240;y< -108;y+=20)fill(boundary*laneWidth,y,Math.min(1,laneWidth/4),11,'#deded4');
+     }
+   }
+   g.font='bold '+Math.min(19,laneWidth*.75)+'px sans-serif';g.textAlign='center';g.fillStyle='#deded4';
+   ['↰','↑','↱','↰↑'].forEach((mark,lane)=>{
+     const count=n.laneCounts[lane];
+     if(!count)return;
+     const slots=laneWidth>=6?Array.from({length:count},(_,slot)=>slot):[(count-1)/2];
+     if(laneWidth<6)g.font='bold 12px sans-serif';
+     for(const slot of slots){g.save();g.translate(laneX(lane===3?lane+slot:lane,slot),-160);g.rotate(Math.PI);g.fillText(mark,0,0,Math.max(1,laneWidth-2));g.restore()}
+   });g.restore()
+ }
+ n.surface=base
+ }
+ c.drawImage(n.surface,0,0,480,480);
+ names.forEach((name,i)=>{if(!n.cross&&i<2)return;
+ c.save();c.translate(240,240);c.rotate(angles[i]);
+ const mark=t?indication(n,t,i)[0]:'';
+ rect(-94,-135,12,3,'#818985');
+ c.fillStyle='#20272a';c.beginPath();c.roundRect(-105,-150,17,33,5);c.fill();
+ for(const [y,color] of [[-141,t&&!mark?'#ff635e':'#674241'],[-126,mark?'#56e99c':'#385b4f']]){
+ c.fillStyle=color;c.beginPath();c.arc(-96.5,y,5.4,0,Math.PI*2);c.fill()}
+ if(mark){
+ const width=12+mark.length*16;
+ c.fillStyle='#12382d';c.beginPath();c.roundRect(-111-width,-151,width,28,5);c.fill();
+ c.save();c.translate(-111-width/2,-137);c.rotate(Math.PI);
+ c.font='bold 21px sans-serif';c.fillStyle='#a7ffd4';c.textAlign='center';c.textBaseline='middle';
+ c.fillText(mark,0,0);c.restore()
+ } c.save();c.translate(-136,-116);c.rotate(-angles[i]);c.textAlign='center';c.fillStyle='#32483f';c.font='bold 14px sans-serif';c.fillText(name,0,5);c.restore();c.restore()
+ });
+ function car(i,y,id,x=-42,rotation=0){
+ c.save();c.translate(240,240);c.rotate(angles[i]);c.translate(x,y);c.rotate(rotation);c.scale(Math.min(n.cross?.68:1,laneWidth/38),.92);
+ const palette=['#ffcc62','#79d3ff','#ff9579','#a8e8ba'];
+ const color=palette[Array.from(id).reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%palette.length];
+ c.shadowColor='rgba(10,18,23,.65)';c.shadowBlur=4;c.shadowOffsetY=2;
+ c.beginPath();c.roundRect(-15,-18,30,36,7);c.fillStyle=color;c.fill();
+ c.shadowBlur=0;c.shadowOffsetY=0;c.strokeStyle='#192a32';c.lineWidth=2;c.stroke();
+ rect(-11,-13,22,5,'#385469');rect(-11,6,22,5,'#29495c');
+ rect(-12,14,5,3,'#fff8cc');rect(7,14,5,3,'#fff8cc');
+ rect(-12,-17,4,2,'#ba4545');rect(8,-17,4,2,'#ba4545');
+ c.rotate(-angles[i]-rotation);c.fillStyle='#142933';c.textAlign='center';c.textBaseline='middle';
+ c.font='bold 11px sans-serif';c.fillText(id,0,0,25);c.restore()
+ }
+ n.queues.forEach((lanes,i)=>lanes.forEach((q,lane)=>{
+ const count=lane>=3?1:n.laneCounts[lane];
+ if(!count)return;
+ q.slice(0,3*count).forEach((id,k)=>{
+   if(f===1||!n.received?.has(id))car(i,-137-40*Math.floor(k/count),id,laneX(lane,k%count))
+ });
+ }));
+ if(f<1){for(const {i,lane,id,slot,turn} of n.moving){
+ const x=laneX(lane,slot);
+ if(turn===1){car(i,-137+401*f,id,x);continue}
+ const sign=turn===0?1:-1,exitY=-sign*x;
+ // Quadratic bend: vertical approach, horizontal departure.
+ const bend=105-sign*x,entryY=-105,curveLength=1.5*bend;
+ const length=entryY+137+curveLength+260-sign*x-bend,dist=f*length;
+ if(dist<entryY+137)car(i,-137+dist,id,x);
+ else if(dist<entryY+137+curveLength){
+ const u=(dist-entryY-137)/curveLength;
+ car(i,entryY+bend*(2*u-u*u),id,x+sign*bend*u*u,-Math.atan2(sign*u,1-u))
+ }else car(i,exitY,id,x+sign*(bend+dist-entryY-137-curveLength),-sign*Math.PI/2)
+ }n.frame=requestAnimationFrame(render)}
+ } render(performance.now());
+}
+
+function summarize({stats,t}){
+ const done=stats.done,count=done.length;
+ const mean=key=>count?(done.reduce((sum,v)=>sum+v[key],0)/count).toFixed(2):'—';
+ const waits=done.map(v=>v.wait).sort((a,b)=>a-b);
+ const values=[['평균 지체',mean('delay')],['평균 정지 대기',mean('wait')],['대기 P95 / 최대',count?waits[Math.ceil(.95*count)-1]+' / '+waits[count-1]:'—'],['평균 정지 횟수',mean('stops')],['누적 교차로 통과',stats.passes+'회'],['단계당 처리량',t?(stats.passes/t).toFixed(2):'—']];
+ return {t,count,values}
+}
+function drawComparison(results,messages,usePatterns,independentRightTurns){
+ const panel=$('comparison');
+ $('live-metrics').open=!results.length;
+ panel.replaceChildren();
+ for(const message of messages){const note=document.createElement('small');note.textContent=message;panel.append(note)}
+ if(!results.length)return;
+ const values=[[usePatterns?'마지막 차량 통과 단계':'종료까지 걸린 단계',...results.map(result=>result.t)],['여정 완료 차량',...results.map(result=>result.count+'대')],...results[0].values.map(([label],i)=>[label,...results.map(result=>result.values[i][1])])];
+ const headers=results.map(result=>'<th scope="col">'+algorithms[result.algorithm]+'</th>').join('');
+ const rows=values.map(([label,...cells])=>'<tr><th scope="row">'+label+'</th>'+cells.map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('');
+ let capacityNote='';
+ if(usePatterns)capacityNote=' 모든 알고리즘에 같은 신호 패턴과 구간 길이를 적용했습니다.';
+ else if(results.some(result=>result.algorithm==='dp'||result.algorithm==='dp_shared'))capacityNote=' 고정 순환과 DP는 직진·좌회전 차로를 함께 처리할 수 있습니다. FIFO·Greedy는 단계마다 직진 또는 좌회전 이동 하나를 선택합니다.';
+ if(independentRightTurns)capacityNote+=' 우회전은 모든 방식에서 신호와 독립적으로 통과합니다.';
+ panel.insertAdjacentHTML('beforeend','<small>같은 차량 진입 기록으로 각 알고리즘을 종료까지 실행한 결과입니다.'+capacityNote+'</small><table aria-label="전체 성능 비교"><thead><tr><th scope="col" style="width:40%">지표</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table>');
+}
+function drawMetrics(){
+ const {t,count,values}=summarize(simulation);
+ $('live-values').innerHTML='<small>시작부터 현재 '+t+'단계까지 · 여정 완료 '+count+'대</small><dl>'+values.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
+}
+function draw(){drawMetrics();
+ const {t,exits}=simulation;
+ $('clock').textContent='시간 단계 '+t+' / '+horizon+(t===horizon?' · 신호표 종료':'');
+ nodes.forEach(n=>{
+ const badges=names.flatMap((name,i)=>{
+ if(!n.cross&&i<2)return [];
+ const [mark,label]=t?indication(n,t,i):['','시작 전'],badge=document.createElement('span');
+ badge.className=mark?'permitted':'';
+ badge.textContent=directions[i]+' · '+(mark?mark+' ':'')+label;
+ return [badge]
+ });
+ n.legend.replaceChildren(...badges);paintRoad(n)
+ });
+ $('counts').textContent=nodes.map(n=>'신호 '+n.id+' 대기 '+n.queues.flatMap(lanes=>[...lanes.values()]).reduce((sum,q)=>sum+q.length,0)+'대').join(' · ')+' | 통과 완료 '+exits.length+'대'+(exits.length?' · '+exits.join(', '):'');
+ $('step').disabled=t===horizon||!!timer;$('play').disabled=t===horizon
+}
+$('play').onclick=()=>{if(timer)stop();else{timer=setInterval(advance,850);$('play').textContent='일시 정지'}draw()};
+$('step').onclick=advance;$('apply').onclick=apply;$('reset').onclick=restart;$('add').onclick=()=>addNode();
+$('control').onchange=$('mode').onchange=updateControls;addNode(true);apply();
+</script></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

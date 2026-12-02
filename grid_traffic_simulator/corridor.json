@@ -1,0 +1,19 @@
+{
+  "rows": 1,
+  "cols": 3,
+  "time_step": 1,
+  "control": {"policy": "fifo", "pattern": "straight_first", "first": 1, "second": 1},
+  "lane_counts": {"L": 1, "S": 1, "R": 1, "LS": 1},
+  "vehicles": [
+    {"id": "V1", "start": "W0", "destination": "E0", "path": ["0,0->0,1", "0,1->0,2"], "spawn_time": 0},
+    {"id": "V2", "start": "W0", "destination": "E0", "path": ["0,0->0,1", "0,1->0,2"], "spawn_time": 0},
+    {"id": "V3", "start": "N0", "destination": "E0", "path": ["0,0->0,1", "0,1->0,2"], "spawn_time": 1},
+    {"id": "V4", "start": "N0", "destination": "S0", "path": [], "spawn_time": 3},
+    {"id": "V5", "start": "N1", "destination": "S1", "path": [], "spawn_time": 0},
+    {"id": "V6", "start": "N1", "destination": "E0", "path": ["0,1->0,2"], "spawn_time": 0},
+    {"id": "V7", "start": "E0", "destination": "W0", "path": ["0,2->0,1", "0,1->0,0"], "spawn_time": 2},
+    {"id": "V8", "start": "E0", "destination": "W0", "path": ["0,2->0,1", "0,1->0,0"], "spawn_time": 0},
+    {"id": "V9", "start": "E0", "destination": "W0", "path": ["0,2->0,1", "0,1->0,0"], "spawn_time": 1},
+    {"id": "V10", "start": "S2", "destination": "W0", "path": ["0,2->0,1", "0,1->0,0"], "spawn_time": 3}
+  ]
+}

@@ -1,0 +1,1 @@
+{"nodes":[{"type":"cross","arrivals":[{"step":1,"direction":"N","turn":"L","id":"V1"},{"step":1,"direction":"W","turn":"S","id":"V2"},{"step":1,"direction":"N","turn":"S","id":"V3"}]},{"type":"line","arrivals":[]}]}

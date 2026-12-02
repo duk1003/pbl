@@ -1,0 +1,30 @@
+{
+  "signal_control": {"pattern": "straight_first", "first": 1, "second": 1},
+  "nodes": [
+    {
+      "type": "cross",
+      "arrivals": [
+        {"step": 1, "direction": "W", "turn": "S", "id": "V1"},
+        {"step": 1, "direction": "W", "turn": "S", "id": "V2"},
+        {"step": 2, "direction": "N", "turn": "L", "id": "V3"},
+        {"step": 4, "direction": "N", "turn": "S", "id": "V4"}
+      ]
+    },
+    {
+      "type": "cross",
+      "arrivals": [
+        {"step": 1, "direction": "N", "turn": "S", "id": "V5"},
+        {"step": 1, "direction": "N", "turn": "L", "id": "V6"},
+        {"step": 3, "direction": "E", "turn": "S", "id": "V7"}
+      ]
+    },
+    {
+      "type": "cross",
+      "arrivals": [
+        {"step": 1, "direction": "E", "turn": "S", "id": "V8"},
+        {"step": 2, "direction": "E", "turn": "S", "id": "V9"},
+        {"step": 4, "direction": "S", "turn": "L", "id": "V10"}
+      ]
+    }
+  ]
+}
