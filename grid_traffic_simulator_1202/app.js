@@ -6,7 +6,8 @@ const margin = 96, roadHalf = 27;
 let stride = 133;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const playbackDelay = 760, laneKeys = ['L', 'S', 'R', 'LS'];
-const policyLabels = {fifo: 'FIFO', greedy: 'Greedy', round_robin: '고정 순환'};
+const policyLabels = {fifo: 'FIFO', greedy: 'Greedy', round_robin: '고정 순환', max_pressure: 'Max-Pressure'};
+const sideLabels = {E: '동', N: '북', W: '서', S: '남'};
 const phaseLabels = ['남북 직진', '동서 직진', '남북 좌회전', '동서 좌회전'];
 let model = null, index = 0, timer = null, animation = 0;
 let playbackSpeed = 1;
@@ -209,7 +210,8 @@ function drawRoads(frame) {
     const pattern = frame ? patterns[frame.phases[point]] : null;
     const pedestrian = pedestrianEnabled(model.scenario);
     const walk = frame?.crosswalks?.[point];
-    const stopLine = pedestrian ? 34 : 30, lightDistance = pedestrian ? 37 : 36;
+    // With crosswalks, outward from the junction: vehicle lights, crosswalk, stop line, queue (from 40.5).
+    const stopLine = pedestrian ? 39.5 : 30, lightDistance = pedestrian ? 31 : 36;
     for (const [direction, port] of model.arms[point].entries()) {
       if (pedestrian) drawCrosswalk(point, direction, walk);
       const start = approach(point, direction, stopLine, 0);
@@ -248,18 +250,20 @@ function rightTurnStopped(walk, direction) {
     || (model.scenario.pedestrian.right_turn_check === 'both' && walk[direction]);
 }
 
+const crosswalkNear = 35, crosswalkFar = 38;
+
 function drawCrosswalk(point, direction, walk) {
-  const stripe = Math.max(1.6, roadHalf / 9);
+  const stripe = Math.max(1.2, roadHalf / 13);
   ctx.strokeStyle = '#e6e6e6'; ctx.lineWidth = stripe;
   for (let offset = -roadHalf + stripe; offset < roadHalf; offset += 2 * stripe) {
-    const from = approach(point, direction, 27.5, offset), to = approach(point, direction, 32.5, offset);
+    const from = approach(point, direction, crosswalkNear, offset), to = approach(point, direction, crosswalkFar, offset);
     ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
   }
-  // One signal head at each curb, pushed back along its own leg so the two
-  // heads that share a corner do not overlap.
+  // One signal head beside each end of the crosswalk. The two heads that share
+  // a corner sit on different legs, far enough apart not to overlap.
   const color = !walk ? '#939393' : walk[direction] ? '#0BC65B' : '#F44336';
   for (const side of [-1, 1]) {
-    const {x, y} = approach(point, direction, 37, side * (roadHalf + 5));
+    const {x, y} = approach(point, direction, (crosswalkNear + crosswalkFar) / 2, side * (roadHalf + 4));
     pedestrianSignal(x, y, color);
   }
 }
@@ -600,6 +604,8 @@ function syncSettings(scenario) {
   $('time-step').value = stepSeconds;
   phaseMinimums = minimumPhaseSteps(scenario);
   setPhaseDurations(durations);
+  $('scheme').value = scenario.control?.scheme ?? 'paired';
+  (scenario.control?.stages ?? [1, 2, 1]).forEach((value, stage) => { $('stage-' + stage).value = value; });
   showPatternSettings();
   showPedestrianSettings(scenario);
   for (const lane of laneKeys) $('lanes-' + lane).value = scenario.lane_counts?.[lane] ?? (lane === 'LS' ? 0 : 1);
@@ -656,8 +662,32 @@ function showPedestrianSettings(scenario) {
     + `최소 ${phaseMinimums[0]} step입니다. 현시가 시작된 뒤 보행 시간 동안 해당 횡단보도로 지나가는 우회전은 멈춥니다.`;
 }
 
+function showApproachSettings() {
+  const stages = [0, 1, 2].map(stage => $('stage-' + stage).valueAsNumber);
+  // The walk signal spans the whole approach phase, so its total must cover the walk time.
+  const shortfall = phaseMinimums[0] - stages.reduce((sum, value) => sum + value, 0);
+  if (shortfall > 0) stages[1] += shortfall;
+  if (stages[0] + stages[1] < 1) stages[1] = 1;
+  stages.forEach((value, stage) => {
+    $('stage-' + stage).value = value;
+    $('stage-value-' + stage).textContent = stepTime(value);
+  });
+  const total = stages.reduce((sum, value) => sum + value, 0);
+  $('stage-description').textContent = `한 방향 ${stepTime(total)}, 네 방향을 한 번씩 돌면 ${stepTime(4 * total)}`
+    + (phaseMinimums[0] > 1 ? ` · 보행 시간 때문에 한 방향은 최소 ${stepTime(phaseMinimums[0])}` : '');
+  if (total > 100) throw new Error('방향별 패턴의 단계 길이 합은 100 step 이하여야 합니다.');
+  return stages;
+}
+
 function showPatternSettings() {
   $('pattern-settings').hidden = $('policy').value === 'preset';
+  const approach = $('scheme').value === 'approach';
+  $('pattern-timing').hidden = approach;
+  $('approach-timing').hidden = !approach;
+  if (approach) {
+    showApproachSettings();
+    return;
+  }
   const durations = phaseLabels.map((_, phase) => {
     const input = $('phase-' + phase);
     input.min = phaseMinimums[phase];
@@ -665,7 +695,10 @@ function showPatternSettings() {
     return input.valueAsNumber;
   });
   const total = durations.reduce((sum, value) => sum + value, 0);
-  $('duration').min = phaseMinimums.reduce((sum, value) => sum + value, 0);
+  // The total moves one step per phase at a time; keep its minimum on the same grid as the current total.
+  const minimumTotal = phaseMinimums.reduce((sum, value) => sum + value, 0);
+  $('duration').step = phaseLabels.length;
+  $('duration').min = minimumTotal + (total - minimumTotal) % phaseLabels.length;
   $('duration').value = total;
   $('duration-value').textContent = stepTime(total);
   durations.forEach((value, phase) => {
@@ -685,16 +718,17 @@ function setPhaseDurations(durations) {
   });
 }
 
-function distributeDuration(total, weights) {
-  const sum = weights.reduce((sum, value) => sum + value, 0);
-  const reserved = phaseMinimums.reduce((sum, value) => sum + value, 0);
-  const quotas = weights.map(value => Math.max(0, total - reserved) * value / sum);
-  const durations = quotas.map((value, phase) => phaseMinimums[phase] + Math.floor(value));
-  const order = quotas.map((value, phase) => ({phase, remainder: value % 1}))
-    .sort((a, b) => b.remainder - a.remainder);
-  const extra = total - durations.reduce((sum, value) => sum + value, 0);
-  for (let i = 0; i < extra; i++) durations[order[i].phase]++;
-  return durations;
+function resizeDurations(durations, total) {
+  // Added steps go one at a time to the shortest phase, so short phases catch up first and equal
+  // phases grow evenly. Removed steps come from the longest phase still above its minimum.
+  const resized = [...durations];
+  let change = total - resized.reduce((sum, value) => sum + value, 0);
+  for (; change > 0; change--) resized[resized.indexOf(Math.min(...resized))]++;
+  for (; change < 0; change++) {
+    const longest = Math.max(...resized.filter((value, phase) => value > phaseMinimums[phase]));
+    resized[resized.findIndex((value, phase) => value === longest && value > phaseMinimums[phase])]--;
+  }
+  return resized;
 }
 
 function updateSettings() {
@@ -710,8 +744,9 @@ function updateSettings() {
     showPatternSettings();
     if (selected === 'preset') delete scenario.control;
     else {
-      scenario.control = {policy: selected,
-        durations: phaseLabels.map((_, phase) => $('phase-' + phase).valueAsNumber)};
+      scenario.control = $('scheme').value === 'approach'
+        ? {policy: selected, scheme: 'approach', stages: [0, 1, 2].map(stage => $('stage-' + stage).valueAsNumber)}
+        : {policy: selected, durations: phaseLabels.map((_, phase) => $('phase-' + phase).valueAsNumber)};
     }
     scenario.lane_counts = Object.fromEntries(laneKeys.map(lane => [lane, $('lanes-' + lane).valueAsNumber]));
     showPatternSettings();
@@ -849,7 +884,7 @@ async function applyScenario() {
       fitMap(false);
     }
     syncSettings(scenario);
-    $('comparison').textContent = '현재 지도와 차량으로 FIFO·Greedy·고정 순환을 비교합니다.';
+    $('comparison').textContent = '현재 지도와 차량으로 FIFO·Greedy·고정 순환·Max-Pressure를 비교합니다.';
     showStep(0);
     reportProgress(1, '맵과 재생 데이터 적용 완료');
   } catch (error) {
@@ -893,17 +928,37 @@ async function compareAlgorithms() {
     const results = await post('compare', current.scenarioJSON);
     if (current !== model) return;
     const table = document.createElement('table'), header = table.createTHead().insertRow();
-    for (const title of ['방식', '도착 차량', '평균 지체', '평균 도착 소요 시간', '종료 step']) {
+    const policies = Object.keys(results);
+    for (const title of ['지표', ...policies.map(policy => policyLabels[policy] ?? policy)]) {
       const cell = document.createElement('th');
       cell.scope = 'col'; cell.textContent = title; header.append(cell);
     }
-    const number = value => value == null ? '—' : value.toFixed(2);
-    const rows = table.createTBody();
-    for (const [policy, metrics] of Object.entries(results)) {
-      const row = rows.insertRow();
-      for (const value of [policyLabels[policy], metrics.arrived + ' / ' + metrics.total,
-        number(metrics.mean_delay), number(metrics.mean_travel_time),
-        metrics.complete ? metrics.steps : '미완료 (' + metrics.steps + ')']) row.insertCell().textContent = value;
+    const number = (value, digits = 1) => value == null ? '—' : value.toFixed(digits);
+    const pair = (a, b) => number(a) + ' / ' + number(b);
+    const sides = values => ['E', 'N', 'W', 'S'].map(side => number(values[side], Number.isInteger(values[side]) ? 0 : 1)).join(' · ');
+    const rows = [
+      ['도착 차량', r => r.arrived + ' / ' + r.total],
+      ['종료 step', r => r.complete ? String(r.steps) : '미완료 (' + r.steps + ')'],
+      ['평균 지체 (초)', r => number(r.metrics.mean_delay)],
+      ['평균 대기 (초)', r => number(r.metrics.mean_wait)],
+      ['대기 95% / 최대 (초)', r => pair(r.metrics.wait_p95, r.metrics.wait_max)],
+      ['최장 연속 정지 95% / 최대 (초)', r => pair(r.metrics.longest_stop_p95, r.metrics.longest_stop_max)],
+      ['평균 정지 횟수', r => number(r.metrics.mean_stops, 2)],
+      ['처리량 (대/시)', r => number(r.metrics.throughput_per_hour, 0)],
+      ['교차로당 통과 (대/시)', r => number(r.metrics.crossings_per_intersection_hour, 0)],
+      ['평균 대기열 동·북·서·남 (대)', r => sides(r.metrics.queue_mean)],
+      ['최대 대기열 동·북·서·남 (대)', r => sides(r.metrics.queue_max)],
+      ['방향별 지체 동·북·서·남 (초)', r => sides(r.metrics.delay_by_direction)],
+      ['가장 불리한 방향 (초)', r => r.metrics.worst_direction
+        ? sideLabels[r.metrics.worst_direction] + ' ' + number(r.metrics.worst_direction_delay) : '—'],
+      ['신호 결정 계산 (ms)', r => number(r.controller?.decide_ms, 1)],
+    ];
+    const body = table.createTBody();
+    for (const [label, read] of rows) {
+      const row = body.insertRow();
+      const head = document.createElement('th');
+      head.scope = 'row'; head.textContent = label; row.append(head);
+      for (const policy of policies) row.insertCell().textContent = read(results[policy]);
     }
     $('comparison').replaceChildren(table);
   } catch (error) {
@@ -996,16 +1051,17 @@ $('road-capacity').onchange = () => withProgress('도로 수용량 적용', asyn
     $('error').textContent = error.message;
   }
 }, ['simulate', 'prepare']);
-for (const id of ['policy', 'time-step', 'pedestrian', 'crosswalk-length', 'walk-speed', 'right-turn-check',
+for (const id of ['policy', 'scheme', 'time-step', 'pedestrian', 'crosswalk-length', 'walk-speed', 'right-turn-check',
   ...laneKeys.map(lane => 'lanes-' + lane)]) {
   $(id).onchange = updateSettings;
 }
 $('duration').oninput = () => {
-  const weights = phaseLabels.map((_, phase) => $('phase-' + phase).valueAsNumber);
-  setPhaseDurations(distributeDuration($('duration').valueAsNumber, weights));
+  const durations = phaseLabels.map((_, phase) => $('phase-' + phase).valueAsNumber);
+  setPhaseDurations(resizeDurations(durations, $('duration').valueAsNumber));
   updateSettings();
 };
 phaseLabels.forEach((_, phase) => { $('phase-' + phase).oninput = updateSettings; });
+[0, 1, 2].forEach(stage => { $('stage-' + stage).oninput = updateSettings; });
 $('scenario').onchange = () => {
   try { syncSettings(readScenario()); }
   catch (error) { $('error').textContent = error.message; }

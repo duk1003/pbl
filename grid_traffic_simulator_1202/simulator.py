@@ -14,6 +14,7 @@ from fractions import Fraction
 from itertools import accumulate
 from pathlib import Path
 from random import Random
+from time import perf_counter
 
 
 class LaneProgressDirection(IntEnum):
@@ -36,7 +37,6 @@ class Direction2D(IntEnum):
 Point = tuple[int, int]
 OFFSETS = ((0, 1), (-1, 0), (0, -1), (1, 0))
 SIDES = ("E", "N", "W", "S")
-POLICIES = ("fifo", "greedy", "round_robin")
 PHASES = (
     ((Direction2D.UP, Direction2D.DOWN), LaneProgressDirection.STRAIGHT),
     ((Direction2D.RIGHT, Direction2D.LEFT), LaneProgressDirection.STRAIGHT),
@@ -44,6 +44,10 @@ PHASES = (
     ((Direction2D.RIGHT, Direction2D.LEFT), LaneProgressDirection.LEFT),
 )
 PHASE_NAMES = ("남북 직진", "동서 직진", "남북 좌회전", "동서 좌회전")
+SIDE_NAMES = ("동", "북", "서", "남")
+# Approach scheme: one approach at a time, clockwise from the north.
+APPROACH_ORDER = (Direction2D.UP, Direction2D.RIGHT, Direction2D.DOWN, Direction2D.LEFT)
+SCHEMES = ("paired", "approach")
 LANE_KINDS = (("L", (0,)), ("LS", (0, 1)), ("S", (1,)), ("R", (2,)))
 RIGHT_TURN_CHECKS = ("exit", "both")
 # Seconds per step: one queued car leaves a lane per step, and ~2 s is a saturation headway.
@@ -69,37 +73,95 @@ class Pattern:
 
 @dataclass(frozen=True)
 class PedestrianRule:
-    """Crosswalk signals derived from the vehicle pattern.
+    """Crosswalk signals derived from the vehicle signals.
 
-    The crosswalk on a leg gets a walk signal when no signal-controlled
-    (left or through) movement enters from or exits into that leg. The walk
-    signal lasts ``walk_time`` from the start of the phase; a right turn whose
-    exit crosswalk (and, with ``check_entry``, its entry crosswalk) is in its
-    walk interval must wait.
+    During a phase, the crosswalk on a leg gets a walk signal when no
+    signal-controlled (left or through) movement of any stage of the phase
+    enters from or exits into that leg. An all-red phase shows no walk. The
+    walk signal lasts ``walk_time`` from the start of the phase; a right turn
+    whose exit crosswalk (and, with ``check_entry``, its entry crosswalk) is
+    in its walk interval must wait.
     """
     walk_time: Fraction
     check_entry: bool = False
 
-    def crosswalks(self, pattern):
+    def crosswalks(self, patterns):
         busy = [False] * 4
-        for source in Direction2D:
-            for movement in (LaneProgressDirection.LEFT, LaneProgressDirection.STRAIGHT):
-                if pattern.allows(source, movement):
-                    busy[source] = busy[turn_target(source, movement)] = True
+        for pattern in patterns:
+            for source in Direction2D:
+                for movement in (LaneProgressDirection.LEFT, LaneProgressDirection.STRAIGHT):
+                    if pattern.allows(source, movement):
+                        busy[source] = busy[turn_target(source, movement)] = True
+        if not any(busy):
+            return (False,) * 4
         return tuple(not leg for leg in busy)
 
-    def walk_signals(self, pattern, elapsed):
+    def walk_signals(self, patterns, elapsed):
         if elapsed >= self.walk_time:
             return (False,) * 4
-        return self.crosswalks(pattern)
+        return self.crosswalks(patterns)
 
     def blocks(self, walk, source, movement):
         if movement != LaneProgressDirection.RIGHT:
             return False
         return walk[turn_target(source, movement)] or (self.check_entry and walk[source])
 
-    def blocks_whole_phase(self, pattern, duration, source, movement):
-        return duration <= self.walk_time and self.blocks(self.crosswalks(pattern), source, movement)
+    def blocks_whole_phase(self, patterns, duration, source, movement):
+        return duration <= self.walk_time and self.blocks(self.crosswalks(patterns), source, movement)
+
+
+@dataclass(frozen=True)
+class Stage:
+    pattern: Pattern
+    duration: int  # steps
+
+
+@dataclass(frozen=True)
+class Phase:
+    """What a controller chooses: one or more stages shown in order."""
+    name: str
+    stages: tuple[Stage, ...]
+
+    @property
+    def patterns(self):
+        """Patterns of the stages that are actually shown."""
+        return tuple(stage.pattern for stage in self.stages if stage.duration)
+
+    @property
+    def duration(self):
+        return sum(stage.duration for stage in self.stages)
+
+    def allows(self, direction, movement):
+        return any(stage.duration and stage.pattern.allows(direction, movement) for stage in self.stages)
+
+    def with_durations(self, durations):
+        return Phase(self.name, tuple(Stage(stage.pattern, duration)
+                                      for stage, duration in zip(self.stages, durations)))
+
+
+def pattern_of(allowed):
+    """Pattern from {(direction, movement), ...}."""
+    return Pattern(tuple(tuple((direction, movement) in allowed for movement in LaneProgressDirection)
+                         for direction in Direction2D))
+
+
+def paired_phases(durations):
+    """Opposing approaches move together: NS through, EW through, NS left, EW left."""
+    return tuple(Phase(name, (Stage(pattern_of({(direction, movement) for direction in sources}), duration),))
+                 for name, (sources, movement), duration in zip(PHASE_NAMES, PHASES, durations))
+
+
+def approach_phases(stage_durations):
+    """One approach at a time: through, through + left, then all red."""
+    straight, both, red = stage_durations
+    phases = []
+    for direction in APPROACH_ORDER:
+        through = {(direction, LaneProgressDirection.STRAIGHT)}
+        stages = (Stage(pattern_of(through), straight),
+                  Stage(pattern_of(through | {(direction, LaneProgressDirection.LEFT)}), both),
+                  Stage(pattern_of(set()), red))
+        phases.append(Phase(f"{SIDE_NAMES[direction]}쪽 방향", stages))
+    return tuple(phases)
 
 
 def four_phase_patterns(free_right=False):
@@ -198,7 +260,7 @@ class Segment:
     target: Direction2D
 
 
-@dataclass
+@dataclass(eq=False)
 class Vehicle:
     id: str
     start: InfiniteEdge
@@ -210,6 +272,12 @@ class Vehicle:
     queued_since: int = 0
     entered_at: Fraction | None = None
     arrived_at: Fraction | None = None
+    # Steps in the network without crossing an intersection, and how often that began.
+    waited: int = 0
+    stops: int = 0
+    stopped: bool = False
+    stop_run: int = 0
+    longest_stop: int = 0
 
     @property
     def has_arrived(self):
@@ -255,73 +323,124 @@ class Intersection:
         return phase, offset - (self._phase_ends[phase - 1] if phase else 0)
 
 
-class DirectionControl:
+@dataclass
+class ActivePhase:
+    phase: int
+    stage: int
+    stage_end: int
+    started: int     # tick the decision took effect
+    walk_since: int  # tick the uninterrupted run of this phase began
+
+
+def control_phases(settings):
+    """Phases for the scheme in a scenario's ``control`` object."""
+    scheme = settings.get("scheme", "paired")
+    if scheme not in SCHEMES:
+        raise ValueError("control.scheme은 paired 또는 approach여야 합니다.")
+    if scheme == "approach":
+        stages = settings.get("stages", [1, 2, 1])
+        if (not isinstance(stages, list) or len(stages) != 3
+                or any(type(duration) is not int or duration < 0 for duration in stages)
+                or stages[0] + stages[1] < 1 or sum(stages) > 100):
+            raise ValueError("방향별 패턴의 직진·직좌·전체 적색 길이는 0 이상의 정수이고, "
+                             "직진과 직좌 합은 1 이상, 전체 합은 100 step 이하여야 합니다.")
+        return approach_phases(stages)
+    durations = settings.get("durations", [settings.get("first", 1)] * 2 + [settings.get("second", 1)] * 2)
+    if (not isinstance(durations, (list, tuple)) or len(durations) != 4
+            or any(type(duration) is not int or duration < 1 for duration in durations)
+            or sum(durations) > 100):
+        raise ValueError("네 현시의 길이는 양의 정수이며 합계는 4~100 step여야 합니다.")
+    return paired_phases(durations)
+
+
+class SignalControl:
+    """Runs a controller: asks for decisions, steps through stages, enforces safety."""
+
     def __init__(self, settings):
-        self.policy = settings["policy"]
-        if self.policy not in POLICIES:
-            raise ValueError("신호 알고리즘 또는 패턴을 확인하세요.")
-        self.durations = settings.get("durations", [settings.get("first", 1)] * 2
-                                      + [settings.get("second", 1)] * 2)
-        if (not isinstance(self.durations, (list, tuple)) or len(self.durations) != 4
-                or any(type(duration) is not int or duration < 1 for duration in self.durations)
-                or sum(self.durations) > 100):
-            raise ValueError("네 현시의 길이는 양의 정수이며 합계는 4~100 step여야 합니다.")
-        self.patterns = four_phase_patterns()
+        from controllers import CONTROLLERS  # controllers import this module
+        policy = settings.get("policy")
+        if policy not in CONTROLLERS:
+            raise ValueError(f"신호 알고리즘을 확인하세요: {', '.join(CONTROLLERS)}")
+        self.phases = control_phases(settings)
+        self.controller = CONTROLLERS[policy](settings, self.phases)
         self.active = {}
-        self.selections = defaultdict(int)
+        self.overrides = {}  # point -> phase with durations a decision changed
+        self.plan_seconds = self.decide_seconds = 0.0
+        self.decisions = 0
+        self.view = None
+        # Flat list of every stage pattern, for drawing signals.
+        self.stage_offsets = list(accumulate((len(phase.stages) for phase in self.phases), initial=0))
+        self.stage_patterns = tuple(stage.pattern for phase in self.phases for stage in phase.stages)
 
-    def phase_at(self, intersection, tick):
-        point = intersection.point
-        phase, end, since = self.active.get(point, (None, 0, 0))
-        if tick >= end:
-            chosen = self.choose(intersection, self.selections[point])
-            self.selections[point] += 1
-            # Choosing the same phase again extends it; the walk signal does not restart.
-            if chosen != phase or tick != end:
-                since = tick
-            phase = chosen
-            self.active[point] = (phase, tick + self.durations[phase], since)
-        return phase
+    def plan(self, sim):
+        from controllers import TrafficView
+        self.view = TrafficView(sim)
+        began = perf_counter()
+        self.controller.plan(self.view)
+        self.plan_seconds += perf_counter() - began
 
-    def elapsed(self, intersection, tick):
-        """Steps since the current phase started without interruption."""
-        return tick - self.active[intersection.point][2]
+    def update(self, sim):
+        """Advance stages and start new phases where the previous one ended."""
+        tick, due = sim.tick, []
+        for intersection in sim.intersections:
+            active = self.active.get(intersection.point)
+            if active is not None:
+                stages = self.current_phase(intersection).stages
+                while tick >= active.stage_end and active.stage + 1 < len(stages):
+                    active.stage += 1
+                    active.stage_end += stages[active.stage].duration
+            if active is None or tick >= active.stage_end:
+                due.append(intersection)
+        if not due:
+            return
+        began = perf_counter()
+        decisions = self.controller.decide(self.view, due)
+        self.decide_seconds += perf_counter() - began
+        for intersection in due:
+            self.start(sim, intersection, decisions.get(intersection.point) if decisions else None)
 
-    def choose(self, intersection, block):
-        if self.policy == "round_robin":
-            return block % len(self.patterns)
-        options = []
-        for phase, pattern in enumerate(self.patterns):
-            # A blocked head must not keep winning FIFO's age comparison and
-            # hold every other approach at red indefinitely.
-            queues = [(direction, lane.vehicles)
-                      for direction, edge in enumerate(intersection.inward_edges)
-                      for lane in edge.lanes if lane.vehicles and pattern.allows(
-                          direction, lane.vehicles[0].route[lane.vehicles[0].progression].movement)
-                      and lane.vehicles[0].next_edge.may_put(lane.vehicles[0])]
-            oldest = min(((q[0].queued_since, q[0].input_order) for _, q in queues),
-                         default=(float("inf"), float("inf")))
-            score = 0
-            if self.policy == "greedy":
-                cursors = [0] * len(queues)
-                reservations = defaultdict(int)
-                for _ in range(self.durations[phase]):
-                    for i, (direction, queue) in enumerate(queues):
-                        if cursors[i] == len(queue):
-                            continue
-                        vehicle = queue[cursors[i]]
-                        if not pattern.allows(direction, vehicle.route[vehicle.progression].movement):
-                            continue
-                        target = vehicle.next_edge
-                        if isinstance(target, FiniteEdge):
-                            lane = target.receiving_lane(vehicle, reservations)
-                            if lane is None:
-                                continue
-                            reservations[lane] += 1
-                        cursors[i] += 1
-                        score += 1
-            options.append((-score, oldest, phase))
-        return min(options)[2]
+    def start(self, sim, intersection, decision):
+        from controllers import Decision
+        name = self.controller.name
+        where = f"교차로 {point_id(intersection.point)}"
+        if isinstance(decision, int) and not isinstance(decision, bool):
+            decision = Decision(decision)
+        if not isinstance(decision, Decision) or not 0 <= decision.phase < len(self.phases):
+            raise ValueError(f"{name}: {where}의 다음 현시를 0~{len(self.phases) - 1} 사이로 정해야 합니다.")
+        phase = self.phases[decision.phase]
+        if decision.durations is not None:
+            durations = tuple(decision.durations)
+            if (len(durations) != len(phase.stages) or any(type(d) is not int or d < 0 for d in durations)
+                    or not sum(durations)):
+                raise ValueError(f"{name}: {where}의 단계 길이는 {len(phase.stages)}개의 0 이상 정수이고 합이 1 이상이어야 합니다.")
+            phase = phase.with_durations(durations)
+        rule = sim.pedestrian
+        if rule and any(rule.crosswalks(phase.patterns)) and phase.duration * sim.time_step < rule.walk_time:
+            raise ValueError(f"{name}: {where}의 {phase.name} {seconds(phase.duration * sim.time_step)}초는 "
+                             f"보행 최소 시간 {seconds(rule.walk_time)}초보다 짧습니다.")
+        tick, previous = sim.tick, self.active.get(intersection.point)
+        # Choosing the same phase again extends it; the walk signal does not restart.
+        walk_since = (previous.walk_since if previous and previous.phase == decision.phase
+                      and previous.stage_end == tick else tick)
+        stage = next(i for i, s in enumerate(phase.stages) if s.duration)
+        self.active[intersection.point] = ActivePhase(decision.phase, stage, tick + phase.stages[stage].duration,
+                                                      tick, walk_since)
+        if decision.durations is not None:
+            self.overrides[intersection.point] = phase
+        else:
+            self.overrides.pop(intersection.point, None)
+        self.decisions += 1
+
+    def current_phase(self, intersection):
+        active = self.active[intersection.point]
+        return self.overrides.get(intersection.point) or self.phases[active.phase]
+
+    def state(self, intersection):
+        """(flat stage index, stage pattern, phase shown, ticks since walk began)."""
+        active = self.active[intersection.point]
+        phase = self.current_phase(intersection)
+        return (self.stage_offsets[active.phase] + active.stage, phase.stages[active.stage].pattern,
+                phase, active.walk_since)
 
 
 def segments_for(start, path, destination):
@@ -343,6 +462,7 @@ def segments_for(start, path, destination):
 
 @dataclass(frozen=True)
 class Crossing:
+    direction: Direction2D
     source_lane: Lane
     target_edge: Edge
     vehicle: Vehicle
@@ -359,6 +479,11 @@ class Simulator:
         self._stationary_checked = False
         self.arrivals = []
         self.total = len(inputs)
+        self.entered = []
+        self.queue_sum = [0] * 4      # by approach side, summed over steps and intersections
+        self.queue_max = [0] * 4
+        self.direction_wait = [0] * 4  # waiting steps spent on each approach side
+        self.direction_crossings = [0] * 4
         waiting = []
         for order, item in enumerate(inputs):
             try:
@@ -395,42 +520,49 @@ class Simulator:
         return waiting
 
     def signal_plan(self, intersection):
-        """Patterns and their durations in time units."""
+        """(stage patterns, allowed check, duration in time units) for every phase."""
         if self.control:
-            return self.control.patterns, tuple(duration * self.time_step for duration in self.control.durations)
-        return intersection.patterns, intersection.pattern_durations
+            return [(phase.patterns, phase.allows, phase.duration * self.time_step) for phase in self.control.phases]
+        return [((pattern,), pattern.allows, duration)
+                for pattern, duration in zip(intersection.patterns, intersection.pattern_durations)]
 
     def may_ever_cross(self, intersection, direction, movement):
         free_right = self.control and movement == LaneProgressDirection.RIGHT
-        for pattern, duration in zip(*self.signal_plan(intersection)):
-            if not free_right and not pattern.allows(direction, movement):
+        for patterns, allows, duration in self.signal_plan(intersection):
+            if not free_right and not allows(direction, movement):
                 continue
-            if self.pedestrian and self.pedestrian.blocks_whole_phase(pattern, duration, direction, movement):
+            if self.pedestrian and self.pedestrian.blocks_whole_phase(patterns, duration, direction, movement):
                 continue
             return True
         return False
 
     def step(self):
         now = self.tick * self.time_step
+        if self.control and self.tick == 0:
+            self.control.plan(self)  # before spawning, so static plans see every arrival
         spawned = []
         while self.pending and self.pending[0][0] <= now:
             _, vehicle = self.pending.popleft()
             vehicle.start.spawn(vehicle, now, self.tick)
             spawned.append(vehicle.id)
+            self.entered.append(vehicle)
 
         candidates, right_turns = [], []
         phases, crosswalks, pedestrian_stops = {}, {}, []
+        if self.control:
+            self.control.update(self)
         for intersection in self.intersections:
             if self.control:
-                phase = self.control.phase_at(intersection, self.tick)
-                elapsed = self.control.elapsed(intersection, self.tick) * self.time_step
+                phase, pattern, shown, walk_since = self.control.state(intersection)
+                walk_patterns, elapsed = shown.patterns, (self.tick - walk_since) * self.time_step
             else:
                 phase, elapsed = intersection.phase_elapsed(now)
+                pattern = intersection.patterns[phase]
+                walk_patterns = (pattern,)
             phases[point_id(intersection.point)] = phase
-            pattern = (self.control.patterns if self.control else intersection.patterns)[phase]
             walk = None
             if self.pedestrian:
-                walk = self.pedestrian.walk_signals(pattern, elapsed)
+                walk = self.pedestrian.walk_signals(walk_patterns, elapsed)
                 crosswalks[point_id(intersection.point)] = list(walk)
             for direction in Direction2D:
                 incoming = intersection.inward_edges[direction]
@@ -452,7 +584,7 @@ class Simulator:
                     if walk and self.pedestrian.blocks(walk, direction, movement):
                         pedestrian_stops.append((vehicle.id, target.id))
                         continue
-                    (right_turns if free_right else candidates).append(Crossing(lane, target, vehicle))
+                    (right_turns if free_right else candidates).append(Crossing(direction, lane, target, vehicle))
 
         # Reserve destination space against the start-of-slice queues.
         # A vehicle entering an edge becomes a candidate on the following slice.
@@ -484,9 +616,12 @@ class Simulator:
             vehicle = move.vehicle
             move.target_edge.put(vehicle, now, self.tick, lane)
             moved.append((vehicle.id, move.target_edge.id))
+            self.direction_crossings[move.direction] += 1
+            vehicle.stopped = False
             if vehicle.has_arrived:
                 self.arrivals.append(vehicle)
                 arrived.append(vehicle.id)
+        self.record_waits({move.vehicle for move, _ in accepted})
         self.tick += 1
         if moved or spawned:
             self._stationary_checked = False
@@ -502,6 +637,63 @@ class Simulator:
         if self.pedestrian:
             event["crosswalks"] = crosswalks
         return event
+
+    def record_waits(self, moved):
+        """Count a waiting step for every queued vehicle that did not cross this step."""
+        for intersection in self.intersections:
+            for direction, edge in enumerate(intersection.inward_edges):
+                queued = 0
+                for lane in edge.lanes:
+                    queued += len(lane.vehicles)
+                    for vehicle in lane.vehicles:
+                        if vehicle in moved:
+                            continue
+                        vehicle.waited += 1
+                        self.direction_wait[direction] += 1
+                        if not vehicle.stopped:
+                            vehicle.stopped, vehicle.stop_run = True, 0
+                            vehicle.stops += 1
+                        vehicle.stop_run += 1
+                        vehicle.longest_stop = max(vehicle.longest_stop, vehicle.stop_run)
+                self.queue_sum[direction] += queued
+                self.queue_max[direction] = max(self.queue_max[direction], queued)
+
+    def metrics(self):
+        """The evaluation metrics, in seconds where they are times.
+
+        Delay and travel time cover arrived vehicles; waiting, stops and
+        starvation cover every vehicle that entered, so vehicles still queued
+        at the step limit are not left out.
+        """
+        step = float(self.time_step)
+        entered, arrived = self.entered, self.arrivals
+        waits = sorted(vehicle.waited * step for vehicle in entered)
+        elapsed = self.tick * step
+        samples = self.tick * len(self.intersections)
+        by_side = lambda values: dict(zip(SIDES, values))
+        direction_delay = [self.direction_wait[side] * step / self.direction_crossings[side]
+                           if self.direction_crossings[side] else None for side in range(4)]
+        served = [(delay, side) for side, delay in enumerate(direction_delay) if delay is not None]
+        worst = max(served, default=(None, None))
+        mean = lambda values: float(sum(values) / len(values)) if values else None
+        return {
+            "mean_delay": mean([vehicle.arrived_at - vehicle.entered_at + self.time_step
+                                - len(vehicle.route) * self.time_step for vehicle in arrived]),
+            "mean_wait": mean(waits),
+            "wait_p95": percentile(waits, 95),
+            "wait_max": waits[-1] if waits else None,
+            "longest_stop_p95": percentile(sorted(vehicle.longest_stop * step for vehicle in entered), 95),
+            "longest_stop_max": max((vehicle.longest_stop * step for vehicle in entered), default=None),
+            "mean_stops": mean([vehicle.stops for vehicle in entered]),
+            "throughput_per_hour": len(arrived) * 3600 / elapsed if elapsed else None,
+            "crossings_per_intersection_hour": (sum(self.direction_crossings) * 3600 / elapsed / len(self.intersections)
+                                                if elapsed else None),
+            "queue_mean": by_side([total / samples if samples else 0 for total in self.queue_sum]),
+            "queue_max": by_side(self.queue_max),
+            "delay_by_direction": by_side(direction_delay),
+            "worst_direction": SIDES[worst[1]] if worst[1] is not None else None,
+            "worst_direction_delay": worst[0],
+        }
 
     def run(self, max_steps, on_step=None):
         for _ in range(max_steps):
@@ -526,7 +718,21 @@ class Simulator:
                                      for duration, vehicle in zip(durations, self.arrivals)) / len(durations))
                            if durations else None),
             "arrival_times": {vehicle.id: float(vehicle.arrived_at) for vehicle in self.arrivals},
+            "metrics": self.metrics(),
+            "controller": None if not self.control else {
+                "policy": self.control.controller.name,
+                "plan_ms": self.control.plan_seconds * 1000,
+                "decide_ms": self.control.decide_seconds * 1000,
+                "decisions": self.control.decisions,
+            },
         }
+
+
+def percentile(sorted_values, percent):
+    """Nearest-rank percentile of an ascending list."""
+    if not sorted_values:
+        return None
+    return sorted_values[max(0, -(-len(sorted_values) * percent // 100) - 1)]
 
 
 def point_id(point):
@@ -594,12 +800,16 @@ def pedestrian_rule(settings):
 def check_walk_time(sim):
     """Every phase that shows a walk signal must last at least the walk time."""
     rule = sim.pedestrian
-    plans = ([("", sim.control.patterns, sim.signal_plan(None)[1])] if sim.control else
-             [(f"교차로 {point_id(i.point)} ", i.patterns, i.pattern_durations) for i in sim.intersections])
-    for prefix, patterns, durations in plans:
-        for phase, (pattern, duration) in enumerate(zip(patterns, durations)):
-            if any(rule.crosswalks(pattern)) and duration < rule.walk_time:
-                name = PHASE_NAMES[phase] if sim.control else f"패턴 {phase + 1}"
+    if sim.control:
+        plans = [("", [(phase.name, phase.patterns, phase.duration * sim.time_step) for phase in sim.control.phases])]
+    else:
+        plans = [(f"교차로 {point_id(i.point)} ",
+                  [(f"패턴 {index + 1}", (pattern,), duration)
+                   for index, (pattern, duration) in enumerate(zip(i.patterns, i.pattern_durations))])
+                 for i in sim.intersections]
+    for prefix, phases in plans:
+        for name, patterns, duration in phases:
+            if any(rule.crosswalks(patterns)) and duration < rule.walk_time:
                 raise ValueError(f"보행자 신호가 켜지는 현시는 최소 보행 시간 {seconds(rule.walk_time)}초 "
                                  f"이상이어야 합니다: {prefix}{name} {seconds(duration)}초")
 
@@ -717,7 +927,7 @@ def load_scenario(data):
         except KeyError as error:
             raise ValueError(f"Vehicle {vehicle_id} refers to unknown edge {error.args[0]}") from error
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
-    control = DirectionControl(data["control"]) if "control" in data else None
+    control = SignalControl(data["control"]) if "control" in data else None
     sim = Simulator(intersections, inputs, time_step, control, pedestrian_rule(data.get("pedestrian")))
     if sim.pedestrian:
         check_walk_time(sim)

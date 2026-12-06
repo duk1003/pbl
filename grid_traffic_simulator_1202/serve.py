@@ -11,7 +11,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from time import monotonic
 
-from simulator import InfiniteEdge, POLICIES, demo_vehicles, find_vehicle_path, load_scenario, point_id
+from controllers import CONTROLLERS
+from simulator import InfiniteEdge, demo_vehicles, find_vehicle_path, load_scenario, point_id
 
 
 ROOT = Path(__file__).resolve().parent
@@ -34,9 +35,10 @@ def simulate_for_web(scenario, max_steps, progress=None):
     if progress:
         progress(None, "교차로와 차로를 구성하고 있습니다.")
     sim = load_scenario(scenario)
+    # Event "phases" index these per-intersection lists of stage patterns.
     nodes = {
         point_id(intersection.point): [pattern.allowed for pattern in
-                                      (sim.control.patterns if sim.control else intersection.patterns)]
+                                      (sim.control.stage_patterns if sim.control else intersection.patterns)]
         for intersection in sim.intersections
     }
     ports = {}
@@ -77,19 +79,20 @@ def simulate_for_web(scenario, max_steps, progress=None):
 def compare_for_web(scenario, max_steps, progress=None):
     settings = scenario.get("control", {})
     results = {}
-    for index, policy in enumerate(POLICIES):
+    policies = list(CONTROLLERS)
+    for index, policy in enumerate(policies):
         if progress:
-            progress(index / len(POLICIES), f"알고리즘 비교 {index + 1} / {len(POLICIES)} · {policy}")
+            progress(index / len(policies), f"알고리즘 비교 {index + 1} / {len(policies)} · {policy}")
         control = {**settings, "policy": policy}
         sim = load_scenario({**scenario, "control": control})
 
         def record(event):
-            progress((index + simulation_progress(sim, max_steps)) / len(POLICIES),
+            progress((index + simulation_progress(sim, max_steps)) / len(policies),
                      f"{policy} · 계산 {sim.tick} step · 도착 {len(sim.arrivals)} / {sim.total}대")
 
         results[policy] = sim.run(max_steps, record if progress else None)
         if progress:
-            progress((index + 1) / len(POLICIES), f"{policy} 비교 완료")
+            progress((index + 1) / len(policies), f"{policy} 비교 완료")
     return results
 
 
@@ -115,6 +118,17 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(status, "application/json; charset=utf-8", json.dumps(data, ensure_ascii=False).encode())
 
     def do_GET(self):
+        if self.path == "/api/ping":
+            # index.html opened as a file asks this to find a running server and redirect to it.
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "no-store")
+            body = b'{"simulator": "grid"}'
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         asset = ASSETS.get(self.path)
         if asset is None:
             self.send_error(404)
@@ -174,12 +188,12 @@ class Handler(BaseHTTPRequestHandler):
             if streaming:
                 try:
                     emit({"type": "error", "error": str(error)})
-                except (BrokenPipeError, ConnectionResetError):
+                except ConnectionError:  # the browser closed the stream
                     pass
             else:
                 self.send_json(400, {"error": str(error)})
             return
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:  # the browser closed the stream
             return
         try:
             if streaming:
@@ -187,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
                 emit({"type": "result", "data": result})
             else:
                 self.send_json(200, result)
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:  # the browser closed the stream
             pass
 
 

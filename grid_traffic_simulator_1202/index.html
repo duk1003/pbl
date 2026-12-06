@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="traffic-simulator" content="grid">
   <title>교차로 배치 시뮬레이터</title>
+  <script>
+    // Opened as a file: jump to the running simulator server if there is one.
+    if (location.protocol === 'file:') {
+      document.documentElement.style.visibility = 'hidden';
+      const server = 'http://127.0.0.1:8767/';
+      fetch(server + 'api/ping', {cache: 'no-store', signal: AbortSignal.timeout(1500)})
+        .then(response => response.json())
+        .then(data => { if (data.simulator !== 'grid') throw new Error(); location.replace(server); })
+        .catch(() => { document.documentElement.style.visibility = ''; });
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
 </head>
@@ -34,9 +45,9 @@
       <details class="panel comparison-panel">
         <summary>교통 성능 평가</summary>
         <div class="heading-row">
-          <button id="compare" type="button" disabled>알고리즘 비교</button>
+          <button id="compare" class="primary" type="button" disabled>알고리즘 비교</button>
         </div>
-        <div id="comparison"><p class="help">현재 지도와 차량으로 FIFO·Greedy·고정 순환을 비교합니다.</p></div>
+        <div id="comparison"><p class="help">현재 지도와 차량으로 FIFO·Greedy·고정 순환·Max-Pressure를 비교합니다.</p></div>
       </details>
 
         <section class="panel statistics" aria-label="차량 통계">
@@ -67,13 +78,29 @@
             <select id="policy">
               <option value="fifo">FIFO</option>
               <option value="greedy">Greedy</option>
-              <option value="round_robin">고정 순환 (4현시)</option>
+              <option value="round_robin">고정 순환</option>
+              <option value="max_pressure">Max-Pressure</option>
               <option value="preset">시나리오 지정 신호</option>
             </select>
             <div id="pattern-settings">
+              <label for="scheme">신호 체계</label>
+              <select id="scheme">
+                <option value="paired">마주 보는 두 방향 4현시</option>
+                <option value="approach">방향별 패턴 (직진 → 직좌 → 전체 적색)</option>
+              </select>
+              <div id="approach-timing" hidden>
+                <p class="help">한 번에 한 방향에만 신호를 주고, 알고리즘은 다음에 신호를 받을 방향을 고릅니다. 같은 방향을 연속으로 고를 수 있습니다.</p>
+                <label for="stage-0">직진 <output id="stage-value-0" for="stage-0">1 step</output></label>
+                <input id="stage-0" type="range" min="0" max="60" step="1" value="1">
+                <label for="stage-1">직진 + 좌회전 <output id="stage-value-1" for="stage-1">2 step</output></label>
+                <input id="stage-1" type="range" min="0" max="60" step="1" value="2">
+                <label for="stage-2">전체 적색 <output id="stage-value-2" for="stage-2">1 step</output></label>
+                <input id="stage-2" type="range" min="0" max="30" step="1" value="1">
+                <p id="stage-description" class="help"></p>
+              </div>
               <div id="pattern-timing">
                 <label for="duration">4현시 총 step 수 <output id="duration-value" for="duration">4 step</output></label>
-                <input id="duration" type="range" min="4" max="100" step="1" value="4">
+                <input id="duration" type="range" min="4" max="100" step="4" value="4">
                 <div class="phase-grid">
                   <div class="phase-card">
                     <svg viewBox="0 0 100 100" role="img" aria-label="남북 양방향 직진"><path class="phase-road" d="M32 0H68V32H100V68H68V100H32V68H0V32H32Z"/><path class="phase-flow" d="M43 8V88M57 92V12"/><path class="phase-arrow" d="M37 80L43 92L49 80ZM51 20L57 8L63 20Z"/></svg>
