@@ -207,9 +207,13 @@ function drawRoads(frame) {
     ctx.fillRect(x - roadHalf, y - roadHalf, 2 * roadHalf, 2 * roadHalf);
     ctx.font = '600 11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const pattern = frame ? patterns[frame.phases[point]] : null;
+    const pedestrian = pedestrianEnabled(model.scenario);
+    const walk = frame?.crosswalks?.[point];
+    const stopLine = pedestrian ? 34 : 30, lightDistance = pedestrian ? 37 : 36;
     for (const [direction, port] of model.arms[point].entries()) {
-      const start = approach(point, direction, 30, 0);
-      const end = approach(point, direction, 30, roadHalf);
+      if (pedestrian) drawCrosswalk(point, direction, walk);
+      const start = approach(point, direction, stopLine, 0);
+      const end = approach(point, direction, stopLine, roadHalf);
       ctx.beginPath();
       ctx.strokeStyle = '#dfdfdf';
       ctx.moveTo(start.x, start.y); ctx.lineTo(end.x, end.y); ctx.stroke();
@@ -219,15 +223,55 @@ function drawRoads(frame) {
         ctx.save(); ctx.translate(marker.x, marker.y); ctx.rotate((direction + 1) * -Math.PI / 2);
         ctx.font = '600 ' + Math.min(9, laneWidth) + 'px system-ui'; ctx.textAlign = 'center';
         ctx.fillStyle = '#cacaca'; ctx.fillText(mark, 0, 0, laneWidth); ctx.restore();
-        if (model.scenario.control && movements.includes(2)) continue;
-        const light = approach(point, direction, 36, laneOffset(slot));
-        const permitted = pattern && movements.some(movement => pattern[direction][movement]);
+        const rightOnly = movements.length === 1 && movements[0] === 2;
+        // Free right turns only get a light when crosswalks can stop them.
+        if (model.scenario.control && movements.includes(2) && !(pedestrian && rightOnly)) continue;
+        const light = approach(point, direction, lightDistance, laneOffset(slot));
+        const signalled = model.scenario.control && rightOnly ? true
+          : pattern && movements.some(movement => pattern[direction][movement]);
+        const permitted = pattern && signalled && !(rightOnly && walk && rightTurnStopped(walk, direction));
         const color = !pattern ? '#939393' : permitted ? '#0BC65B' : '#F44336';
         ctx.beginPath(); ctx.arc(light.x, light.y, Math.min(2.55, laneWidth * .35), 0, Math.PI * 2);
         ctx.fillStyle = color; ctx.fill();
       }
     }
   }
+}
+
+function pedestrianEnabled(scenario) {
+  return !!scenario?.pedestrian && scenario.pedestrian.enabled !== false;
+}
+
+function rightTurnStopped(walk, direction) {
+  // A right turn from `direction` leaves through the next side counterclockwise.
+  return walk[(direction + 1) % 4]
+    || (model.scenario.pedestrian.right_turn_check === 'both' && walk[direction]);
+}
+
+function drawCrosswalk(point, direction, walk) {
+  const stripe = Math.max(1.6, roadHalf / 9);
+  ctx.strokeStyle = '#e6e6e6'; ctx.lineWidth = stripe;
+  for (let offset = -roadHalf + stripe; offset < roadHalf; offset += 2 * stripe) {
+    const from = approach(point, direction, 27.5, offset), to = approach(point, direction, 32.5, offset);
+    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+  }
+  // One signal head at each curb, pushed back along its own leg so the two
+  // heads that share a corner do not overlap.
+  const color = !walk ? '#939393' : walk[direction] ? '#0BC65B' : '#F44336';
+  for (const side of [-1, 1]) {
+    const {x, y} = approach(point, direction, 37, side * (roadHalf + 5));
+    pedestrianSignal(x, y, color);
+  }
+}
+
+function pedestrianSignal(x, y, color) {
+  ctx.fillStyle = '#2b2b2b';
+  ctx.beginPath(); ctx.roundRect(x - 2, y - 3.6, 4, 7.2, 1); ctx.fill();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y - 1.9, .85, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x - .9, y - .8, 1.8, 2.2, .5); ctx.fill();
+  ctx.fillRect(x - .9, y + 1, .7, 1.9);
+  ctx.fillRect(x + .2, y + 1, .7, 1.9);
 }
 
 function car(id, position) {
@@ -547,8 +591,17 @@ function syncSettings(scenario) {
   $('policy').value = scenario.control?.policy ?? 'preset';
   const durations = scenario.control?.durations ?? [scenario.control?.first ?? 1,
     scenario.control?.first ?? 1, scenario.control?.second ?? 1, scenario.control?.second ?? 1];
+  const pedestrian = scenario.pedestrian ?? {};
+  $('pedestrian').checked = pedestrianEnabled(scenario);
+  $('crosswalk-length').value = pedestrian.crosswalk_length ?? 20;
+  $('walk-speed').value = String(pedestrian.walk_speed ?? 1);
+  $('right-turn-check').value = pedestrian.right_turn_check ?? 'exit';
+  stepSeconds = scenario.time_step ?? 2;
+  $('time-step').value = stepSeconds;
+  phaseMinimums = minimumPhaseSteps(scenario);
   setPhaseDurations(durations);
   showPatternSettings();
+  showPedestrianSettings(scenario);
   for (const lane of laneKeys) $('lanes-' + lane).value = scenario.lane_counts?.[lane] ?? (lane === 'LS' ? 0 : 1);
   updatePorts(scenario);
 }
@@ -557,21 +610,76 @@ function showVehicleCount() {
   $('vehicle-count-value').textContent = $('vehicle-count').valueAsNumber.toLocaleString('ko-KR') + '대';
 }
 
+// Phases 1 and 2 (through movements) show walk signals on the crossing legs.
+const walkPhases = [0, 1];
+let phaseMinimums = [1, 1, 1, 1];
+let stepSeconds = 2;
+
+function readTimeStep() {
+  const value = $('time-step').valueAsNumber;
+  if (!Number.isFinite(value) || value < .5 || value > 10) throw new Error('1 step 시간은 0.5~10초 사이로 입력하세요.');
+  return value;
+}
+
+function stepTime(steps) {
+  return steps + ' step · ' + +(steps * stepSeconds).toFixed(2) + '초';
+}
+
+function readPedestrian() {
+  if (!$('pedestrian').checked) return null;
+  const length = $('crosswalk-length').valueAsNumber;
+  if (!Number.isFinite(length) || length < 5 || length > 30) throw new Error('횡단보도 길이는 5~30 m 사이로 입력하세요.');
+  return {entry_time: 7, crosswalk_length: length, walk_speed: Number($('walk-speed').value),
+    right_turn_check: $('right-turn-check').value};
+}
+
+function walkSeconds(pedestrian) {
+  return (pedestrian.entry_time ?? 7) + (pedestrian.crosswalk_length ?? 20) / (pedestrian.walk_speed ?? 1);
+}
+
+function minimumPhaseSteps(scenario) {
+  if (!pedestrianEnabled(scenario)) return [1, 1, 1, 1];
+  const steps = Math.ceil(walkSeconds(scenario.pedestrian) / (scenario.time_step ?? 2) - 1e-9);
+  return phaseLabels.map((_, phase) => walkPhases.includes(phase) ? steps : 1);
+}
+
+function showPedestrianSettings(scenario) {
+  const enabled = pedestrianEnabled(scenario);
+  for (const id of ['crosswalk-length', 'walk-speed', 'right-turn-check']) $(id).disabled = !enabled;
+  if (!enabled) {
+    $('pedestrian-description').textContent = '끄면 우회전은 신호와 관계없이 진행하고 직진·좌회전 차량에만 양보합니다.';
+    return;
+  }
+  const p = scenario.pedestrian, seconds = walkSeconds(p);
+  $('pedestrian-description').textContent = `보행 시간 = 진입 ${p.entry_time ?? 7}초 + ${p.crosswalk_length ?? 20} m ÷ `
+    + `${p.walk_speed ?? 1} m/s = ${+seconds.toFixed(2)}초. 1 step = ${scenario.time_step ?? 2}초이므로 직진 현시는 `
+    + `최소 ${phaseMinimums[0]} step입니다. 현시가 시작된 뒤 보행 시간 동안 해당 횡단보도로 지나가는 우회전은 멈춥니다.`;
+}
+
 function showPatternSettings() {
   $('pattern-settings').hidden = $('policy').value === 'preset';
-  const durations = phaseLabels.map((_, phase) => $('phase-' + phase).valueAsNumber);
-  const total = durations.reduce((sum, value) => sum + value, 0);
-  $('duration').value = total;
-  $('duration-value').textContent = total + ' step';
-  durations.forEach((value, phase) => {
-    $('phase-' + phase).max = 100 - total + value;
-    $('phase-value-' + phase).textContent = value + ' step';
+  const durations = phaseLabels.map((_, phase) => {
+    const input = $('phase-' + phase);
+    input.min = phaseMinimums[phase];
+    if (input.valueAsNumber < phaseMinimums[phase]) input.value = phaseMinimums[phase];
+    return input.valueAsNumber;
   });
-  $('duration-description').textContent = durations.join(' + ') + ' = ' + total + ' step';
+  const total = durations.reduce((sum, value) => sum + value, 0);
+  $('duration').min = phaseMinimums.reduce((sum, value) => sum + value, 0);
+  $('duration').value = total;
+  $('duration-value').textContent = stepTime(total);
+  durations.forEach((value, phase) => {
+    $('phase-' + phase).max = Math.max(value, 100 - total + value);
+    $('phase-value-' + phase).textContent = stepTime(value);
+  });
+  $('duration-description').textContent = durations.join(' + ') + ' = ' + stepTime(total)
+    + (phaseMinimums[0] > 1 ? ` · 직진 현시는 보행 시간 때문에 최소 ${stepTime(phaseMinimums[0])}` : '');
+  if (total > 100) throw new Error('보행 최소 시간을 지키면 네 현시 합계가 100 step을 넘습니다. 횡단보도 길이를 줄이세요.');
 }
 
 function setPhaseDurations(durations) {
   durations.forEach((value, phase) => {
+    $('phase-' + phase).min = phaseMinimums[phase];
     $('phase-' + phase).max = 97;
     $('phase-' + phase).value = value;
   });
@@ -579,8 +687,9 @@ function setPhaseDurations(durations) {
 
 function distributeDuration(total, weights) {
   const sum = weights.reduce((sum, value) => sum + value, 0);
-  const quotas = weights.map(value => (total - 4) * value / sum);
-  const durations = quotas.map(value => 1 + Math.floor(value));
+  const reserved = phaseMinimums.reduce((sum, value) => sum + value, 0);
+  const quotas = weights.map(value => Math.max(0, total - reserved) * value / sum);
+  const durations = quotas.map((value, phase) => phaseMinimums[phase] + Math.floor(value));
   const order = quotas.map((value, phase) => ({phase, remainder: value % 1}))
     .sort((a, b) => b.remainder - a.remainder);
   const extra = total - durations.reduce((sum, value) => sum + value, 0);
@@ -592,6 +701,12 @@ function updateSettings() {
   try {
     const scenario = readScenario();
     const selected = $('policy').value;
+    const pedestrian = readPedestrian();
+    stepSeconds = scenario.time_step = readTimeStep();
+    if (pedestrian) scenario.pedestrian = pedestrian;
+    else delete scenario.pedestrian;
+    phaseMinimums = minimumPhaseSteps(scenario);
+    showPedestrianSettings(scenario);
     showPatternSettings();
     if (selected === 'preset') delete scenario.control;
     else {
@@ -712,7 +827,7 @@ async function applyScenario() {
       for (const id of frame.spawned) entered.set(id, frame.time);
       for (const id of frame.arrived) {
         visited++;
-        totalArrivalDuration += frame.time - entered.get(id) + (scenario.time_step ?? 1);
+        totalArrivalDuration += frame.time - entered.get(id) + (scenario.time_step ?? 2);
       }
       frame.visited = visited;
       frame.queued = frame.queues.reduce((sum, queue) => sum + queue[3].length, 0);
@@ -881,7 +996,8 @@ $('road-capacity').onchange = () => withProgress('도로 수용량 적용', asyn
     $('error').textContent = error.message;
   }
 }, ['simulate', 'prepare']);
-for (const id of ['policy', ...laneKeys.map(lane => 'lanes-' + lane)]) {
+for (const id of ['policy', 'time-step', 'pedestrian', 'crosswalk-length', 'walk-speed', 'right-turn-check',
+  ...laneKeys.map(lane => 'lanes-' + lane)]) {
   $(id).onchange = updateSettings;
 }
 $('duration').oninput = () => {

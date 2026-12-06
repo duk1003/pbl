@@ -59,6 +59,10 @@
               <input id="road-capacity" type="range" min="1" max="100" step="1" value="5">
               <p class="help">슬라이더를 놓으면 모든 내부 도로의 차로당 수용량을 적용하고 다시 계산합니다. 도로도 차량이 들어갈 길이로 늘어납니다.</p>
             </div>
+            <div class="time-step-setting">
+              <label for="time-step">1 step 시간(초) <input id="time-step" type="number" min="0.5" max="10" step="0.5" value="2"></label>
+              <p class="help">차로마다 1 step에 한 대가 지나갑니다. 2초면 차로당 시간당 1,800대로 실제 포화 교통량에 가깝습니다.</p>
+            </div>
             <label for="policy">신호 생성 방식</label>
             <select id="policy">
               <option value="fifo">FIFO</option>
@@ -92,10 +96,26 @@
                     <input id="phase-3" type="range" min="1" max="97" step="1" value="1">
                   </div>
                 </div>
-                <p class="help">마주 보는 두 방향에 동시에 신호를 줍니다. 전체 적색 구간은 없습니다. 각 현시는 최소 1 step입니다.</p>
+                <p class="help">마주 보는 두 방향에 동시에 신호를 줍니다. 전체 적색 구간은 없습니다. 각 현시는 최소 1 step이며, 보행자 신호를 켜면 직진 현시는 보행 시간 이상이어야 합니다.</p>
                 <p id="duration-description" class="help"></p>
               </div>
             </div>
+            <fieldset class="pedestrian-settings">
+              <legend>보행자 신호</legend>
+              <label class="checkbox"><input id="pedestrian" type="checkbox"> 보행자 신호와 우회전 제한 적용</label>
+              <div class="field-grid lane-inputs">
+                <label>횡단보도 길이(m) <input id="crosswalk-length" type="number" min="5" max="30" step="1" value="20"></label>
+                <label>보행 속도 <select id="walk-speed">
+                  <option value="1">일반 1.0 m/s</option>
+                  <option value="0.8">보행약자 0.8 m/s</option>
+                </select></label>
+                <label>우회전 확인 <select id="right-turn-check">
+                  <option value="exit">나가는 쪽만</option>
+                  <option value="both">회전 전·후 모두</option>
+                </select></label>
+              </div>
+              <p id="pedestrian-description" class="help"></p>
+            </fieldset>
             <fieldset>
               <legend>차로 수</legend>
               <div class="field-grid lane-inputs">

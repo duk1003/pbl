@@ -98,3 +98,5 @@ input[type="range"] { cursor: pointer; }
   #playback-speed-value { min-width: 58px; padding: 4px; }
   .timeline span { font-size: .75rem; }
 }
+.pedestrian-settings .checkbox { display: flex; align-items: center; gap: 6px; }
+.pedestrian-settings .checkbox input { margin: 0; }

@@ -43,7 +43,20 @@ PHASES = (
     ((Direction2D.UP, Direction2D.DOWN), LaneProgressDirection.LEFT),
     ((Direction2D.RIGHT, Direction2D.LEFT), LaneProgressDirection.LEFT),
 )
+PHASE_NAMES = ("남북 직진", "동서 직진", "남북 좌회전", "동서 좌회전")
 LANE_KINDS = (("L", (0,)), ("LS", (0, 1)), ("S", (1,)), ("R", (2,)))
+RIGHT_TURN_CHECKS = ("exit", "both")
+# Seconds per step: one queued car leaves a lane per step, and ~2 s is a saturation headway.
+DEFAULT_TIME_STEP = 2
+
+
+def turn_target(source, movement):
+    """Side a vehicle leaves through after entering from ``source``."""
+    return Direction2D((source + 3 - movement) % 4)
+
+
+def seconds(value):
+    return f"{float(value):g}"
 
 
 @dataclass(frozen=True)
@@ -52,6 +65,41 @@ class Pattern:
 
     def allows(self, direction, movement):
         return self.allowed[direction][movement]
+
+
+@dataclass(frozen=True)
+class PedestrianRule:
+    """Crosswalk signals derived from the vehicle pattern.
+
+    The crosswalk on a leg gets a walk signal when no signal-controlled
+    (left or through) movement enters from or exits into that leg. The walk
+    signal lasts ``walk_time`` from the start of the phase; a right turn whose
+    exit crosswalk (and, with ``check_entry``, its entry crosswalk) is in its
+    walk interval must wait.
+    """
+    walk_time: Fraction
+    check_entry: bool = False
+
+    def crosswalks(self, pattern):
+        busy = [False] * 4
+        for source in Direction2D:
+            for movement in (LaneProgressDirection.LEFT, LaneProgressDirection.STRAIGHT):
+                if pattern.allows(source, movement):
+                    busy[source] = busy[turn_target(source, movement)] = True
+        return tuple(not leg for leg in busy)
+
+    def walk_signals(self, pattern, elapsed):
+        if elapsed >= self.walk_time:
+            return (False,) * 4
+        return self.crosswalks(pattern)
+
+    def blocks(self, walk, source, movement):
+        if movement != LaneProgressDirection.RIGHT:
+            return False
+        return walk[turn_target(source, movement)] or (self.check_entry and walk[source])
+
+    def blocks_whole_phase(self, pattern, duration, source, movement):
+        return duration <= self.walk_time and self.blocks(self.crosswalks(pattern), source, movement)
 
 
 def four_phase_patterns(free_right=False):
@@ -199,7 +247,12 @@ class Intersection:
         self._phase_ends = tuple(accumulate(self.pattern_durations))
 
     def phase_at(self, now):
-        return bisect_right(self._phase_ends, now % self._phase_ends[-1])
+        return self.phase_elapsed(now)[0]
+
+    def phase_elapsed(self, now):
+        offset = now % self._phase_ends[-1]
+        phase = bisect_right(self._phase_ends, offset)
+        return phase, offset - (self._phase_ends[phase - 1] if phase else 0)
 
 
 class DirectionControl:
@@ -219,12 +272,20 @@ class DirectionControl:
 
     def phase_at(self, intersection, tick):
         point = intersection.point
-        phase, end = self.active.get(point, (0, 0))
+        phase, end, since = self.active.get(point, (None, 0, 0))
         if tick >= end:
-            phase = self.choose(intersection, self.selections[point])
+            chosen = self.choose(intersection, self.selections[point])
             self.selections[point] += 1
-            self.active[point] = (phase, tick + self.durations[phase])
+            # Choosing the same phase again extends it; the walk signal does not restart.
+            if chosen != phase or tick != end:
+                since = tick
+            phase = chosen
+            self.active[point] = (phase, tick + self.durations[phase], since)
         return phase
+
+    def elapsed(self, intersection, tick):
+        """Steps since the current phase started without interruption."""
+        return tick - self.active[intersection.point][2]
 
     def choose(self, intersection, block):
         if self.policy == "round_robin":
@@ -288,10 +349,11 @@ class Crossing:
 
 
 class Simulator:
-    def __init__(self, intersections, inputs, time_step, control):
+    def __init__(self, intersections, inputs, time_step, control, pedestrian=None):
         self.intersections = intersections
         self.time_step = time_step
         self.control = control
+        self.pedestrian = pedestrian
         self.tick = 0
         self.deadlocked = False
         self._stationary_checked = False
@@ -320,7 +382,6 @@ class Simulator:
         """
         waiting = False
         for intersection in self.intersections:
-            patterns = self.control.patterns if self.control else intersection.patterns
             for direction, edge in enumerate(intersection.inward_edges):
                 for lane in edge.lanes:
                     if not lane.vehicles:
@@ -328,11 +389,26 @@ class Simulator:
                     waiting = True
                     vehicle = lane.vehicles[0]
                     movement = vehicle.route[vehicle.progression].movement
-                    if (self.control and movement == LaneProgressDirection.RIGHT
-                            or any(pattern.allows(direction, movement) for pattern in patterns)):
+                    if self.may_ever_cross(intersection, direction, movement):
                         if vehicle.next_edge.may_put(vehicle):
                             return False
         return waiting
+
+    def signal_plan(self, intersection):
+        """Patterns and their durations in time units."""
+        if self.control:
+            return self.control.patterns, tuple(duration * self.time_step for duration in self.control.durations)
+        return intersection.patterns, intersection.pattern_durations
+
+    def may_ever_cross(self, intersection, direction, movement):
+        free_right = self.control and movement == LaneProgressDirection.RIGHT
+        for pattern, duration in zip(*self.signal_plan(intersection)):
+            if not free_right and not pattern.allows(direction, movement):
+                continue
+            if self.pedestrian and self.pedestrian.blocks_whole_phase(pattern, duration, direction, movement):
+                continue
+            return True
+        return False
 
     def step(self):
         now = self.tick * self.time_step
@@ -343,11 +419,19 @@ class Simulator:
             spawned.append(vehicle.id)
 
         candidates, right_turns = [], []
-        phases = {}
+        phases, crosswalks, pedestrian_stops = {}, {}, []
         for intersection in self.intersections:
-            phase = self.control.phase_at(intersection, self.tick) if self.control else intersection.phase_at(now)
+            if self.control:
+                phase = self.control.phase_at(intersection, self.tick)
+                elapsed = self.control.elapsed(intersection, self.tick) * self.time_step
+            else:
+                phase, elapsed = intersection.phase_elapsed(now)
             phases[point_id(intersection.point)] = phase
             pattern = (self.control.patterns if self.control else intersection.patterns)[phase]
+            walk = None
+            if self.pedestrian:
+                walk = self.pedestrian.walk_signals(pattern, elapsed)
+                crosswalks[point_id(intersection.point)] = list(walk)
             for direction in Direction2D:
                 incoming = intersection.inward_edges[direction]
                 for lane in incoming.lanes:
@@ -365,6 +449,9 @@ class Simulator:
                             or (segment.intersection, segment.source, segment.movement) != position
                             or movement not in lane.movements):
                         raise RuntimeError(f"Lane and path disagree for {vehicle.id}")
+                    if walk and self.pedestrian.blocks(walk, direction, movement):
+                        pedestrian_stops.append((vehicle.id, target.id))
+                        continue
                     (right_turns if free_right else candidates).append(Crossing(lane, target, vehicle))
 
         # Reserve destination space against the start-of-slice queues.
@@ -409,9 +496,12 @@ class Simulator:
         if not moved and not self.pending and not self._stationary_checked:
             self.deadlocked = self.no_possible_crossing()
             self._stationary_checked = True
-        return {"time": float(now), "phases": phases, "spawned": spawned, "moved": moved,
-                "blocked": blocked, "yielded": yielded, "arrived": arrived,
-                "deadlocked": self.deadlocked}
+        event = {"time": float(now), "phases": phases, "spawned": spawned, "moved": moved,
+                 "blocked": blocked, "yielded": yielded, "pedestrian_stops": pedestrian_stops,
+                 "arrived": arrived, "deadlocked": self.deadlocked}
+        if self.pedestrian:
+            event["crosswalks"] = crosswalks
+        return event
 
     def run(self, max_steps, on_step=None):
         for _ in range(max_steps):
@@ -480,8 +570,42 @@ def cycle(settings):
     return tuple(patterns), durations
 
 
-def default_cycle():
-    return four_phase_patterns(free_right=True), (Fraction(1),) * 4
+def pedestrian_rule(settings):
+    """Parse ``pedestrian``; walk time = entry time + crosswalk length / walking speed (seconds)."""
+    if settings is None:
+        return None
+    if not isinstance(settings, dict):
+        raise ValueError("pedestrian은 객체여야 합니다.")
+    if settings.get("enabled", True) is False:
+        return None
+    entry = as_number(settings.get("entry_time", 7), "pedestrian.entry_time")
+    length = as_number(settings.get("crosswalk_length", 20), "pedestrian.crosswalk_length")
+    speed = as_number(settings.get("walk_speed", 1), "pedestrian.walk_speed")
+    check = settings.get("right_turn_check", "exit")
+    if entry < 4:
+        raise ValueError("보행 진입 시간은 최소 4초입니다.")
+    if length <= 0 or speed <= 0:
+        raise ValueError("횡단보도 길이와 보행 속도는 양수여야 합니다.")
+    if check not in RIGHT_TURN_CHECKS:
+        raise ValueError("right_turn_check는 exit 또는 both여야 합니다.")
+    return PedestrianRule(entry + length / speed, check == "both")
+
+
+def check_walk_time(sim):
+    """Every phase that shows a walk signal must last at least the walk time."""
+    rule = sim.pedestrian
+    plans = ([("", sim.control.patterns, sim.signal_plan(None)[1])] if sim.control else
+             [(f"교차로 {point_id(i.point)} ", i.patterns, i.pattern_durations) for i in sim.intersections])
+    for prefix, patterns, durations in plans:
+        for phase, (pattern, duration) in enumerate(zip(patterns, durations)):
+            if any(rule.crosswalks(pattern)) and duration < rule.walk_time:
+                name = PHASE_NAMES[phase] if sim.control else f"패턴 {phase + 1}"
+                raise ValueError(f"보행자 신호가 켜지는 현시는 최소 보행 시간 {seconds(rule.walk_time)}초 "
+                                 f"이상이어야 합니다: {prefix}{name} {seconds(duration)}초")
+
+
+def default_cycle(time_step):
+    return four_phase_patterns(free_right=True), (time_step,) * 4
 
 
 def edge_lanes(counts, lane_counts):
@@ -564,12 +688,12 @@ def load_scenario(data):
     if (set(lane_counts) != {"L", "S", "R", "LS"}
             or any(type(n) is not int or n < 0 for n in lane_counts.values()) or not any(lane_counts.values())):
         raise ValueError("차로 수를 0 이상의 정수로 설정하고 하나 이상 남겨 주세요.")
-    time_step = as_number(data.get("time_step", 1), "time_step")
+    time_step = as_number(data.get("time_step", DEFAULT_TIME_STEP), "time_step")
     if time_step <= 0:
         raise ValueError("time_step must be positive")
     default_counts = capacities(data.get("lane_capacity", [5, 5, 5]), "lane_capacity")
     edge_overrides = {key: capacities(values, key) for key, values in data.get("edge_capacities", {}).items()}
-    default_signals = cycle(data["signals"]) if "signals" in data else default_cycle()
+    default_signals = cycle(data["signals"]) if "signals" in data else default_cycle(time_step)
     signal_changes = {key: cycle(settings) for key, settings in data.get("intersections", {}).items()}
     intersections, finite, starts, destinations = build_grid(
         rows, cols, points, lane_counts, default_counts, edge_overrides, default_signals, signal_changes)
@@ -594,7 +718,10 @@ def load_scenario(data):
             raise ValueError(f"Vehicle {vehicle_id} refers to unknown edge {error.args[0]}") from error
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
     control = DirectionControl(data["control"]) if "control" in data else None
-    return Simulator(intersections, inputs, time_step, control)
+    sim = Simulator(intersections, inputs, time_step, control, pedestrian_rule(data.get("pedestrian")))
+    if sim.pedestrian:
+        check_walk_time(sim)
+    return sim
 
 
 def route_options(intersections, start, rng=None):
@@ -628,6 +755,69 @@ def simple_route_options(intersections, start, rng=None):
     return list(shortest.items())
 
 
+def allowed_turns(intersections, incoming):
+    source = incoming.direction.opposite
+    for outgoing in intersections[incoming.head].outward_edges:
+        turn = (source + 3 - outgoing.direction) % 4
+        if turn != 3 and any(lane.vehicle_capacity != 0 for lane in incoming.eligible_lanes(turn)):
+            yield outgoing
+
+
+class RouteSampler:
+    """All shortest routes from one entrance, sampled at random.
+
+    One breadth-first search records every shortest predecessor of each edge.
+    A route to a destination is then drawn by walking predecessors backwards
+    with random choices, so each vehicle costs O(route length) instead of a
+    whole-map search. Routes are shortest in edge count, never U-turn, and
+    must not revisit an intersection.
+    """
+
+    TRIES = 20
+
+    def __init__(self, intersections, start):
+        self.start = start
+        distance = {start: 0}
+        self.predecessors = defaultdict(list)
+        ends = defaultdict(list)
+        pending = deque([start])
+        while pending:
+            incoming = pending.popleft()
+            for outgoing in allowed_turns(intersections, incoming):
+                if isinstance(outgoing, InfiniteEdge):
+                    ends[outgoing.id[:-4]].append((distance[incoming], incoming))
+                elif outgoing not in distance:
+                    distance[outgoing] = distance[incoming] + 1
+                    self.predecessors[outgoing].append(incoming)
+                    pending.append(outgoing)
+                elif distance[outgoing] == distance[incoming] + 1:
+                    self.predecessors[outgoing].append(incoming)
+        self.last_edges = {}
+        for destination, reached in ends.items():
+            if destination == start.id[:-3]:
+                continue
+            best = min(length for length, _ in reached)
+            self.last_edges[destination] = [edge for length, edge in reached if length == best]
+        # Keep only destinations with a simple shortest route; e.g. without left
+        # lanes the shortest route may loop around a block and revisit a junction.
+        probe = Random(0)
+        self.destinations = sorted(destination for destination in self.last_edges
+                                   if self.sample(probe, destination) is not None)
+
+    def sample(self, rng, destination):
+        """A random simple shortest route to ``destination``, or None."""
+        for _ in range(self.TRIES):
+            edge = rng.choice(self.last_edges[destination])
+            path = []
+            while edge is not self.start:
+                path.append(edge)
+                edge = rng.choice(self.predecessors[edge])
+            points = [self.start.head, *(edge.head for edge in path)]
+            if len(set(points)) == len(points):
+                return tuple(edge.id for edge in reversed(path))
+        return None
+
+
 def demo_vehicles(scenario, progress=None):
     vehicle_count = scenario.get("vehicle_count", 360)
     if type(vehicle_count) is not int or not 1 <= vehicle_count <= 10000:
@@ -642,7 +832,11 @@ def demo_vehicles(scenario, progress=None):
     for entry_index, start in enumerate(starts):
         options = simple_route_options(intersections, start)
         if options:
-            routes.append((start, options))
+            sampler = RouteSampler(intersections, start)
+            # Destinations reachable only by a longer simple route keep the searched route.
+            longer = {destination: path for destination, path in options
+                      if destination not in sampler.last_edges or destination not in sampler.destinations}
+            routes.append((start, dict(options), sampler, [*sampler.destinations, *sorted(longer)], longer))
         if progress:
             progress(.1 * (entry_index + 1) / len(starts),
                      f"진입 경로 탐색 {entry_index + 1} / {len(starts)}곳")
@@ -652,9 +846,17 @@ def demo_vehicles(scenario, progress=None):
     vehicles = []
     for index in range(vehicle_count):
         wave, entry = divmod(index, len(routes))
-        start, options = routes[entry]
-        # Randomize route search and destination independently for every vehicle.
-        destination, path = rng.choice(simple_route_options(intersections, start, rng) or options)
+        start, options, sampler, destinations, longer = routes[entry]
+        # Pick the destination, then a random shortest route, independently for every vehicle.
+        destination = rng.choice(destinations)
+        if destination in longer:
+            path = longer[destination]
+        else:
+            path = sampler.sample(rng, destination)
+            if path is None:
+                # Very unlikely after the probe; use a randomized full search instead.
+                destination, path = rng.choice(simple_route_options(intersections, start, rng)
+                                               or list(options.items()))
         # Feed every entrance for 30 steps, then let the accumulated queues drain.
         spawn_tick = wave * 30 // ((vehicle_count + len(routes) - 1) // len(routes))
         vehicles.append({"id": f"V{index + 1}", "start": start.id[:-3],
