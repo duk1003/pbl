@@ -190,6 +190,8 @@ class Edge(ABC):
     head: Point | None
     direction: Direction2D
     lanes: tuple[Lane, ...]
+    # Steps a vehicle spends driving along the edge before it reaches the stop line.
+    travel_steps: int = 0
 
     def eligible_lanes(self, movement):
         return (lane for lane in self.lanes if movement in lane.movements)
@@ -213,7 +215,7 @@ class InfiniteEdge(Edge):
         if self is not vehicle.start or vehicle.progression != 0 or vehicle.entered_at is not None:
             raise RuntimeError(f"Invalid spawn edge for {vehicle.id}")
         vehicle.entered_at = now
-        vehicle.queued_since = tick
+        vehicle.queued_since = vehicle.ready_at = tick
         self.pick_lane(vehicle.route[0].movement, {}).vehicles.append(vehicle)
 
     def may_put(self, vehicle, reserved=0):
@@ -240,6 +242,10 @@ class FiniteEdge(Edge):
         if lane is None or lane.is_full():
             raise RuntimeError(f"Receiving lane on {self.id} is full")
         vehicle.advance_to(self, tick)
+        # The vehicle holds road space while driving; it can cross the next intersection
+        # from ready_at on. With no travel time that is the next step, as before.
+        vehicle.queued_since = tick + self.travel_steps
+        vehicle.ready_at = tick + 1 + self.travel_steps
         lane.vehicles.append(vehicle)
 
 
@@ -270,6 +276,7 @@ class Vehicle:
     input_order: int
     progression: int = 0
     queued_since: int = 0
+    ready_at: int = 0  # first step at which the vehicle is at the stop line and may cross
     entered_at: Fraction | None = None
     arrived_at: Fraction | None = None
     # Steps in the network without crossing an intersection, and how often that began.
@@ -519,6 +526,15 @@ class Simulator:
                             return False
         return waiting
 
+    def traveling(self):
+        """Whether a vehicle is still driving toward a stop line, so the queues will change."""
+        return any(lane.vehicles and lane.vehicles[-1].ready_at > self.tick
+                   for intersection in self.intersections for edge in intersection.inward_edges for lane in edge.lanes)
+
+    def free_flow_steps(self, vehicle):
+        """Steps the vehicle's trip takes without any waiting."""
+        return len(vehicle.route) + sum(edge.travel_steps for edge in vehicle.path)
+
     def signal_plan(self, intersection):
         """(stage patterns, allowed check, duration in time units) for every phase."""
         if self.control:
@@ -570,6 +586,8 @@ class Simulator:
                     if not lane.vehicles:
                         continue
                     vehicle = lane.vehicles[0]
+                    if vehicle.ready_at > self.tick:
+                        continue  # still driving along the road
                     segment = vehicle.route[vehicle.progression]
                     movement = segment.movement
                     free_right = self.control and movement == LaneProgressDirection.RIGHT
@@ -628,7 +646,7 @@ class Simulator:
         # Check at most once per unchanged queue state, only after traffic has
         # stopped and all scheduled vehicles have spawned. A red phase alone
         # cannot trigger this: the check considers every configured phase.
-        if not moved and not self.pending and not self._stationary_checked:
+        if not moved and not self.pending and not self._stationary_checked and not self.traveling():
             self.deadlocked = self.no_possible_crossing()
             self._stationary_checked = True
         event = {"time": float(now), "phases": phases, "spawned": spawned, "moved": moved,
@@ -639,14 +657,20 @@ class Simulator:
         return event
 
     def record_waits(self, moved):
-        """Count a waiting step for every queued vehicle that did not cross this step."""
+        """Count a waiting step for every vehicle at a stop line that did not cross this step.
+
+        Driving along a road is not waiting, and a vehicle counts in the queue
+        once it reaches the stop line.
+        """
         for intersection in self.intersections:
             for direction, edge in enumerate(intersection.inward_edges):
                 queued = 0
                 for lane in edge.lanes:
-                    queued += len(lane.vehicles)
                     for vehicle in lane.vehicles:
-                        if vehicle in moved:
+                        if vehicle.ready_at > self.tick + 1:
+                            break  # this and later vehicles are still driving
+                        queued += 1
+                        if vehicle in moved or vehicle.ready_at > self.tick:
                             continue
                         vehicle.waited += 1
                         self.direction_wait[direction] += 1
@@ -678,7 +702,7 @@ class Simulator:
         mean = lambda values: float(sum(values) / len(values)) if values else None
         return {
             "mean_delay": mean([vehicle.arrived_at - vehicle.entered_at + self.time_step
-                                - len(vehicle.route) * self.time_step for vehicle in arrived]),
+                                - self.free_flow_steps(vehicle) * self.time_step for vehicle in arrived]),
             "mean_wait": mean(waits),
             "wait_p95": percentile(waits, 95),
             "wait_max": waits[-1] if waits else None,
@@ -714,7 +738,7 @@ class Simulator:
             "in_network": self.total - len(self.pending) - len(self.arrivals),
             "pending": len(self.pending),
             "mean_travel_time": float(sum(durations) / len(durations)) if durations else None,
-            "mean_delay": (float(sum(duration - len(vehicle.route) * self.time_step
+            "mean_delay": (float(sum(duration - self.free_flow_steps(vehicle) * self.time_step
                                      for duration, vehicle in zip(durations, self.arrivals)) / len(durations))
                            if durations else None),
             "arrival_times": {vehicle.id: float(vehicle.arrived_at) for vehicle in self.arrivals},
@@ -755,6 +779,13 @@ def capacities(values, label):
     if any(count < 0 for count in counts):
         raise ValueError(f"{label} capacities must be nonnegative")
     return counts
+
+
+def travel_steps_setting(value, label):
+    """Driving time along a road between intersections, in steps."""
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{label}는 0 이상의 정수(step)여야 합니다.")
+    return value
 
 
 def cycle(settings):
@@ -850,7 +881,9 @@ def layout_points(rows, cols, layout):
     return sorted(points)
 
 
-def build_grid(rows, cols, points, lane_counts, default_counts, edge_overrides, default_signals, signal_changes):
+def build_grid(rows, cols, points, lane_counts, default_counts, edge_overrides, default_signals, signal_changes,
+               travel_steps=None):
+    travel_steps = travel_steps or {}
     point_set = set(points)
     inward = {point: [None] * 4 for point in points}
     outward = {point: [None] * 4 for point in points}
@@ -864,7 +897,8 @@ def build_grid(rows, cols, points, lane_counts, default_counts, edge_overrides, 
             if neighbor in point_set:
                 key = f"{point_id(point)}->{point_id(neighbor)}"
                 counts = edge_overrides.get(key, default_counts)
-                edge = FiniteEdge(key, point, neighbor, direction, edge_lanes(counts, lane_counts))
+                edge = FiniteEdge(key, point, neighbor, direction, edge_lanes(counts, lane_counts),
+                                  travel_steps.get(key, travel_steps.get(None, 0)))
                 finite[key] = edge
                 inward[neighbor][direction.opposite] = edge
             else:
@@ -877,7 +911,7 @@ def build_grid(rows, cols, points, lane_counts, default_counts, edge_overrides, 
                 starts[key] = start
                 inward[point][direction] = start
             outward[point][direction] = edge
-    unknown_edges = edge_overrides.keys() - finite.keys()
+    unknown_edges = (edge_overrides.keys() | travel_steps.keys() - {None}) - finite.keys()
     if unknown_edges:
         raise ValueError(f"Unknown finite edges: {', '.join(sorted(unknown_edges))}")
     intersections = []
@@ -905,8 +939,11 @@ def load_scenario(data):
     edge_overrides = {key: capacities(values, key) for key, values in data.get("edge_capacities", {}).items()}
     default_signals = cycle(data["signals"]) if "signals" in data else default_cycle(time_step)
     signal_changes = {key: cycle(settings) for key, settings in data.get("intersections", {}).items()}
+    travel = {None: travel_steps_setting(data.get("travel_steps", 0), "travel_steps")}
+    travel.update({key: travel_steps_setting(value, f"edge_travel_steps {key}")
+                   for key, value in data.get("edge_travel_steps", {}).items()})
     intersections, finite, starts, destinations = build_grid(
-        rows, cols, points, lane_counts, default_counts, edge_overrides, default_signals, signal_changes)
+        rows, cols, points, lane_counts, default_counts, edge_overrides, default_signals, signal_changes, travel)
 
     inputs = []
     ids = set()

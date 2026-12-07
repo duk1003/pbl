@@ -125,9 +125,13 @@ function frameAt(step) {
 
 function queuePositions(frame) {
   const positions = new Map();
-  for (const [point, direction, movement, cars] of frame?.queues ?? []) {
+  for (const [point, direction, movement, cars, driving] of frame?.queues ?? []) {
+    // A car still driving sits along the road by the share of its travel time left,
+    // never closer to the junction than its place in the queue.
+    const far = stride - 30;
     cars.forEach((id, rank) => {
-      positions.set(id, {...approach(point, direction, 46 + rank * 13, laneOffset(movement)),
+      const distance = Math.max(46 + rank * 13, 46 + (far - 46) * (driving?.[rank] ?? 0));
+      positions.set(id, {...approach(point, direction, distance, laneOffset(movement)),
         point, direction, offset: laneOffset(movement),
         angle: Math.atan2(-directions[direction][1], -directions[direction][0])});
     });
@@ -602,6 +606,8 @@ function syncSettings(scenario) {
   $('right-turn-check').value = pedestrian.right_turn_check ?? 'exit';
   stepSeconds = scenario.time_step ?? 2;
   $('time-step').value = stepSeconds;
+  $('travel-steps').value = scenario.travel_steps ?? 0;
+  showTravelSteps();
   phaseMinimums = minimumPhaseSteps(scenario);
   setPhaseDurations(durations);
   $('scheme').value = scenario.control?.scheme ?? 'paired';
@@ -625,6 +631,19 @@ function readTimeStep() {
   const value = $('time-step').valueAsNumber;
   if (!Number.isFinite(value) || value < .5 || value > 10) throw new Error('1 step 시간은 0.5~10초 사이로 입력하세요.');
   return value;
+}
+
+function readTravelSteps() {
+  const value = $('travel-steps').valueAsNumber;
+  if (!Number.isInteger(value) || value < 0 || value > 300) throw new Error('연결도로 주행시간은 0~300 step 사이의 정수로 입력하세요.');
+  return value;
+}
+
+function showTravelSteps() {
+  const steps = $('travel-steps').valueAsNumber || 0;
+  $('travel-description').textContent = steps
+    ? `교차로 사이 도로를 ${stepTime(steps)} 동안 주행한 뒤 정지선에 닿습니다. 주행 중인 차량도 도로 공간을 차지하고, 주행 시간은 대기로 세지 않습니다.`
+    : '0 step이면 교차로를 지난 차량이 다음 step에 바로 다음 정지선에 닿습니다.';
 }
 
 function stepTime(steps) {
@@ -737,6 +756,10 @@ function updateSettings() {
     const selected = $('policy').value;
     const pedestrian = readPedestrian();
     stepSeconds = scenario.time_step = readTimeStep();
+    const travel = readTravelSteps();
+    if (travel) scenario.travel_steps = travel;
+    else delete scenario.travel_steps;
+    showTravelSteps();
     if (pedestrian) scenario.pedestrian = pedestrian;
     else delete scenario.pedestrian;
     phaseMinimums = minimumPhaseSteps(scenario);
@@ -1051,7 +1074,7 @@ $('road-capacity').onchange = () => withProgress('도로 수용량 적용', asyn
     $('error').textContent = error.message;
   }
 }, ['simulate', 'prepare']);
-for (const id of ['policy', 'scheme', 'time-step', 'pedestrian', 'crosswalk-length', 'walk-speed', 'right-turn-check',
+for (const id of ['policy', 'scheme', 'time-step', 'travel-steps', 'pedestrian', 'crosswalk-length', 'walk-speed', 'right-turn-check',
   ...laneKeys.map(lane => 'lanes-' + lane)]) {
   $(id).onchange = updateSettings;
 }

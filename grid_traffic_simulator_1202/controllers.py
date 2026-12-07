@@ -107,16 +107,30 @@ class TrafficView:
     def lanes(self, intersection, direction):
         return intersection.inward_edges[direction].lanes
 
+    def at_stop_line(self, vehicle):
+        """Whether ``vehicle`` has reached the stop line; otherwise it is still driving along the road."""
+        return vehicle.ready_at <= self.tick
+
     def queue(self, intersection, direction, movement=None):
-        """Vehicles queued on the approach from ``direction``, optionally only those making ``movement``."""
+        """Vehicles waiting at the stop line of the approach from ``direction``, optionally only those making ``movement``."""
         return sum(1 for lane in self.lanes(intersection, direction) for vehicle in lane.vehicles
-                   if movement is None or self.movement(vehicle) == movement)
+                   if self.at_stop_line(vehicle) and (movement is None or self.movement(vehicle) == movement))
+
+    def approaching(self, intersection, direction):
+        """(steps until it reaches the stop line, vehicle) for vehicles still driving on the approach from ``direction``."""
+        return [(vehicle.ready_at - self.tick, vehicle) for lane in self.lanes(intersection, direction)
+                for vehicle in lane.vehicles if not self.at_stop_line(vehicle)]
+
+    @staticmethod
+    def travel_steps(intersection, direction):
+        """Steps a vehicle drives along the approach from ``direction`` before reaching the stop line."""
+        return intersection.inward_edges[direction].travel_steps
 
     def heads(self, intersection):
-        """(direction, lane, vehicle, movement) for the first vehicle of every non-empty lane."""
+        """(direction, lane, vehicle, movement) for the first vehicle of every lane, if it is at the stop line."""
         return [(direction, lane, lane.vehicles[0], self.movement(lane.vehicles[0]))
                 for direction, edge in enumerate(intersection.inward_edges)
-                for lane in edge.lanes if lane.vehicles]
+                for lane in edge.lanes if lane.vehicles and self.at_stop_line(lane.vehicles[0])]
 
     @staticmethod
     def can_enter(vehicle):
@@ -124,7 +138,7 @@ class TrafficView:
         return vehicle.next_edge.may_put(vehicle)
 
     def downstream_queue(self, intersection, direction, movement):
-        """Vehicles on the road reached by turning ``movement`` from ``direction``; 0 for an exit."""
+        """Vehicles on the road reached by turning ``movement`` from ``direction``, driving or waiting; 0 for an exit."""
         edge = intersection.outward_edges[turn_target(direction, movement)]
         return sum(len(lane.vehicles) for lane in edge.lanes) if isinstance(edge, FiniteEdge) else 0
 
@@ -194,12 +208,15 @@ class Greedy(QueueController):
         cursors = [0] * len(queues)
         reservations = defaultdict(int)
         served = 0
+        offset = 0
         for stage in phase.stages:
             for _ in range(stage.duration):
                 for i, (direction, queue) in enumerate(queues):
                     if cursors[i] == len(queue):
                         continue
                     vehicle = queue[cursors[i]]
+                    if vehicle.ready_at > view.tick + offset:
+                        continue  # still driving; it may reach the stop line later in the phase
                     if not stage.pattern.allows(direction, view.movement(vehicle)):
                         continue
                     target = vehicle.next_edge
@@ -210,6 +227,7 @@ class Greedy(QueueController):
                         reservations[lane] += 1
                     cursors[i] += 1
                     served += 1
+                offset += 1
         return -served, self.oldest(queues)
 
 

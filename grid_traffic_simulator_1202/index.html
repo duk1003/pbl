@@ -74,6 +74,10 @@
               <label for="time-step">1 step 시간(초) <input id="time-step" type="number" min="0.5" max="10" step="0.5" value="2"></label>
               <p class="help">차로마다 1 step에 한 대가 지나갑니다. 2초면 차로당 시간당 1,800대로 실제 포화 교통량에 가깝습니다.</p>
             </div>
+            <div class="time-step-setting">
+              <label for="travel-steps">연결도로 주행시간(step) <input id="travel-steps" type="number" min="0" max="300" step="1" value="0"></label>
+              <p id="travel-description" class="help"></p>
+            </div>
             <label for="policy">신호 생성 방식</label>
             <select id="policy">
               <option value="fifo">FIFO</option>
@@ -134,7 +138,7 @@
                 <label>횡단보도 길이(m) <input id="crosswalk-length" type="number" min="5" max="30" step="1" value="20"></label>
                 <label>보행 속도 <select id="walk-speed">
                   <option value="1">일반 1.0 m/s</option>
-                  <option value="0.8">보행약자 0.8 m/s</option>
+                  <option value="0.7">교통약자 0.7 m/s</option>
                 </select></label>
                 <label>우회전 확인 <select id="right-turn-check">
                   <option value="exit">나가는 쪽만</option>

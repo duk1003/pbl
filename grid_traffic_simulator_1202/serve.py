@@ -61,7 +61,12 @@ def simulate_for_web(scenario, max_steps, progress=None):
             for direction, edge in enumerate(intersection.inward_edges):
                 for movement, lane in enumerate(edge.lanes):
                     if lane.vehicles:
-                        queues.append((point, direction, movement, [vehicle.id for vehicle in lane.vehicles]))
+                        cars = [vehicle.id for vehicle in lane.vehicles]
+                        # Share of the road still to drive, 0 at the stop line; only sent while someone drives.
+                        driving = [round(max(0, vehicle.ready_at - sim.tick) / (edge.travel_steps + 1), 3)
+                                   for vehicle in lane.vehicles]
+                        queues.append((point, direction, movement, cars, driving) if any(driving)
+                                      else (point, direction, movement, cars))
         frames.append({**event, "queues": queues})
         if progress:
             progress(simulation_progress(sim, max_steps),

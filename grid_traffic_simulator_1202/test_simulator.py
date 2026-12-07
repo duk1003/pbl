@@ -90,6 +90,7 @@ class SignalCongestionTests(unittest.TestCase):
         sim.pending.clear()
         old.start.spawn(old, 0, 0)
         young.start.spawn(young, 1, 1)
+        young.ready_at = 0  # queued later than old, but already at the stop line
         filler.path[0].put(filler, 0, 0)
         return sim, filler
 
@@ -394,6 +395,88 @@ class PedestrianTests(unittest.TestCase):
         event = sim.step()
         self.assertEqual(event["crosswalks"]["0,0"], [True, False, True, False])
         self.assertEqual(event["pedestrian_stops"], [("R", "W0:out")])
+
+
+class TravelTimeTests(unittest.TestCase):
+    def corridor(self, travel_steps, vehicles=1, capacity=5, **extra):
+        return load_scenario({
+            "rows": 1, "cols": 2, "time_step": 1, "travel_steps": travel_steps,
+            "lane_capacity": [capacity] * 3, "control": {"policy": "fifo", "durations": [1] * 4},
+            "vehicles": [{"id": f"V{i}", "start": "W0", "destination": "E0", "path": ["0,0->0,1"],
+                          "spawn_time": 0} for i in range(vehicles)], **extra})
+
+    def run_events(self, sim, steps=60):
+        events = []
+        result = sim.run(steps, events.append)
+        return result, events
+
+    def test_vehicle_drives_before_reaching_next_stop_line(self):
+        sim = self.corridor(3)
+        result, events = self.run_events(sim)
+        crossings = [index for index, event in enumerate(events) if ("V0", "0,0->0,1") in event["moved"]]
+        exit_step = next(index for index, event in enumerate(events) if ("V0", "E0:out") in event["moved"])
+        self.assertTrue(result["complete"])
+        self.assertGreaterEqual(exit_step - crossings[0], 1 + 3)
+
+    def test_zero_travel_time_keeps_previous_timing(self):
+        sim = self.corridor(0)
+        _, events = self.run_events(sim)
+        crossing = next(index for index, event in enumerate(events) if ("V0", "0,0->0,1") in event["moved"])
+        self.assertIn(("V0", "E0:out"), events[crossing + 1]["moved"])
+
+    def test_driving_is_not_waiting(self):
+        driving, idle = self.corridor(10), self.corridor(0)
+        driving.run(60)
+        idle.run(60)
+        vehicle_driving, vehicle_idle = driving.arrivals[0], idle.arrivals[0]
+        self.assertEqual(vehicle_driving.waited, vehicle_idle.waited)
+        self.assertEqual(driving.free_flow_steps(vehicle_driving), idle.free_flow_steps(vehicle_idle) + 10)
+        self.assertEqual(driving.metrics()["mean_delay"], idle.metrics()["mean_delay"])
+
+    def test_driving_vehicles_hold_road_space(self):
+        sim = self.corridor(5, vehicles=2, capacity=1, lane_counts={"L": 0, "S": 1, "R": 0, "LS": 0})
+        _, events = self.run_events(sim, 40)
+        first = next(index for index, event in enumerate(events) if ("V0", "0,0->0,1") in event["moved"])
+        second = next(index for index, event in enumerate(events) if ("V1", "0,0->0,1") in event["moved"])
+        left = next(index for index, event in enumerate(events) if ("V0", "E0:out") in event["moved"])
+        # The one-car road stays full while V0 drives and waits, so V1 enters only after V0 leaves.
+        self.assertGreaterEqual(left - first, 1 + 5)
+        self.assertGreater(second, left)
+
+    def test_not_deadlocked_while_vehicles_drive(self):
+        result, _ = self.run_events(self.corridor(30))
+        self.assertTrue(result["complete"])
+        self.assertFalse(result["deadlocked"])
+
+    def test_travel_steps_and_edge_override(self):
+        sim = load_scenario({"rows": 1, "cols": 2, "time_step": 2, "travel_steps": 3,
+                             "edge_travel_steps": {"0,1->0,0": 10}, "vehicles": []})
+        edges = {edge.id: edge for intersection in sim.intersections for edge in intersection.inward_edges}
+        self.assertEqual(edges["0,0->0,1"].travel_steps, 3)
+        self.assertEqual(edges["0,1->0,0"].travel_steps, 10)
+        self.assertEqual(edges["W0:in"].travel_steps, 0)
+
+    def test_invalid_travel_times(self):
+        for extra in ({"travel_steps": -1}, {"travel_steps": 1.5}, {"travel_steps": True},
+                      {"edge_travel_steps": {"9,9->0,0": 3}}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                load_scenario({"rows": 1, "cols": 2, "vehicles": [], **extra})
+
+    def test_view_separates_queue_from_approaching(self):
+        from controllers import TrafficView
+        sim = self.corridor(4)
+        view = TrafficView(sim)
+        while not sim.arrivals:
+            sim.step()
+            east = sim.intersections[1]
+            approaching = view.approaching(east, 2)  # the approach from the west
+            if approaching:
+                self.assertEqual(view.queue(east, 2), 0)
+                self.assertEqual(view.heads(east), [])
+                self.assertEqual(view.travel_steps(east, 2), 4)
+                self.assertTrue(all(0 < steps <= 5 for steps, _ in approaching))
+                return
+        self.fail("vehicle never drove on the connecting road")
 
 
 if __name__ == "__main__":
