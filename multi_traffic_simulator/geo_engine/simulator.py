@@ -16,9 +16,11 @@ from math import asin, atan2, ceil, cos, degrees, floor, radians, sin, sqrt
 from pathlib import Path
 
 if __package__:
+    from .signals import BucheonControl, Pattern, POLICY as BUCHEON_POLICY
     from .evaluation import Evaluation
     from .pedestrians import PedestrianCrossings
 else:
+    from signals import BucheonControl, Pattern, POLICY as BUCHEON_POLICY
     from evaluation import Evaluation
     from pedestrians import PedestrianCrossings
 
@@ -46,7 +48,7 @@ SIDES = ("E", "N", "W", "S")
 FIXED_ORDER = (Direction2D.RIGHT, Direction2D.LEFT, Direction2D.DOWN, Direction2D.UP)
 MAX_PRESSURE_POLICY = "max_pressure"
 DEFAULT_STARVATION_STEPS = 10
-POLICIES = ("fifo", "greedy", "round_robin", MAX_PRESSURE_POLICY)
+POLICIES = ("fifo", "greedy", "round_robin", MAX_PRESSURE_POLICY, BUCHEON_POLICY)
 STAGES = {
     "none": ((0, 1),),
     "combined_only": ((0, 1),),
@@ -55,14 +57,6 @@ STAGES = {
     "separate": ((1,), (0,)),
 }
 LANE_KINDS = (("L", (0,)), ("LS", (0, 1)), ("S", (1,)), ("R", (2,)))
-
-
-@dataclass(frozen=True)
-class Pattern:
-    allowed: tuple[tuple[bool, ...], ...]
-
-    def allows(self, direction, movement):
-        return self.allowed[direction][movement]
 
 
 @dataclass(eq=False)
@@ -285,6 +279,9 @@ class DirectionControl:
         self.patterns = self.patterns_for(4)
         self.directions = {}
 
+    def patterns_at(self, intersection):
+        return self.patterns_for(len(intersection.inward_edges))
+
     def patterns_for(self, size):
         if size not in self.patterns_by_size:
             self.patterns_by_size[size] = tuple(
@@ -466,7 +463,7 @@ class Simulator:
                 phase = None
             elif self.control:
                 phase = self.control.phase_at(intersection, self.tick)
-                pattern = self.control.patterns_for(len(intersection.inward_edges))[phase]
+                pattern = self.control.patterns_at(intersection)[phase]
             else:
                 phase = intersection.phase_at(now)
                 pattern = intersection.patterns[phase]
@@ -483,7 +480,8 @@ class Simulator:
                     segment = vehicle.route[vehicle.progression]
                     movement = segment.movement
                     free_right = (intersection.signalized and self.control and movement == LaneProgressDirection.RIGHT
-                                  and (not self.geographic or any(any(row) for row in pattern.allowed)))
+                                  and ((not self.geographic and self.control.policy != BUCHEON_POLICY)
+                                       or any(any(row) for row in pattern.allowed)))
                     if pattern is not None and not free_right and not pattern.allows(direction, movement):
                         continue
                     if crossing in (direction, segment.target):
@@ -994,7 +992,12 @@ def load_scenario(data):
         except KeyError as error:
             raise ValueError(f"Vehicle {vehicle_id} refers to unknown edge {error.args[0]}") from error
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
-    control = DirectionControl(data["control"], time_step, geographic=geographic is not None) if "control" in data else None
+    control = None
+    if "control" in data:
+        if data["control"]["policy"] == BUCHEON_POLICY:
+            control = BucheonControl(data["control"], time_step, intersections, data.get("bucheon_sites"))
+        else:
+            control = DirectionControl(data["control"], time_step, geographic=geographic is not None)
     return Simulator(intersections, inputs, time_step, control, geographic=geographic is not None,
                      pedestrians=data.get("pedestrians", False))
 

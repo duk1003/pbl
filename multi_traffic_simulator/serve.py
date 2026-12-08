@@ -36,7 +36,7 @@ ASSETS = {
 def uses_current_engine(scenario):
     control = scenario.get("control", {})
     return (any(key in scenario for key in ("geographic", "roads", "edge_lanes"))
-            or control.get("policy") == current.MAX_PRESSURE_POLICY
+            or control.get("policy") in (current.MAX_PRESSURE_POLICY, current.BUCHEON_POLICY)
             or any(key in control for key in ("pattern", "first", "second")))
 
 

@@ -570,6 +570,12 @@ def build_grid(rows, cols, points, lane_counts, default_counts, edge_overrides, 
 
 
 def load_scenario(data):
+    if data.get("control", {}).get("policy") == "bucheon_adaptive":
+        if __package__:
+            from .geo_engine.simulator import load_scenario as load_modern
+        else:
+            from geo_engine.simulator import load_scenario as load_modern
+        return load_modern(data)
     rows, cols = data["rows"], data["cols"]
     points = layout_points(rows, cols, data.get("layout"))
     configured = data.get("lane_counts", {})
@@ -723,7 +729,7 @@ def main():
             print(json.dumps(summary, ensure_ascii=False))
         else:
             status = ("Complete" if summary["complete"] else
-                      "Road blocked" if summary["deadlocked"] else "Step limit reached")
+                      "Road blocked" if summary.get("deadlocked") else "Step limit reached")
             print(f"{status}: {summary['arrived']}/{summary['total']} arrived in {summary['steps']} slices "
                   f"({summary['in_network']} queued, {summary['pending']} not spawned)")
             if summary["mean_travel_time"] is not None:
