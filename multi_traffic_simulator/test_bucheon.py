@@ -60,3 +60,36 @@ class BucheonTests(unittest.TestCase):
             junction({"start_time": "25:00"})
         with self.assertRaises(ValueError):
             junction({"response": True})
+
+    def test_fallback_serves_each_incoming_leg_separately(self):
+        geo = {"nodes": {"Y": [37, 127]}, "signalized_nodes": ["Y"], "roads": [], "ports": {}}
+        for i, end in enumerate(([37.001, 127], [36.999, 126.999], [36.999, 127.001])):
+            geo["ports"][str(i)] = {"node": "Y", "shape": [[37, 127], end]}
+        sim = junction(geographic=geo)
+        node = sim.intersections[0]
+        patterns = sim.control.patterns_at(node)
+        self.assertEqual(len(patterns), 4)
+        for i in range(3):
+            self.assertEqual([k for k, row in enumerate(patterns[i].allowed) if any(row)], [i])
+        self.assertFalse(any(any(row) for row in patterns[-1].allowed))
+
+    def test_blocked_fifo_head_does_not_demand_green(self):
+        events = [{"id": f"V{i}", "start": "N0", "destination": "E0", "path": ["0,0->0,1"],
+                   "spawn_time": 0} for i in range(5)]
+        sim = junction(vehicles=events, cols=2, lane_capacity=[1, 1, 1])
+        node = sim.intersections[0]
+        plan = sim.control.plans[node.point]
+        # Spawn without discharging, then fill the exact receiving lane.
+        for _, vehicle in sim.pending:
+            vehicle.start.spawn(vehicle, 0, 0)
+        vehicle = sim.pending[0][1]
+        self.assertEqual(sum(plan.demand(node, 0, 4)), 5)
+        lane = vehicle.next_edge.receiving_lane(vehicle)
+        lane.vehicles.append(vehicle)
+        self.assertEqual(sum(plan.demand(node, 0, 4)), 0)
+
+    def test_right_turn_waits_during_change_interval(self):
+        sim = junction(vehicles=[{"id": "R", "start": "N0", "destination": "W0", "path": [], "spawn_time": 38}])
+        events = [sim.step() for _ in range(43)]
+        self.assertEqual([e["arrived"] for e in events[38:42]], [[]] * 4)
+        self.assertEqual(events[42]["arrived"], ["R"])

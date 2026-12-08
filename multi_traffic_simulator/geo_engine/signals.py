@@ -7,6 +7,10 @@ from math import atan2, ceil, cos, degrees, floor, radians
 import re
 
 POLICY = "bucheon_adaptive"
+DEFAULT_RESPONSE = 0.15
+MIN_GREEN_SECONDS = 6
+CHANGE_SECONDS = 4
+PRIOR_VEHICLES = 12
 # Monday calibration: (phase-1 offset from sample start, four stage durations
 # including change intervals). Sunday is reserved for evaluation.
 PROFILES = {
@@ -94,17 +98,18 @@ class JunctionPlan:
     def update(self, node, tick, clock, step, response):
         hour = int(clock // 3600) % 24
         night = 21 if self.site in "AD" else 22
-        period = 0 if 6 <= hour < 10 else 1 if 10 <= hour < 17 else 2 if 17 <= hour < night else 3
+        period = (bisect_right((6, 10, 17, night), hour) - 1) % 4
         offset, nominal = PROFILES[self.site][period]
         groups = len(self.patterns) - 1
         if not groups:
             self.next_cycle, self.boundaries, self.phases = tick + 1, (tick + 1,), (0,)
             return
-        change = ceil(4 / step)
-        minimum = max(1, ceil(6 / step))
+        change = ceil(CHANGE_SECONDS / step)
+        minimum = ceil(MIN_GREEN_SECONDS / step)
         cycle = max(round(sum(nominal) / step), groups * (change + minimum))
         flexible = cycle - groups * (change + minimum)
-        prior = [max(0, seconds - 10) for seconds in nominal] if self.cardinal else [1] * groups
+        prior = ([seconds - MIN_GREEN_SECONDS - CHANGE_SECONDS for seconds in nominal]
+                 if self.cardinal else [1] * groups)
         start = tick
         if self.next_cycle is None:
             elapsed = (clock - SAMPLE_HOURS[period] * 3600 - offset) % sum(nominal)
@@ -113,8 +118,9 @@ class JunctionPlan:
         # Twelve equivalent queued vehicles act as a prior; an empty queue
         # reproduces the nominal split and a heavy queue moves up to response of the flexible green.
         volume = sum(demand)
-        mix = response * volume / (volume + 12)
-        weights = [(1 - mix) * p / sum(prior) + mix * q / max(volume, 1)
+        mix = response * volume / (volume + PRIOR_VEHICLES)
+        prior_total = sum(prior)
+        weights = [(1 - mix) * p / prior_total + mix * q / max(volume, 1)
                    for p, q in zip(prior, demand)]
         allocations = apportioned(flexible, weights)
         lengths = []
@@ -137,10 +143,9 @@ class BucheonControl:
         h, m = map(int, start.split(":"))
         self.start = h * 3600 + m * 60
         self.step = step
-        value = settings.get("response", 0.35)
-        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
-            raise ValueError("response must be a number between 0 and 1")
-        if (isinstance(value, Decimal) and not value.is_finite()) or not 0 <= value <= 1:
+        value = settings.get("response", DEFAULT_RESPONSE)
+        if (isinstance(value, bool) or not isinstance(value, (int, float, Decimal))
+                or (isinstance(value, Decimal) and not value.is_finite()) or not 0 <= value <= 1):
             raise ValueError("response must be a number between 0 and 1")
         self.response = float(value)
         ids = [n.point if isinstance(n.point, str) else f"{n.point[0]},{n.point[1]}" for n in nodes]
