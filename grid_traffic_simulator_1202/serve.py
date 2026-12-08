@@ -10,14 +10,8 @@ from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from time import monotonic
-from urllib.parse import urlsplit
 
-if __package__:
-    from .geo_engine import web as current
-    from .simulator import InfiniteEdge, POLICIES, demo_vehicles, find_vehicle_path, load_scenario, point_id
-else:
-    from geo_engine import web as current
-    from simulator import InfiniteEdge, POLICIES, demo_vehicles, find_vehicle_path, load_scenario, point_id
+from simulator import InfiniteEdge, POLICIES, demo_vehicles, find_vehicle_path, load_scenario, point_id
 
 
 ROOT = Path(__file__).resolve().parent
@@ -26,18 +20,10 @@ ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-    "/geographic.js": ("geographic.js", "text/javascript; charset=utf-8"),
     "/assets/grass.png": ("assets/grass.png", "image/png"),
     "/api/scenario": ("scenario.json", "application/json; charset=utf-8"),
     "/api/corridor": ("corridor.json", "application/json; charset=utf-8"),
 }
-
-
-def uses_current_engine(scenario):
-    control = scenario.get("control", {})
-    return (any(key in scenario for key in ("geographic", "roads", "edge_lanes"))
-            or control.get("policy") == current.MAX_PRESSURE_POLICY
-            or any(key in control for key in ("pattern", "first", "second")))
 
 
 def simulation_progress(sim, max_steps):
@@ -45,8 +31,6 @@ def simulation_progress(sim, max_steps):
 
 
 def simulate_for_web(scenario, max_steps, progress=None):
-    if uses_current_engine(scenario):
-        return current.simulate_for_web(scenario, max_steps, progress)
     if progress:
         progress(None, "교차로와 차로를 구성하고 있습니다.")
     sim = load_scenario(scenario)
@@ -91,8 +75,6 @@ def simulate_for_web(scenario, max_steps, progress=None):
 
 
 def compare_for_web(scenario, max_steps, progress=None):
-    if uses_current_engine(scenario):
-        return current.compare_for_web(scenario, max_steps, progress)
     settings = scenario.get("control", {})
     results = {}
     for index, policy in enumerate(POLICIES):
@@ -133,12 +115,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(status, "application/json; charset=utf-8", json.dumps(data, ensure_ascii=False).encode())
 
     def do_GET(self):
-        request = urlsplit(self.path)
-        path = request.path
-        if path == "/api/road-networks" or path.startswith("/api/road-networks/"):
-            current.serve_road_network(self, request)
-            return
-        asset = ASSETS.get(path)
+        asset = ASSETS.get(self.path)
         if asset is None:
             self.send_error(404)
             return
@@ -183,14 +160,12 @@ class Handler(BaseHTTPRequestHandler):
 
                 progress(None, "요청을 처리하고 있습니다.")
             if self.path == "/api/demo":
-                vehicles = current.demo_vehicles(scenario) if uses_current_engine(scenario) else demo_vehicles(scenario, progress)
-                result = {"vehicles": vehicles}
+                result = {"vehicles": demo_vehicles(scenario, progress)}
             elif self.path == "/api/route":
                 if progress:
                     progress(None, "통과 가능한 차량 경로를 탐색하고 있습니다.")
                 options = payload["options"]
-                route = current.find_vehicle_path if uses_current_engine(scenario) else find_vehicle_path
-                result = {"path": route(scenario, options["start"], options["destination"])}
+                result = {"path": find_vehicle_path(scenario, options["start"], options["destination"])}
             elif self.path == "/api/compare":
                 result = compare_for_web(scenario, steps, progress)
             else:
@@ -221,7 +196,7 @@ def existing_simulator(port):
         with closing(HTTPConnection("127.0.0.1", port, timeout=1)) as connection:
             connection.request("GET", "/")
             response = connection.getresponse()
-            return response.status == 200 and b'name="traffic-simulator" content="multi-traffic"' in response.read(1024)
+            return response.status == 200 and b'name="traffic-simulator" content="grid"' in response.read(1024)
     except (OSError, HTTPException):
         return False
 

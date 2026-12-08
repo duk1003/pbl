@@ -9,7 +9,6 @@ function harness(scenario) {
     if (!elements.has(id)) elements.set(id, {
       value: '', textContent: '', dataset: {}, hidden: true, disabled: false,
       clientWidth: 1200, clientHeight: 800, open: true,
-      classList: {toggle() {}},
       get valueAsNumber() { return Number(this.value); },
       getContext: () => ({}), addEventListener() {}, setAttribute() {},
       removeAttribute() {}, focus() {}, replaceChildren() {},
@@ -27,7 +26,6 @@ function harness(scenario) {
     cancelAnimationFrame() {}, requestAnimationFrame() {},
   });
   const source = readFileSync(__dirname + '/app.js', 'utf8');
-  vm.runInContext(readFileSync(__dirname + '/geographic.js', 'utf8'), context);
   vm.runInContext(source.replace(/start\(\);\s*$/, ''), context);
   vm.runInContext(`
     var requests = [], displayed = null, fitted = 0;
@@ -95,20 +93,4 @@ test('shrinking a sparse layout keeps surviving points and removes stale setting
   assert.equal(h.run('JSON.stringify(model.scenario.layout)'), '[[0,1]]');
   assert.equal(h.run('JSON.stringify(model.scenario.intersections)'), '{"0,1":{}}');
   assert.equal(h.run('JSON.stringify(model.scenario.edge_capacities)'), '{}');
-});
-
-test('editing geographic signal timing preserves directional lanes and uses seconds', () => {
-  const scenario = {geographic: {ports: {}}, edge_lanes: {'road:forward': ['S', 'LS']}, vehicles: [],
-    control: {policy: 'max_pressure', pattern: 'none', green_seconds: 12, all_red_seconds: 2}};
-  const h = harness(scenario);
-  h.run('syncSettings(readScenario())');
-  h.element('adaptive-first').value = 18;
-  h.element('adaptive-first').onchange();
-  const updated = JSON.parse(h.element('scenario').value);
-  assert.equal(updated.control.green_seconds, 18);
-  assert.equal(updated.control.all_red_seconds, 2);
-  assert.equal(updated.control.policy, 'max_pressure');
-  assert.deepEqual(updated.edge_lanes, scenario.edge_lanes);
-  assert.equal(h.element('grid-dimensions').hidden, true);
-  assert.equal(h.element('adaptive-settings').hidden, false);
 });

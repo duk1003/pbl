@@ -15,11 +15,6 @@ from itertools import accumulate
 from pathlib import Path
 from random import Random
 
-if __package__:
-    from .geo_engine.pedestrians import PedestrianCrossings
-else:
-    from geo_engine.pedestrians import PedestrianCrossings
-
 
 class LaneProgressDirection(IntEnum):
     LEFT = 0
@@ -293,11 +288,10 @@ class Crossing:
 
 
 class Simulator:
-    def __init__(self, intersections, inputs, time_step, control, *, pedestrians=False):
+    def __init__(self, intersections, inputs, time_step, control):
         self.intersections = intersections
         self.time_step = time_step
         self.control = control
-        self.pedestrians = PedestrianCrossings(intersections, time_step, pedestrians)
         self.tick = 0
         self.deadlocked = False
         self._stationary_checked = False
@@ -348,11 +342,9 @@ class Simulator:
             vehicle.start.spawn(vehicle, now, self.tick)
             spawned.append(vehicle.id)
 
-        candidates, right_turns, pedestrian_yields = [], [], []
-        crosswalks = self.pedestrians.active(self.tick)
+        candidates, right_turns = [], []
         phases = {}
         for intersection in self.intersections:
-            crossing = crosswalks.get(intersection.point)
             phase = self.control.phase_at(intersection, self.tick) if self.control else intersection.phase_at(now)
             phases[point_id(intersection.point)] = phase
             pattern = (self.control.patterns if self.control else intersection.patterns)[phase]
@@ -366,9 +358,6 @@ class Simulator:
                     movement = segment.movement
                     free_right = self.control and movement == LaneProgressDirection.RIGHT
                     if not free_right and not pattern.allows(direction, movement):
-                        continue
-                    if crossing in (direction, segment.target):
-                        pedestrian_yields.append(vehicle.id)
                         continue
                     target = intersection.outward_edges[segment.target]
                     position = (intersection.point, direction, movement)
@@ -422,9 +411,7 @@ class Simulator:
             self._stationary_checked = True
         return {"time": float(now), "phases": phases, "spawned": spawned, "moved": moved,
                 "blocked": blocked, "yielded": yielded, "arrived": arrived,
-                "deadlocked": self.deadlocked,
-                **({"pedestrian_crossings": [(point_id(point), arm) for point, arm in crosswalks.items()],
-                    "pedestrian_yields": pedestrian_yields} if self.pedestrians.enabled else {})}
+                "deadlocked": self.deadlocked}
 
     def run(self, max_steps, on_step=None):
         for _ in range(max_steps):
@@ -607,7 +594,7 @@ def load_scenario(data):
             raise ValueError(f"Vehicle {vehicle_id} refers to unknown edge {error.args[0]}") from error
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
     control = DirectionControl(data["control"]) if "control" in data else None
-    return Simulator(intersections, inputs, time_step, control, pedestrians=data.get("pedestrians", False))
+    return Simulator(intersections, inputs, time_step, control)
 
 
 def route_options(intersections, start, rng=None):
