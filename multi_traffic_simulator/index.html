@@ -90,6 +90,7 @@
               <option value="fifo">FIFO</option>
               <option value="greedy">Greedy</option>
               <option value="round_robin">고정 순환 (4현시)</option>
+              <option value="bucheon_adaptive">부천 수요 반응형</option>
               <option value="max_pressure">Max Pressure (용량 고려)</option>
               <option value="preset">시나리오 지정 신호</option>
             </select>
@@ -124,6 +125,10 @@
                 <p class="help">마주 보는 두 방향에 동시에 신호를 줍니다. 전체 적색 구간은 없습니다. 각 현시는 최소 1 step입니다.</p>
                 <p id="duration-description" class="help"></p>
               </div>
+            </div>
+            <div id="bucheon-settings" hidden>
+              <label for="bucheon-start">시뮬레이션 시작 시각 (한국 시간)</label>
+              <input id="bucheon-start" type="time" value="08:00">
             </div>
             <fieldset id="adaptive-settings" hidden>
               <legend>신호 현시</legend>

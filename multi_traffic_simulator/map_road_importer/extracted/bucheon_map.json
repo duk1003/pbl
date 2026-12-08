@@ -1,0 +1,1453 @@
+{
+  "map_name": "부천 6개 교차로",
+  "map_source": "부천시 교통데이터, 국가 표준노드링크, 프로젝트 축약 경계 진출입로",
+  "geographic": {
+    "nodes": {
+      "A": [
+        37.5122536,
+        126.7546172
+      ],
+      "B": [
+        37.5114697,
+        126.7599555
+      ],
+      "C": [
+        37.5108906,
+        126.7644566
+      ],
+      "D": [
+        37.5095236,
+        126.7540254
+      ],
+      "E": [
+        37.5087676,
+        126.7592045
+      ],
+      "F": [
+        37.508196,
+        126.763897
+      ]
+    },
+    "roads": [
+      {
+        "id": "A-B",
+        "from": "A",
+        "to": "B",
+        "shape": [
+          [
+            37.5122536,
+            126.7546172
+          ],
+          [
+            37.5114697,
+            126.7599555
+          ]
+        ],
+        "estimated_speed_kph": {
+          "forward": 29.721941068379753,
+          "backward": 29.721941068379753
+        }
+      },
+      {
+        "id": "A-D",
+        "from": "A",
+        "to": "D",
+        "shape": [
+          [
+            37.5122536,
+            126.7546172
+          ],
+          [
+            37.5095236,
+            126.7540254
+          ]
+        ],
+        "estimated_speed_kph": {
+          "forward": 50.402849656848154,
+          "backward": 50.402849656848154
+        }
+      },
+      {
+        "id": "B-C",
+        "from": "B",
+        "to": "C",
+        "shape": [
+          [
+            37.5114697,
+            126.7599555
+          ],
+          [
+            37.5108906,
+            126.7644566
+          ]
+        ],
+        "estimated_speed_kph": {
+          "forward": 30.165122785066124,
+          "backward": 30.165122785066124
+        }
+      },
+      {
+        "id": "B-E",
+        "from": "B",
+        "to": "E",
+        "shape": [
+          [
+            37.5114697,
+            126.7599555
+          ],
+          [
+            37.5087676,
+            126.7592045
+          ]
+        ],
+        "estimated_speed_kph": {
+          "forward": 50.346866121770375,
+          "backward": 50.346866121770375
+        }
+      },
+      {
+        "id": "C-F",
+        "from": "C",
+        "to": "F",
+        "shape": [
+          [
+            37.5108906,
+            126.7644566
+          ],
+          [
+            37.508196,
+            126.763897
+          ]
+        ],
+        "estimated_speed_kph": {
+          "forward": 49.69053182291778,
+          "backward": 49.69053182291778
+        }
+      },
+      {
+        "id": "D-E",
+        "from": "D",
+        "to": "E",
+        "shape": [
+          [
+            37.5095236,
+            126.7540254
+          ],
+          [
+            37.5087676,
+            126.7592045
+          ]
+        ],
+        "estimated_speed_kph": {
+          "forward": 49.18215094380209,
+          "backward": 49.18215094380209
+        }
+      },
+      {
+        "id": "E-F",
+        "from": "E",
+        "to": "F",
+        "shape": [
+          [
+            37.5087676,
+            126.7592045
+          ],
+          [
+            37.508196,
+            126.763897
+          ]
+        ],
+        "estimated_speed_kph": {
+          "forward": 30.150875790068433,
+          "backward": 30.150875790068433
+        }
+      }
+    ],
+    "ports": {
+      "A.N": {
+        "node": "A",
+        "shape": [
+          [
+            37.5122536,
+            126.7546172
+          ],
+          [
+            37.512519494057045,
+            126.75467483959815
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "A.W": {
+        "node": "A",
+        "shape": [
+          [
+            37.5122536,
+            126.7546172
+          ],
+          [
+            37.51230271105431,
+            126.75428275741646
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "B.N": {
+        "node": "B",
+        "shape": [
+          [
+            37.5114697,
+            126.7599555
+          ],
+          [
+            37.511733169319285,
+            126.76002872654928
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "C.E": {
+        "node": "C",
+        "shape": [
+          [
+            37.5108906,
+            126.7644566
+          ],
+          [
+            37.51084740524793,
+            126.76479233458568
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "C.N": {
+        "node": "C",
+        "shape": [
+          [
+            37.5108906,
+            126.7644566
+          ],
+          [
+            37.51115680838777,
+            126.76451188472271
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "D.S": {
+        "node": "D",
+        "shape": [
+          [
+            37.5095236,
+            126.7540254
+          ],
+          [
+            37.50925770594296,
+            126.75396776040185
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "D.W": {
+        "node": "D",
+        "shape": [
+          [
+            37.5095236,
+            126.7540254
+          ],
+          [
+            37.50957242689591,
+            126.7536909034701
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "E.S": {
+        "node": "E",
+        "shape": [
+          [
+            37.5087676,
+            126.7592045
+          ],
+          [
+            37.50850413068071,
+            126.75913127345072
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "F.E": {
+        "node": "F",
+        "shape": [
+          [
+            37.508196,
+            126.763897
+          ],
+          [
+            37.50815505074172,
+            126.7642331693395
+          ]
+        ],
+        "estimated_speed_kph": 30
+      },
+      "F.S": {
+        "node": "F",
+        "shape": [
+          [
+            37.508196,
+            126.763897
+          ],
+          [
+            37.507929791612234,
+            126.7638417152773
+          ]
+        ],
+        "estimated_speed_kph": 30
+      }
+    },
+    "signalized_nodes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "place_labels": {
+      "굴포로사거리": [
+        37.5122536,
+        126.7546172
+      ],
+      "중원고사거리": [
+        37.5114697,
+        126.7599555
+      ],
+      "중원초교사거리": [
+        37.5108906,
+        126.7644566
+      ],
+      "석천초교사거리": [
+        37.5095236,
+        126.7540254
+      ],
+      "길주사거리": [
+        37.5087676,
+        126.7592045
+      ],
+      "금강마을419동앞사거리": [
+        37.508196,
+        126.763897
+      ]
+    }
+  },
+  "bucheon_sites": {
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D",
+    "E": "E",
+    "F": "F"
+  },
+  "edge_lanes": {
+    "A-B:forward": [
+      "L",
+      "LS",
+      "S",
+      "R"
+    ],
+    "A-B:backward": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "A-D:forward": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "A-D:backward": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "B-C:forward": [
+      "L",
+      "S",
+      "SR"
+    ],
+    "B-C:backward": [
+      "L",
+      "S",
+      "R"
+    ],
+    "B-E:forward": [
+      "L",
+      "S",
+      "S",
+      "S",
+      "S",
+      "S",
+      "R"
+    ],
+    "B-E:backward": [
+      "L",
+      "S",
+      "S",
+      "S",
+      "S",
+      "SR"
+    ],
+    "C-F:forward": [
+      "L",
+      "S",
+      "SR"
+    ],
+    "C-F:backward": [
+      "L",
+      "S",
+      "SR"
+    ],
+    "D-E:forward": [
+      "L",
+      "LS",
+      "S",
+      "R"
+    ],
+    "D-E:backward": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "E-F:forward": [
+      "LS",
+      "SR"
+    ],
+    "E-F:backward": [
+      "LS",
+      "SR"
+    ],
+    "A.N:in": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "A.W:in": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "B.N:in": [
+      "L",
+      "S",
+      "S",
+      "S",
+      "S",
+      "S",
+      "R"
+    ],
+    "C.E:in": [
+      "L",
+      "S",
+      "SR"
+    ],
+    "C.N:in": [
+      "L",
+      "S",
+      "SR"
+    ],
+    "D.S:in": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "D.W:in": [
+      "L",
+      "S",
+      "S",
+      "R"
+    ],
+    "E.S:in": [
+      "L",
+      "S",
+      "S",
+      "S",
+      "S",
+      "SR"
+    ],
+    "F.E:in": [
+      "LS",
+      "SR"
+    ],
+    "F.S:in": [
+      "L",
+      "S",
+      "SR"
+    ]
+  },
+  "control": {
+    "policy": "bucheon_adaptive",
+    "start_time": "08:00"
+  },
+  "vehicles": [
+    {
+      "id": "mon_am-00001",
+      "start": "E.S",
+      "destination": "C.E",
+      "path": [
+        "B-E:backward",
+        "B-C:forward"
+      ],
+      "spawn_time": 0
+    },
+    {
+      "id": "mon_am-00002",
+      "start": "A.N",
+      "destination": "A.W",
+      "path": [],
+      "spawn_time": 1
+    },
+    {
+      "id": "mon_am-00003",
+      "start": "B.N",
+      "destination": "E.S",
+      "path": [
+        "B-E:forward"
+      ],
+      "spawn_time": 3
+    },
+    {
+      "id": "mon_am-00004",
+      "start": "A.W",
+      "destination": "B.N",
+      "path": [
+        "A-B:forward"
+      ],
+      "spawn_time": 4
+    },
+    {
+      "id": "mon_am-00005",
+      "start": "A.N",
+      "destination": "E.S",
+      "path": [
+        "A-D:forward",
+        "D-E:forward"
+      ],
+      "spawn_time": 5
+    },
+    {
+      "id": "mon_am-00006",
+      "start": "B.N",
+      "destination": "E.S",
+      "path": [
+        "B-E:forward"
+      ],
+      "spawn_time": 5
+    },
+    {
+      "id": "mon_am-00007",
+      "start": "E.S",
+      "destination": "B.N",
+      "path": [
+        "B-E:backward"
+      ],
+      "spawn_time": 5
+    },
+    {
+      "id": "mon_am-00008",
+      "start": "B.N",
+      "destination": "C.E",
+      "path": [
+        "B-C:forward"
+      ],
+      "spawn_time": 6
+    }
+  ],
+  "demand_presets": {
+    "congestion": [
+      {
+        "id": "mon_am-00001",
+        "start": "E.S",
+        "destination": "C.E",
+        "path": [
+          "B-E:backward",
+          "B-C:forward"
+        ],
+        "spawn_time": 0
+      },
+      {
+        "id": "mon_am-00002",
+        "start": "A.N",
+        "destination": "A.W",
+        "path": [],
+        "spawn_time": 1
+      },
+      {
+        "id": "mon_am-00003",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 3
+      },
+      {
+        "id": "mon_am-00004",
+        "start": "A.W",
+        "destination": "B.N",
+        "path": [
+          "A-B:forward"
+        ],
+        "spawn_time": 4
+      },
+      {
+        "id": "mon_am-00005",
+        "start": "A.N",
+        "destination": "E.S",
+        "path": [
+          "A-D:forward",
+          "D-E:forward"
+        ],
+        "spawn_time": 5
+      },
+      {
+        "id": "mon_am-00006",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 5
+      },
+      {
+        "id": "mon_am-00007",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 5
+      },
+      {
+        "id": "mon_am-00008",
+        "start": "B.N",
+        "destination": "C.E",
+        "path": [
+          "B-C:forward"
+        ],
+        "spawn_time": 6
+      },
+      {
+        "id": "mon_am-00009",
+        "start": "A.N",
+        "destination": "D.S",
+        "path": [
+          "A-D:forward"
+        ],
+        "spawn_time": 8
+      },
+      {
+        "id": "mon_am-00010",
+        "start": "B.N",
+        "destination": "A.W",
+        "path": [
+          "A-B:backward"
+        ],
+        "spawn_time": 8
+      },
+      {
+        "id": "mon_am-00011",
+        "start": "C.E",
+        "destination": "B.N",
+        "path": [
+          "B-C:backward"
+        ],
+        "spawn_time": 10
+      },
+      {
+        "id": "mon_am-00012",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 10
+      },
+      {
+        "id": "mon_am-00013",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 10
+      },
+      {
+        "id": "mon_am-00014",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 10
+      },
+      {
+        "id": "mon_am-00015",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 10
+      },
+      {
+        "id": "mon_am-00016",
+        "start": "D.W",
+        "destination": "E.S",
+        "path": [
+          "D-E:forward"
+        ],
+        "spawn_time": 12
+      },
+      {
+        "id": "mon_am-00017",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 12
+      },
+      {
+        "id": "mon_am-00018",
+        "start": "F.S",
+        "destination": "C.N",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 12
+      },
+      {
+        "id": "mon_am-00019",
+        "start": "C.E",
+        "destination": "E.S",
+        "path": [
+          "B-C:backward",
+          "B-E:forward"
+        ],
+        "spawn_time": 13
+      },
+      {
+        "id": "mon_am-00020",
+        "start": "F.S",
+        "destination": "B.N",
+        "path": [
+          "C-F:backward",
+          "B-C:backward"
+        ],
+        "spawn_time": 13
+      },
+      {
+        "id": "mon_am-00021",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 14
+      },
+      {
+        "id": "mon_am-00022",
+        "start": "F.S",
+        "destination": "C.E",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 14
+      },
+      {
+        "id": "mon_am-00023",
+        "start": "B.N",
+        "destination": "F.E",
+        "path": [
+          "B-E:forward",
+          "E-F:forward"
+        ],
+        "spawn_time": 15
+      },
+      {
+        "id": "mon_am-00024",
+        "start": "E.S",
+        "destination": "C.E",
+        "path": [
+          "B-E:backward",
+          "B-C:forward"
+        ],
+        "spawn_time": 15
+      },
+      {
+        "id": "mon_am-00025",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 15
+      },
+      {
+        "id": "mon_am-00026",
+        "start": "A.W",
+        "destination": "B.N",
+        "path": [
+          "A-B:forward"
+        ],
+        "spawn_time": 16
+      },
+      {
+        "id": "mon_am-00027",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 17
+      },
+      {
+        "id": "mon_am-00028",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 17
+      },
+      {
+        "id": "mon_am-00029",
+        "start": "F.S",
+        "destination": "C.N",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 17
+      },
+      {
+        "id": "mon_am-00030",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 18
+      },
+      {
+        "id": "mon_am-00031",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 18
+      },
+      {
+        "id": "mon_am-00032",
+        "start": "D.S",
+        "destination": "B.N",
+        "path": [
+          "A-D:backward",
+          "A-B:forward"
+        ],
+        "spawn_time": 18
+      },
+      {
+        "id": "mon_am-00033",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 18
+      },
+      {
+        "id": "mon_am-00034",
+        "start": "F.S",
+        "destination": "C.N",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 18
+      },
+      {
+        "id": "mon_am-00035",
+        "start": "F.S",
+        "destination": "C.E",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 18
+      },
+      {
+        "id": "mon_am-00036",
+        "start": "C.N",
+        "destination": "F.S",
+        "path": [
+          "C-F:forward"
+        ],
+        "spawn_time": 19
+      },
+      {
+        "id": "mon_am-00037",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 19
+      },
+      {
+        "id": "mon_am-00038",
+        "start": "F.S",
+        "destination": "C.E",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 19
+      },
+      {
+        "id": "mon_am-00039",
+        "start": "A.N",
+        "destination": "D.S",
+        "path": [
+          "A-D:forward"
+        ],
+        "spawn_time": 20
+      },
+      {
+        "id": "mon_am-00040",
+        "start": "A.N",
+        "destination": "E.S",
+        "path": [
+          "A-B:forward",
+          "B-E:forward"
+        ],
+        "spawn_time": 20
+      },
+      {
+        "id": "mon_am-00041",
+        "start": "A.N",
+        "destination": "A.W",
+        "path": [],
+        "spawn_time": 22
+      },
+      {
+        "id": "mon_am-00042",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 22
+      },
+      {
+        "id": "mon_am-00043",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 22
+      },
+      {
+        "id": "mon_am-00044",
+        "start": "B.N",
+        "destination": "D.S",
+        "path": [
+          "A-B:backward",
+          "A-D:forward"
+        ],
+        "spawn_time": 23
+      },
+      {
+        "id": "mon_am-00045",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 23
+      },
+      {
+        "id": "mon_am-00046",
+        "start": "F.S",
+        "destination": "C.N",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 23
+      },
+      {
+        "id": "mon_am-00047",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 25
+      },
+      {
+        "id": "mon_am-00048",
+        "start": "F.S",
+        "destination": "C.E",
+        "path": [
+          "C-F:backward"
+        ],
+        "spawn_time": 25
+      },
+      {
+        "id": "mon_am-00049",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 26
+      },
+      {
+        "id": "mon_am-00050",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 27
+      },
+      {
+        "id": "mon_am-00051",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 28
+      },
+      {
+        "id": "mon_am-00052",
+        "start": "C.E",
+        "destination": "B.N",
+        "path": [
+          "B-C:backward"
+        ],
+        "spawn_time": 28
+      },
+      {
+        "id": "mon_am-00053",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 28
+      },
+      {
+        "id": "mon_am-00054",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 29
+      },
+      {
+        "id": "mon_am-00055",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 29
+      },
+      {
+        "id": "mon_am-00056",
+        "start": "D.S",
+        "destination": "B.N",
+        "path": [
+          "D-E:forward",
+          "B-E:backward"
+        ],
+        "spawn_time": 30
+      },
+      {
+        "id": "mon_am-00057",
+        "start": "F.S",
+        "destination": "B.N",
+        "path": [
+          "C-F:backward",
+          "B-C:backward"
+        ],
+        "spawn_time": 30
+      },
+      {
+        "id": "mon_am-00058",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 31
+      },
+      {
+        "id": "mon_am-00059",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 31
+      },
+      {
+        "id": "mon_am-00060",
+        "start": "A.W",
+        "destination": "C.E",
+        "path": [
+          "A-B:forward",
+          "B-C:forward"
+        ],
+        "spawn_time": 32
+      },
+      {
+        "id": "mon_am-00061",
+        "start": "D.W",
+        "destination": "E.S",
+        "path": [
+          "D-E:forward"
+        ],
+        "spawn_time": 32
+      },
+      {
+        "id": "mon_am-00062",
+        "start": "F.S",
+        "destination": "F.E",
+        "path": [],
+        "spawn_time": 34
+      },
+      {
+        "id": "mon_am-00063",
+        "start": "A.W",
+        "destination": "B.N",
+        "path": [
+          "A-B:forward"
+        ],
+        "spawn_time": 35
+      },
+      {
+        "id": "mon_am-00064",
+        "start": "F.S",
+        "destination": "B.N",
+        "path": [
+          "C-F:backward",
+          "B-C:backward"
+        ],
+        "spawn_time": 35
+      },
+      {
+        "id": "mon_am-00065",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 36
+      },
+      {
+        "id": "mon_am-00066",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 36
+      },
+      {
+        "id": "mon_am-00067",
+        "start": "A.N",
+        "destination": "D.S",
+        "path": [
+          "A-D:forward"
+        ],
+        "spawn_time": 37
+      },
+      {
+        "id": "mon_am-00068",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 37
+      },
+      {
+        "id": "mon_am-00069",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 38
+      },
+      {
+        "id": "mon_am-00070",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 39
+      },
+      {
+        "id": "mon_am-00071",
+        "start": "C.N",
+        "destination": "B.N",
+        "path": [
+          "B-C:backward"
+        ],
+        "spawn_time": 39
+      },
+      {
+        "id": "mon_am-00072",
+        "start": "D.S",
+        "destination": "B.N",
+        "path": [
+          "A-D:backward",
+          "A-B:forward"
+        ],
+        "spawn_time": 39
+      },
+      {
+        "id": "mon_am-00073",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 39
+      },
+      {
+        "id": "mon_am-00074",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 40
+      },
+      {
+        "id": "mon_am-00075",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 40
+      },
+      {
+        "id": "mon_am-00076",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 41
+      },
+      {
+        "id": "mon_am-00077",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 41
+      },
+      {
+        "id": "mon_am-00078",
+        "start": "B.N",
+        "destination": "D.S",
+        "path": [
+          "B-E:forward",
+          "D-E:backward"
+        ],
+        "spawn_time": 42
+      },
+      {
+        "id": "mon_am-00079",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 42
+      },
+      {
+        "id": "mon_am-00080",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 42
+      },
+      {
+        "id": "mon_am-00081",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 42
+      },
+      {
+        "id": "mon_am-00082",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 42
+      },
+      {
+        "id": "mon_am-00083",
+        "start": "C.N",
+        "destination": "C.E",
+        "path": [],
+        "spawn_time": 43
+      },
+      {
+        "id": "mon_am-00084",
+        "start": "D.S",
+        "destination": "B.N",
+        "path": [
+          "A-D:backward",
+          "A-B:forward"
+        ],
+        "spawn_time": 43
+      },
+      {
+        "id": "mon_am-00085",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 44
+      },
+      {
+        "id": "mon_am-00086",
+        "start": "A.W",
+        "destination": "C.E",
+        "path": [
+          "A-B:forward",
+          "B-C:forward"
+        ],
+        "spawn_time": 45
+      },
+      {
+        "id": "mon_am-00087",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 46
+      },
+      {
+        "id": "mon_am-00088",
+        "start": "B.N",
+        "destination": "E.S",
+        "path": [
+          "B-E:forward"
+        ],
+        "spawn_time": 47
+      },
+      {
+        "id": "mon_am-00089",
+        "start": "C.E",
+        "destination": "E.S",
+        "path": [
+          "B-C:backward",
+          "B-E:forward"
+        ],
+        "spawn_time": 47
+      },
+      {
+        "id": "mon_am-00090",
+        "start": "D.S",
+        "destination": "B.N",
+        "path": [
+          "A-D:backward",
+          "A-B:forward"
+        ],
+        "spawn_time": 47
+      },
+      {
+        "id": "mon_am-00091",
+        "start": "A.N",
+        "destination": "D.S",
+        "path": [
+          "A-D:forward"
+        ],
+        "spawn_time": 48
+      },
+      {
+        "id": "mon_am-00092",
+        "start": "E.S",
+        "destination": "A.W",
+        "path": [
+          "B-E:backward",
+          "A-B:backward"
+        ],
+        "spawn_time": 48
+      },
+      {
+        "id": "mon_am-00093",
+        "start": "A.N",
+        "destination": "D.S",
+        "path": [
+          "A-D:forward"
+        ],
+        "spawn_time": 49
+      },
+      {
+        "id": "mon_am-00094",
+        "start": "E.S",
+        "destination": "B.N",
+        "path": [
+          "B-E:backward"
+        ],
+        "spawn_time": 49
+      },
+      {
+        "id": "mon_am-00095",
+        "start": "F.S",
+        "destination": "B.N",
+        "path": [
+          "C-F:backward",
+          "B-C:backward"
+        ],
+        "spawn_time": 49
+      },
+      {
+        "id": "mon_am-00096",
+        "start": "A.N",
+        "destination": "D.S",
+        "path": [
+          "A-D:forward"
+        ],
+        "spawn_time": 50
+      }
+    ]
+  }
+}

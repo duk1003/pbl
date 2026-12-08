@@ -7,7 +7,7 @@ let stride = 133;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const playbackDelay = 760, laneKeys = ['L', 'S', 'R', 'LS'];
 const policyLabels = {fifo: 'FIFO', greedy: 'Greedy', round_robin: '고정 순환',
-  max_pressure: 'Max Pressure'};
+  max_pressure: 'Max Pressure', bucheon_adaptive: '부천 수요 반응형'};
 const phaseLabels = ['남북 직진', '동서 직진', '남북 좌회전', '동서 좌회전'];
 let roadNetworkDetails = {};
 let model = null, index = 0, timer = null, animation = 0;
@@ -530,7 +530,12 @@ function selectedPoints(scenario) {
 function usesCurrentEngine(scenario) {
   const control = scenario.control ?? {};
   return ['geographic', 'roads', 'edge_lanes'].some(key => key in scenario)
-    || control.policy === 'max_pressure' || ['pattern', 'first', 'second'].some(key => key in control);
+    || ['max_pressure', 'bucheon_adaptive'].includes(control.policy) || ['pattern', 'first', 'second'].some(key => key in control);
+}
+
+function usesPresetDemand(scenario) {
+  if (scenario.control?.policy === 'bucheon_adaptive' && !scenario.geographic && !scenario.roads && !scenario.edge_lanes) return false;
+  return usesCurrentEngine(scenario);
 }
 
 function updatePorts(scenario, data) {
@@ -582,7 +587,7 @@ function updateLayout(scenario) {
 
 function syncSettings(scenario, data) {
   const geographic = Boolean(scenario.geographic), fixedNetwork = geographic || Boolean(scenario.roads);
-  const currentEngine = usesCurrentEngine(scenario);
+  const currentEngine = usesPresetDemand(scenario);
   $('pedestrians').checked = scenario.pedestrians === true;
   $('grid-dimensions').hidden = fixedNetwork;
   $('grid-capacity').hidden = fixedNetwork;
@@ -603,6 +608,7 @@ function syncSettings(scenario, data) {
     scenario.control?.first ?? 1, scenario.control?.second ?? 1, scenario.control?.second ?? 1];
   setPhaseDurations(durations);
   const control = scenario.control ?? {};
+  $('bucheon-start').value = control.start_time ?? '08:00';
   const pattern = control.pattern ?? (geographic ? 'none' : 'straight_first');
   $('adaptive-pattern').value = pattern;
   $('adaptive-first').value = geographic ? (pattern === 'none' ? control.green_seconds ?? 12 : control.first_seconds ?? control.first ?? 10)
@@ -621,10 +627,12 @@ function showVehicleCount() {
 
 function showPatternSettings(scenario) {
   const selected = $('policy').value, geographic = Boolean(scenario.geographic);
-  const modern = usesCurrentEngine(scenario) || selected === 'max_pressure';
+  const bucheon = selected === 'bucheon_adaptive';
+  $('bucheon-settings').hidden = !bucheon;
+  const modern = usesCurrentEngine(scenario) || selected === 'max_pressure' || bucheon;
   const pattern = $('adaptive-pattern').value, split = !['none', 'combined_only'].includes(pattern);
   $('pattern-settings').hidden = selected === 'preset' || modern;
-  $('adaptive-settings').hidden = selected === 'preset' || !modern;
+  $('adaptive-settings').hidden = selected === 'preset' || bucheon || !modern;
   $('first-phase-label').hidden = !geographic && pattern === 'none';
   $('second-phase-label').hidden = !split;
   $('clearance-label').hidden = !geographic;
@@ -665,7 +673,10 @@ function updateSettings() {
     const scenario = readScenario();
     const selected = $('policy').value;
     if (selected === 'preset') delete scenario.control;
-    else if (usesCurrentEngine(scenario) || selected === 'max_pressure') {
+    else if (selected === 'bucheon_adaptive') {
+      scenario.control = {policy: selected, start_time: $('bucheon-start').value || '08:00',
+        ...(scenario.control?.response != null ? {response: scenario.control.response} : {})};
+    } else if (usesCurrentEngine(scenario) || selected === 'max_pressure') {
       const pattern = $('adaptive-pattern').value;
       const control = {...scenario.control, policy: selected, pattern};
       delete control.durations;
@@ -1009,7 +1020,7 @@ $('demo').onclick = async () => {
   $('demo').disabled = true;
   try {
     const scenario = readScenario();
-    if (!usesCurrentEngine(scenario)) scenario.vehicle_count = $('vehicle-count').valueAsNumber;
+    if (!usesPresetDemand(scenario)) scenario.vehicle_count = $('vehicle-count').valueAsNumber;
     const result = await post('demo', JSON.stringify(scenario));
     scenario.vehicles = result.vehicles;
     $('scenario').value = JSON.stringify(scenario, null, 2);
@@ -1084,7 +1095,7 @@ $('road-capacity').onchange = () => withProgress('도로 수용량 적용', asyn
     $('error').textContent = error.message;
   }
 }, ['simulate', 'prepare']);
-for (const id of ['policy', 'adaptive-pattern', 'adaptive-first', 'adaptive-second', 'adaptive-clearance', 'adaptive-wait',
+for (const id of ['policy', 'bucheon-start', 'adaptive-pattern', 'adaptive-first', 'adaptive-second', 'adaptive-clearance', 'adaptive-wait',
   ...laneKeys.map(lane => 'lanes-' + lane)]) {
   $(id).onchange = updateSettings;
 }

@@ -183,7 +183,11 @@ class Handler(BaseHTTPRequestHandler):
 
                 progress(None, "요청을 처리하고 있습니다.")
             if self.path == "/api/demo":
-                vehicles = current.demo_vehicles(scenario) if uses_current_engine(scenario) else demo_vehicles(scenario, progress)
+                if (scenario.get("control", {}).get("policy") == current.BUCHEON_POLICY
+                        and not any(k in scenario for k in ("geographic", "roads", "edge_lanes"))):
+                    vehicles = demo_vehicles({k: v for k, v in scenario.items() if k != "control"}, progress)
+                else:
+                    vehicles = current.demo_vehicles(scenario) if uses_current_engine(scenario) else demo_vehicles(scenario, progress)
                 result = {"vehicles": vehicles}
             elif self.path == "/api/route":
                 if progress:
