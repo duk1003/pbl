@@ -1,0 +1,7788 @@
+{
+  "source": "© OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright",
+  "bounds": [
+    36.0037,
+    129.3215,
+    36.0214,
+    129.3379
+  ],
+  "junctions": [
+    {
+      "osm_id": "1490186244",
+      "latitude": 36.0102143,
+      "longitude": 129.3278764,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/1490186244"
+    },
+    {
+      "osm_id": "9293429477",
+      "latitude": 36.0113537,
+      "longitude": 129.3312592,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429477"
+    },
+    {
+      "osm_id": "1491009967",
+      "latitude": 36.0101611,
+      "longitude": 129.3277087,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "1490420058",
+      "latitude": 36.0114306,
+      "longitude": 129.336395,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9293429480",
+      "latitude": 36.0115697,
+      "longitude": 129.3318031,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429480"
+    },
+    {
+      "osm_id": "1490420072",
+      "latitude": 36.0120611,
+      "longitude": 129.3370096,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "1490420092",
+      "latitude": 36.0110706,
+      "longitude": 129.3373958,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9293429481",
+      "latitude": 36.0116182,
+      "longitude": 129.336963,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429481"
+    },
+    {
+      "osm_id": "9293429479",
+      "latitude": 36.011649,
+      "longitude": 129.3315201,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429479"
+    },
+    {
+      "osm_id": "9293429482",
+      "latitude": 36.0117622,
+      "longitude": 129.3371262,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429482"
+    },
+    {
+      "osm_id": "9293429483",
+      "latitude": 36.0115207,
+      "longitude": 129.3372203,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429483"
+    },
+    {
+      "osm_id": "1490424280",
+      "latitude": 36.005741,
+      "longitude": 129.3242123,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9310065516",
+      "latitude": 36.0053006,
+      "longitude": 129.3243814,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065516"
+    },
+    {
+      "osm_id": "9293429476",
+      "latitude": 36.0100316,
+      "longitude": 129.3277712,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429476"
+    },
+    {
+      "osm_id": "9293429475",
+      "latitude": 36.0103717,
+      "longitude": 129.327594,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429475"
+    },
+    {
+      "osm_id": "1492170829",
+      "latitude": 36.0072692,
+      "longitude": 129.3289867,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "1492175935",
+      "latitude": 36.0130292,
+      "longitude": 129.3261121,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9201620595",
+      "latitude": 36.012967,
+      "longitude": 129.3271962,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "1494129852",
+      "latitude": 36.0154261,
+      "longitude": 129.3249443,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/1494129852"
+    },
+    {
+      "osm_id": "1494838751",
+      "latitude": 36.0157161,
+      "longitude": 129.3248522,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "1494136328",
+      "latitude": 36.0049647,
+      "longitude": 129.3245054,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "699850236",
+      "latitude": 36.0059872,
+      "longitude": 129.3286112,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4738453960",
+      "latitude": 36.0050863,
+      "longitude": 129.3244604,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9310065517",
+      "latitude": 36.0049156,
+      "longitude": 129.3242908,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065517"
+    },
+    {
+      "osm_id": "9293429474",
+      "latitude": 36.0159531,
+      "longitude": 129.3247762,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429474"
+    },
+    {
+      "osm_id": "9293429473",
+      "latitude": 36.0155349,
+      "longitude": 129.3245907,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429473"
+    },
+    {
+      "osm_id": "2524402206",
+      "latitude": 36.0103426,
+      "longitude": 129.3344869,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9293429478",
+      "latitude": 36.0114289,
+      "longitude": 129.3316662,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9293429478"
+    },
+    {
+      "osm_id": "3580441545",
+      "latitude": 36.0073933,
+      "longitude": 129.334517,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4738453999",
+      "latitude": 36.0075104,
+      "longitude": 129.3344678,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9310065512",
+      "latitude": 36.0072512,
+      "longitude": 129.3345677,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065512"
+    },
+    {
+      "osm_id": "9310065513",
+      "latitude": 36.0073671,
+      "longitude": 129.3344041,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065513"
+    },
+    {
+      "osm_id": "3580441546",
+      "latitude": 36.0065473,
+      "longitude": 129.334819,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9331332762",
+      "latitude": 36.0063809,
+      "longitude": 129.3348042,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9331332762"
+    },
+    {
+      "osm_id": "9331332764",
+      "latitude": 36.0066296,
+      "longitude": 129.3347896,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9331332764"
+    },
+    {
+      "osm_id": "9331332765",
+      "latitude": 36.0065251,
+      "longitude": 129.3350621,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9331332765"
+    },
+    {
+      "osm_id": "3580543194",
+      "latitude": 36.0048843,
+      "longitude": 129.3346522,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "414898813",
+      "latitude": 36.0115136,
+      "longitude": 129.331617,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "436726032",
+      "latitude": 36.0065492,
+      "longitude": 129.3309286,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "699849853",
+      "latitude": 36.0055424,
+      "longitude": 129.3296816,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "436738476",
+      "latitude": 36.0067134,
+      "longitude": 129.3272558,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4738453965",
+      "latitude": 36.0052069,
+      "longitude": 129.3250637,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4738453962",
+      "latitude": 36.0066234,
+      "longitude": 129.3308263,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4677789467",
+      "latitude": 36.0052095,
+      "longitude": 129.3352716,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4677789469",
+      "latitude": 36.0064929,
+      "longitude": 129.3354154,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4677789490",
+      "latitude": 36.0074492,
+      "longitude": 129.3355546,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9331332767",
+      "latitude": 36.0063733,
+      "longitude": 129.3367257,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9331332767"
+    },
+    {
+      "osm_id": "4677789470",
+      "latitude": 36.0063491,
+      "longitude": 129.3369911,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9331332766",
+      "latitude": 36.0062034,
+      "longitude": 129.3369715,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9331332766"
+    },
+    {
+      "osm_id": "9331332768",
+      "latitude": 36.0063254,
+      "longitude": 129.337251,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9331332768"
+    },
+    {
+      "osm_id": "9331332769",
+      "latitude": 36.0064659,
+      "longitude": 129.3370064,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9331332769"
+    },
+    {
+      "osm_id": "4677789472",
+      "latitude": 36.0046966,
+      "longitude": 129.3367881,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4677789498",
+      "latitude": 36.0079064,
+      "longitude": 129.3372222,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4738362840",
+      "latitude": 36.0116824,
+      "longitude": 129.3371573,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "4738453958",
+      "latitude": 36.0045385,
+      "longitude": 129.322265,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9310065518",
+      "latitude": 36.0051213,
+      "longitude": 129.3246451,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065518"
+    },
+    {
+      "osm_id": "4738453961",
+      "latitude": 36.0071827,
+      "longitude": 129.3331371,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9310065514",
+      "latitude": 36.0075663,
+      "longitude": 129.334673,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065514"
+    },
+    {
+      "osm_id": "6684903568",
+      "latitude": 36.0181633,
+      "longitude": 129.3248853,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9270966514",
+      "latitude": 36.020112,
+      "longitude": 129.3250168,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9270966514"
+    },
+    {
+      "osm_id": "9310065527",
+      "latitude": 36.01799,
+      "longitude": 129.3248778,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065527"
+    },
+    {
+      "osm_id": "9310065528",
+      "latitude": 36.0181691,
+      "longitude": 129.3246821,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9310065528"
+    },
+    {
+      "osm_id": "699768770",
+      "latitude": 36.0045149,
+      "longitude": 129.3225236,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9271029017",
+      "latitude": 36.0203573,
+      "longitude": 129.325025,
+      "osm_traffic_signal": true,
+      "signal_source_url": "https://www.openstreetmap.org/node/9271029017"
+    },
+    {
+      "osm_id": "1490276926",
+      "latitude": 36.0151483,
+      "longitude": 129.3232306,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "1494836445",
+      "latitude": 36.0151574,
+      "longitude": 129.3217751,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "1494150484",
+      "latitude": 36.015064,
+      "longitude": 129.3239421,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9201620601",
+      "latitude": 36.0129362,
+      "longitude": 129.3273801,
+      "osm_traffic_signal": false
+    },
+    {
+      "osm_id": "9201620599",
+      "latitude": 36.0130088,
+      "longitude": 129.3275684,
+      "osm_traffic_signal": false
+    }
+  ],
+  "imported_paths": [
+    {
+      "id": "osm-1-1",
+      "endpoints": [
+        "1490186244",
+        "9293429477"
+      ],
+      "way_ids": [
+        "135763040"
+      ],
+      "length_m": 330.1,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-2-1",
+      "endpoints": [
+        "1490186244",
+        "1491009967"
+      ],
+      "way_ids": [
+        "135763040"
+      ],
+      "length_m": 16.2,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-3-1",
+      "endpoints": [
+        "1490420058",
+        "9293429480"
+      ],
+      "way_ids": [
+        "1036272748",
+        "135763040"
+      ],
+      "length_m": 420.7,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-4-1",
+      "endpoints": [
+        "1490420058",
+        "1490420072"
+      ],
+      "way_ids": [
+        "135763042"
+      ],
+      "length_m": 97.4,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-5-1",
+      "endpoints": [
+        "1490420058",
+        "1490420092"
+      ],
+      "way_ids": [
+        "135730716"
+      ],
+      "length_m": 105.5,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-6-1",
+      "endpoints": [
+        "1490420058",
+        "9293429481"
+      ],
+      "way_ids": [
+        "1036272749"
+      ],
+      "length_m": 55.2,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-7-1",
+      "endpoints": [
+        "1490420072",
+        "9293429479"
+      ],
+      "way_ids": [
+        "135763043",
+        "669255202"
+      ],
+      "length_m": 1232.9,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-8-1",
+      "endpoints": [
+        "1490420072",
+        "9293429482"
+      ],
+      "way_ids": [
+        "135763043"
+      ],
+      "length_m": 34.9,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-9-1",
+      "endpoints": [
+        "1490420092",
+        "boundary:1490420068:4043221114:0"
+      ],
+      "way_ids": [
+        "606937572"
+      ],
+      "length_m": 105.1,
+      "speed_limit_kph": {
+        "forward": [
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0
+        ],
+        "backward": [
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-10-1",
+      "endpoints": [
+        "1490420092",
+        "9293429483"
+      ],
+      "way_ids": [
+        "606937572"
+      ],
+      "length_m": 52.5,
+      "speed_limit_kph": {
+        "forward": [
+          40.0
+        ],
+        "backward": [
+          40.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-11-1",
+      "endpoints": [
+        "1490424280",
+        "9310065516"
+      ],
+      "way_ids": [
+        "550106326"
+      ],
+      "length_m": 51.3,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-12-1",
+      "endpoints": [
+        "1491009967",
+        "9293429476"
+      ],
+      "way_ids": [
+        "480885583"
+      ],
+      "length_m": 15.5,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-13-1",
+      "endpoints": [
+        "1491009967",
+        "9293429475"
+      ],
+      "way_ids": [
+        "135513593"
+      ],
+      "length_m": 25.6,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-14-1",
+      "endpoints": [
+        "1492170829",
+        "9293429476"
+      ],
+      "way_ids": [
+        "480885583"
+      ],
+      "length_m": 326.2,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-15-1",
+      "endpoints": [
+        "1492175935",
+        "9293429475"
+      ],
+      "way_ids": [
+        "135513593"
+      ],
+      "length_m": 324.2,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-16-1",
+      "endpoints": [
+        "1492175935",
+        "9201620595"
+      ],
+      "way_ids": [
+        "135955689",
+        "996544800"
+      ],
+      "length_m": 109.0,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-17-1",
+      "endpoints": [
+        "1492175935",
+        "1494129852"
+      ],
+      "way_ids": [
+        "135513593"
+      ],
+      "length_m": 287.6,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-18-1",
+      "endpoints": [
+        "1494129852",
+        "1494838751"
+      ],
+      "way_ids": [
+        "135513593"
+      ],
+      "length_m": 33.4,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-19-1",
+      "endpoints": [
+        "1494136328",
+        "699850236"
+      ],
+      "way_ids": [
+        "550106324"
+      ],
+      "length_m": 386.5,
+      "speed_limit_kph": {
+        "forward": [
+          60,
+          60,
+          60,
+          60,
+          60
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-20-1",
+      "endpoints": [
+        "1494136328",
+        "4738453960"
+      ],
+      "way_ids": [
+        "136171259"
+      ],
+      "length_m": 14.1,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-21-1",
+      "endpoints": [
+        "1494136328",
+        "9310065517"
+      ],
+      "way_ids": [
+        "1032035604"
+      ],
+      "length_m": 20.1,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null
+        ],
+        "backward": [
+          80,
+          80
+        ]
+      },
+      "estimated_speed_kph": [
+        50,
+        50
+      ]
+    },
+    {
+      "id": "osm-22-1",
+      "endpoints": [
+        "1494838751",
+        "9293429474"
+      ],
+      "way_ids": [
+        "135957191"
+      ],
+      "length_m": 27.2,
+      "speed_limit_kph": {
+        "forward": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "backward": [
+          40.0,
+          40.0,
+          40.0
+        ]
+      },
+      "estimated_speed_kph": [
+        35,
+        35,
+        35
+      ]
+    },
+    {
+      "id": "osm-23-1",
+      "endpoints": [
+        "1494838751",
+        "9293429473"
+      ],
+      "way_ids": [
+        "135513598"
+      ],
+      "length_m": 31.0,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-24-1",
+      "endpoints": [
+        "2524402206",
+        "9293429478"
+      ],
+      "way_ids": [
+        "245204880"
+      ],
+      "length_m": 326.3,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-25-1",
+      "endpoints": [
+        "3580441545",
+        "boundary:436726036:4677789512:0"
+      ],
+      "way_ids": [
+        "550106324"
+      ],
+      "length_m": 320.2,
+      "speed_limit_kph": {
+        "forward": [
+          60,
+          60,
+          60
+        ],
+        "backward": [
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-26-1",
+      "endpoints": [
+        "3580441545",
+        "4738453999"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 13.8,
+      "speed_limit_kph": {
+        "forward": [
+          40
+        ],
+        "backward": [
+          40
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-27-1",
+      "endpoints": [
+        "3580441545",
+        "9310065512"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 16.4,
+      "speed_limit_kph": {
+        "forward": [
+          40
+        ],
+        "backward": [
+          40
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-28-1",
+      "endpoints": [
+        "3580441545",
+        "9310065513"
+      ],
+      "way_ids": [
+        "550106324"
+      ],
+      "length_m": 10.6,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          60
+        ]
+      },
+      "estimated_speed_kph": [
+        40
+      ]
+    },
+    {
+      "id": "osm-29-1",
+      "endpoints": [
+        "3580441546",
+        "9331332762"
+      ],
+      "way_ids": [
+        "638078973"
+      ],
+      "length_m": 18.6,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-30-1",
+      "endpoints": [
+        "3580441546",
+        "9331332764"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 9.5,
+      "speed_limit_kph": {
+        "forward": [
+          40
+        ],
+        "backward": [
+          40
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-31-1",
+      "endpoints": [
+        "3580441546",
+        "9331332765"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 22.0,
+      "speed_limit_kph": {
+        "forward": [
+          30
+        ],
+        "backward": [
+          30
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-32-1",
+      "endpoints": [
+        "3580543194",
+        "9331332762"
+      ],
+      "way_ids": [
+        "638078973"
+      ],
+      "length_m": 167.1,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-33-1",
+      "endpoints": [
+        "414898813",
+        "9293429477"
+      ],
+      "way_ids": [
+        "135763040"
+      ],
+      "length_m": 36.8,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-34-1",
+      "endpoints": [
+        "414898813",
+        "9293429478"
+      ],
+      "way_ids": [
+        "245204880"
+      ],
+      "length_m": 10.4,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-35-1",
+      "endpoints": [
+        "414898813",
+        "9293429479"
+      ],
+      "way_ids": [
+        "669255202"
+      ],
+      "length_m": 17.4,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-36-1",
+      "endpoints": [
+        "414898813",
+        "9293429480"
+      ],
+      "way_ids": [
+        "135763040"
+      ],
+      "length_m": 17.9,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-37-1",
+      "endpoints": [
+        "436726032",
+        "9310065513"
+      ],
+      "way_ids": [
+        "550106324"
+      ],
+      "length_m": 325.6,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-38-1",
+      "endpoints": [
+        "436726032",
+        "699850236"
+      ],
+      "way_ids": [
+        "550106324"
+      ],
+      "length_m": 217.6,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          60,
+          60,
+          60
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-39-1",
+      "endpoints": [
+        "436726032",
+        "699849853"
+      ],
+      "way_ids": [
+        "55695930"
+      ],
+      "length_m": 167.6,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-41-1",
+      "endpoints": [
+        "436738476",
+        "699849853"
+      ],
+      "way_ids": [
+        "55695949",
+        "55695953",
+        "55695961"
+      ],
+      "length_m": 333.8,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-42-1",
+      "endpoints": [
+        "436738476",
+        "4738453965"
+      ],
+      "way_ids": [
+        "136186526",
+        "55695936"
+      ],
+      "length_m": 307.2,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-43-1",
+      "endpoints": [
+        "436738476",
+        "4738453962"
+      ],
+      "way_ids": [
+        "136186525",
+        "55695938"
+      ],
+      "length_m": 344.0,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-44-1",
+      "endpoints": [
+        "4677789467",
+        "4677789469"
+      ],
+      "way_ids": [
+        "892137639"
+      ],
+      "length_m": 143.3,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-45-1",
+      "endpoints": [
+        "4677789469",
+        "4677789490"
+      ],
+      "way_ids": [
+        "895806743"
+      ],
+      "length_m": 107.1,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-46-1",
+      "endpoints": [
+        "4677789469",
+        "9331332765"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 32.0,
+      "speed_limit_kph": {
+        "forward": [
+          30
+        ],
+        "backward": [
+          30
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-47-1",
+      "endpoints": [
+        "4677789469",
+        "9331332767"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 118.6,
+      "speed_limit_kph": {
+        "forward": [
+          30
+        ],
+        "backward": [
+          30
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-48-1",
+      "endpoints": [
+        "4677789470",
+        "9331332766"
+      ],
+      "way_ids": [
+        "473718314"
+      ],
+      "length_m": 16.3,
+      "speed_limit_kph": {
+        "forward": [
+          30
+        ],
+        "backward": [
+          30
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-49-1",
+      "endpoints": [
+        "4677789470",
+        "9331332767"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 24.0,
+      "speed_limit_kph": {
+        "forward": [
+          30
+        ],
+        "backward": [
+          30
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-50-1",
+      "endpoints": [
+        "4677789470",
+        "9331332768"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 23.5,
+      "speed_limit_kph": {
+        "forward": [
+          30
+        ],
+        "backward": [
+          30
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-51-1",
+      "endpoints": [
+        "4677789470",
+        "9331332769"
+      ],
+      "way_ids": [
+        "473718325"
+      ],
+      "length_m": 13.1,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-52-1",
+      "endpoints": [
+        "4677789472",
+        "9331332766"
+      ],
+      "way_ids": [
+        "473718314"
+      ],
+      "length_m": 168.4,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-53-1",
+      "endpoints": [
+        "4677789498",
+        "9331332769"
+      ],
+      "way_ids": [
+        "473718325"
+      ],
+      "length_m": 161.4,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-54-1",
+      "endpoints": [
+        "4738362840",
+        "9293429481"
+      ],
+      "way_ids": [
+        "1036272749"
+      ],
+      "length_m": 18.9,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-55-1",
+      "endpoints": [
+        "4738362840",
+        "9293429482"
+      ],
+      "way_ids": [
+        "135763043"
+      ],
+      "length_m": 9.3,
+      "speed_limit_kph": {
+        "forward": [
+          30.0
+        ],
+        "backward": [
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-56-1",
+      "endpoints": [
+        "4738362840",
+        "9293429483"
+      ],
+      "way_ids": [
+        "606937572"
+      ],
+      "length_m": 18.9,
+      "speed_limit_kph": {
+        "forward": [
+          40.0
+        ],
+        "backward": [
+          40.0
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-57-1",
+      "endpoints": [
+        "4738453958",
+        "4738453960"
+      ],
+      "way_ids": [
+        "1032035605"
+      ],
+      "length_m": 206.8,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null
+        ],
+        "backward": [
+          80,
+          80
+        ]
+      },
+      "estimated_speed_kph": [
+        50,
+        50
+      ]
+    },
+    {
+      "id": "osm-58-1",
+      "endpoints": [
+        "4738453958",
+        "boundary:4738454012:4738454013:1"
+      ],
+      "way_ids": [
+        "550106325"
+      ],
+      "length_m": 76.2,
+      "speed_limit_kph": {
+        "forward": [
+          80,
+          80,
+          80
+        ],
+        "backward": [
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "id": "osm-59-1",
+      "endpoints": [
+        "4738453958",
+        "boundary:699768748:699768762:0"
+      ],
+      "way_ids": [
+        "550106323",
+        "55690509"
+      ],
+      "length_m": 71.7,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-60-1",
+      "endpoints": [
+        "4738453960",
+        "9310065516"
+      ],
+      "way_ids": [
+        "550106326"
+      ],
+      "length_m": 24.9,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25
+      ]
+    },
+    {
+      "id": "osm-61-1",
+      "endpoints": [
+        "4738453960",
+        "9310065518"
+      ],
+      "way_ids": [
+        "682428043"
+      ],
+      "length_m": 17.1,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40
+      ]
+    },
+    {
+      "id": "osm-62-1",
+      "endpoints": [
+        "4738453961",
+        "4738453962"
+      ],
+      "way_ids": [
+        "682428043"
+      ],
+      "length_m": 217.0,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-63-1",
+      "endpoints": [
+        "4738453961",
+        "4738453999"
+      ],
+      "way_ids": [
+        "682428043"
+      ],
+      "length_m": 125.1,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null
+        ],
+        "backward": [
+          60,
+          60
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-64-1",
+      "endpoints": [
+        "4738453961",
+        "boundary:3969561890:4677789513:1"
+      ],
+      "way_ids": [
+        "393909396"
+      ],
+      "length_m": 481.9,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "osm-65-1",
+      "endpoints": [
+        "4738453962",
+        "4738453965"
+      ],
+      "way_ids": [
+        "682428043"
+      ],
+      "length_m": 541.8,
+      "speed_limit_kph": {
+        "forward": [
+          60,
+          60,
+          60,
+          60,
+          60
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-66-1",
+      "endpoints": [
+        "4738453965",
+        "9310065518"
+      ],
+      "way_ids": [
+        "682428043"
+      ],
+      "length_m": 38.8,
+      "speed_limit_kph": {
+        "forward": [
+          60,
+          60
+        ],
+        "backward": [
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-67-1",
+      "endpoints": [
+        "4738453999",
+        "9310065514"
+      ],
+      "way_ids": [
+        "682428043"
+      ],
+      "length_m": 19.5,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          60
+        ]
+      },
+      "estimated_speed_kph": [
+        40
+      ]
+    },
+    {
+      "id": "osm-68-1",
+      "endpoints": [
+        "6684903568",
+        "9270966514"
+      ],
+      "way_ids": [
+        "1008019442"
+      ],
+      "length_m": 217.0,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        35,
+        35,
+        35
+      ]
+    },
+    {
+      "id": "osm-69-1",
+      "endpoints": [
+        "6684903568",
+        "9310065527"
+      ],
+      "way_ids": [
+        "1008019442"
+      ],
+      "length_m": 19.3,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        35,
+        35
+      ]
+    },
+    {
+      "id": "osm-70-1",
+      "endpoints": [
+        "6684903568",
+        "9310065528"
+      ],
+      "way_ids": [
+        "135513592"
+      ],
+      "length_m": 18.3,
+      "speed_limit_kph": {
+        "forward": [
+          40.0,
+          40.0
+        ],
+        "backward": [
+          40.0,
+          40.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-71-1",
+      "endpoints": [
+        "699768770",
+        "boundary:436726024:436726026:0"
+      ],
+      "way_ids": [
+        "67975243"
+      ],
+      "length_m": 101.2,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null
+        ],
+        "backward": [
+          80,
+          80
+        ]
+      },
+      "estimated_speed_kph": [
+        50,
+        50
+      ]
+    },
+    {
+      "id": "osm-72-1",
+      "endpoints": [
+        "699768770",
+        "9310065517"
+      ],
+      "way_ids": [
+        "1032035604"
+      ],
+      "length_m": 165.1,
+      "speed_limit_kph": {
+        "forward": [
+          80,
+          80
+        ],
+        "backward": [
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        50,
+        50
+      ]
+    },
+    {
+      "id": "osm-73-1",
+      "endpoints": [
+        "699768770",
+        "boundary:699768744:699768785:0"
+      ],
+      "way_ids": [
+        "55690512"
+      ],
+      "length_m": 110.1,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-74-1",
+      "endpoints": [
+        "699849853",
+        "699850236"
+      ],
+      "way_ids": [
+        "37395307"
+      ],
+      "length_m": 128.1,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-75-1",
+      "endpoints": [
+        "9270966514",
+        "9271029017"
+      ],
+      "way_ids": [
+        "1008019442"
+      ],
+      "length_m": 27.3,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        35,
+        35,
+        35
+      ]
+    },
+    {
+      "id": "osm-76-1",
+      "endpoints": [
+        "9271029017",
+        "boundary:5936066800:9331381829:1"
+      ],
+      "way_ids": [
+        "1008019442"
+      ],
+      "length_m": 116.1,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        35,
+        35,
+        35
+      ]
+    },
+    {
+      "id": "osm-77-1",
+      "endpoints": [
+        "9293429474",
+        "9310065527"
+      ],
+      "way_ids": [
+        "1008019442",
+        "1008019443",
+        "1008019444",
+        "1008019445",
+        "135957191"
+      ],
+      "length_m": 227.5,
+      "speed_limit_kph": {
+        "forward": [
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          30.0
+        ],
+        "backward": [
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ]
+    },
+    {
+      "id": "osm-78-1",
+      "endpoints": [
+        "9310065512",
+        "9331332764"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 71.9,
+      "speed_limit_kph": {
+        "forward": [
+          40
+        ],
+        "backward": [
+          40
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-79-1",
+      "endpoints": [
+        "9310065514",
+        "boundary:4738453996:4738453997:0"
+      ],
+      "way_ids": [
+        "682428043"
+      ],
+      "length_m": 305.2,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          60,
+          60,
+          60,
+          60
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "osm-80-1",
+      "endpoints": [
+        "9310065528",
+        "boundary:1494827296:1494827317:0"
+      ],
+      "way_ids": [
+        "135513592"
+      ],
+      "length_m": 313.6,
+      "speed_limit_kph": {
+        "forward": [
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0
+        ],
+        "backward": [
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0,
+          40.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-81-1",
+      "endpoints": [
+        "9331332768",
+        "boundary:4677789507:9331332768:0"
+      ],
+      "way_ids": [
+        "393909399"
+      ],
+      "length_m": 58.7,
+      "speed_limit_kph": {
+        "forward": [
+          30
+        ],
+        "backward": [
+          30
+        ]
+      },
+      "estimated_speed_kph": [
+        30
+      ]
+    },
+    {
+      "id": "osm-40-1",
+      "endpoints": [
+        "436738476",
+        "1494150484"
+      ],
+      "way_ids": [
+        "135513598",
+        "1531568708",
+        "55695953"
+      ],
+      "length_m": 1028.5,
+      "speed_limit_kph": {
+        "forward": [
+          40,
+          40,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          40,
+          40,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        40,
+        40,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "osm-40-1-east",
+      "endpoints": [
+        "1494150484",
+        "9293429473"
+      ],
+      "way_ids": [
+        "135513598",
+        "1531568708",
+        "55695953"
+      ],
+      "length_m": 78.8,
+      "speed_limit_kph": {
+        "forward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "backward": [
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "estimated_speed_kph": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "id": "postech-campus-1-1",
+      "endpoints": [
+        "1490276926",
+        "1494836445"
+      ],
+      "way_ids": [
+        "136168664"
+      ],
+      "length_m": 249.9,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    {
+      "id": "postech-campus-2-1",
+      "endpoints": [
+        "1490276926",
+        "1494836445"
+      ],
+      "way_ids": [
+        "136168664"
+      ],
+      "length_m": 184.3,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    {
+      "id": "postech-campus-3-1",
+      "endpoints": [
+        "1490276926",
+        "1494150484"
+      ],
+      "way_ids": [
+        "135513594"
+      ],
+      "length_m": 64.8,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    {
+      "id": "postech-campus-5-1",
+      "endpoints": [
+        "9201620595",
+        "9201620601"
+      ],
+      "way_ids": [
+        "1569942677"
+      ],
+      "length_m": 16.9,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        15
+      ]
+    },
+    {
+      "id": "postech-campus-6-1",
+      "endpoints": [
+        "9201620601",
+        "9201620599"
+      ],
+      "way_ids": [
+        "996544801"
+      ],
+      "length_m": 31.3,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    {
+      "id": "postech-campus-6-2",
+      "endpoints": [
+        "9201620599",
+        "9201620601"
+      ],
+      "way_ids": [
+        "996544801"
+      ],
+      "length_m": 27.4,
+      "speed_limit_kph": {
+        "forward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "backward": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    {
+      "id": "postech-campus-4-1",
+      "endpoints": [
+        "1494836445",
+        "boundary:1494836430:1494836445:0"
+      ],
+      "way_ids": [
+        "137110968"
+      ],
+      "length_m": 28.1,
+      "speed_limit_kph": {
+        "forward": [
+          null
+        ],
+        "backward": [
+          null
+        ]
+      },
+      "estimated_speed_kph": [
+        15
+      ]
+    }
+  ],
+  "excluded_ways": [],
+  "lane_approaches": {
+    "osm-1-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-1-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-2-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-2-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-3-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-3-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1036272748",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-4-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763042",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-5-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135730716",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-6-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1036272749",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-6-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1036272749",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-7-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "669255202",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-7-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763043",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-8-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763043",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-8-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-9-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "606937572",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-10-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "606937572",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-10-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "606937572",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-11-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106326",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-11-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106326",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-12-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "480885583",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-12-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "480885583",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-13-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-13-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-14-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "480885583",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-14-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "480885583",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-15-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-15-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-16-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "996544800",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-16-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135955689",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-17-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-17-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-18-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-18-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513593",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-19-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106324",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-20-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "136171259",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-20-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "136171259",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-21-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1032035604",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-22-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135957191",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-22-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135957191",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-23-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513598",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-23-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513598",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-24-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "245204880",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-24-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "245204880",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-26-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-26-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-27-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-27-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-28-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106324",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-29-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "638078973",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-29-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "638078973",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-30-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-30-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-31-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-31-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-32-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "638078973",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-32-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "638078973",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-33-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-33-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-34-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "245204880",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-34-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "245204880",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-35-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "669255202",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-35-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "669255202",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-36-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-36-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763040",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-37-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106324",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-38-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106324",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-39-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "55695930",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-40-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513598",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-40-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "55695953",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-41-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "55695949",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-41-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "55695953",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-42-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "136186526",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-43-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "136186525",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-44-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "892137639",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-44-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "892137639",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-45-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "895806743",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-45-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "895806743",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-46-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-46-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-47-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-47-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-48-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718314",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-48-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718314",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-49-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-49-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-50-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-50-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-51-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718325",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-51-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718325",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-52-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718314",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-52-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718314",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-53-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718325",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-53-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "473718325",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-54-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1036272749",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-54-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1036272749",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-55-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-55-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135763043",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-56-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "606937572",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-56-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "606937572",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-57-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1032035605",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-60-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106326",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-60-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "550106326",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-61-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "682428043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-62-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "682428043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-63-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "682428043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-64-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909396",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-65-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "682428043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-66-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "682428043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-67-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "682428043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-68-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-68-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-69-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-69-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-70-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513592",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "2"
+          }
+        }
+      ]
+    },
+    "osm-70-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513592",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "2"
+          }
+        }
+      ]
+    },
+    "osm-71-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "67975243",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-72-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1032035604",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-73-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "55690512",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-74-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "37395307",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-75-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-75-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-76-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-77-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1008019442",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-77-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135957191",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "4"
+          }
+        }
+      ]
+    },
+    "osm-78-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-78-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-79-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "682428043",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-80-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513592",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {
+            "lanes": "2"
+          }
+        }
+      ]
+    },
+    "osm-81-1:in": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "393909399",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-40-1-east:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513598",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "osm-40-1-east:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "55695953",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-1-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "136168664",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-2-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "136168664",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-3-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513594",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-3-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "135513594",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-5-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1569942677",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-5-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "1569942677",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-6-1:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "996544801",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-6-1:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "996544801",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-6-2:forward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "996544801",
+          "direction": "backward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    },
+    "postech-campus-6-2:backward": {
+      "status": "default_lanes",
+      "sources": [
+        {
+          "way_id": "996544801",
+          "direction": "forward",
+          "lanes": null,
+          "count_source": null,
+          "issues": [
+            "missing_or_zero_directional_count"
+          ],
+          "tags": {}
+        }
+      ]
+    }
+  },
+  "signal_controls": {
+    "1491009967": [
+      "https://www.openstreetmap.org/node/1490186244",
+      "https://www.openstreetmap.org/node/9293429475",
+      "https://www.openstreetmap.org/node/9293429476"
+    ],
+    "1494838751": [
+      "https://www.openstreetmap.org/node/1494129852",
+      "https://www.openstreetmap.org/node/9293429473",
+      "https://www.openstreetmap.org/node/9293429474"
+    ],
+    "3580441546": [
+      "https://www.openstreetmap.org/node/9331332762",
+      "https://www.openstreetmap.org/node/9331332764",
+      "https://www.openstreetmap.org/node/9331332765"
+    ],
+    "414898813": [
+      "https://www.openstreetmap.org/node/9293429477",
+      "https://www.openstreetmap.org/node/9293429478",
+      "https://www.openstreetmap.org/node/9293429479",
+      "https://www.openstreetmap.org/node/9293429480"
+    ],
+    "4677789470": [
+      "https://www.openstreetmap.org/node/9331332766",
+      "https://www.openstreetmap.org/node/9331332767",
+      "https://www.openstreetmap.org/node/9331332768",
+      "https://www.openstreetmap.org/node/9331332769"
+    ],
+    "4738362840": [
+      "https://www.openstreetmap.org/node/9293429481",
+      "https://www.openstreetmap.org/node/9293429482",
+      "https://www.openstreetmap.org/node/9293429483"
+    ],
+    "6684903568": [
+      "https://www.openstreetmap.org/node/9310065527",
+      "https://www.openstreetmap.org/node/9310065528"
+    ],
+    "9270966514": [
+      "https://www.openstreetmap.org/node/9270966514"
+    ],
+    "9271029017": [
+      "https://www.openstreetmap.org/node/9271029017"
+    ],
+    "9310065512": [
+      "https://www.openstreetmap.org/node/9310065512"
+    ],
+    "9310065513": [
+      "https://www.openstreetmap.org/node/9310065513"
+    ],
+    "9310065514": [
+      "https://www.openstreetmap.org/node/9310065514"
+    ],
+    "9310065516": [
+      "https://www.openstreetmap.org/node/9310065516"
+    ],
+    "9310065517": [
+      "https://www.openstreetmap.org/node/9310065517"
+    ],
+    "9310065518": [
+      "https://www.openstreetmap.org/node/9310065518"
+    ]
+  },
+  "signal_method": "OSM motor-road traffic signals. Directly connected signal heads of a single clearly identified junction are controlled at that junction. Signal heads on divided or complex intersections otherwise retain their original control positions. Crossing-tagged nodes excluded from control.",
+  "simulated_lane_layouts": {
+    "osm-1-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500194400",
+        "3500194600"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-1-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500194300",
+        "3500194500"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-2-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500194300"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-2-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500194400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-3-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500028700",
+        "3500028900",
+        "3500195500"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-3-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500028600",
+        "3500028800",
+        "3500195600"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-4-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-5-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-6-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500195600"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-6-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500195500"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-7-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500187700",
+        "3500194700",
+        "3500198200"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-7-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500187800",
+        "3500194800",
+        "3500198100"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-8-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500196900"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-8-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500197000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-9-1:in": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500196800"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-9-1:out": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500196700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-10-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500196800"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-10-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500196700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-11-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-11-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-12-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179400",
+        "3500193900"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-12-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179300",
+        "3500194000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-13-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179300"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-13-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-14-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500194000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-14-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500192900",
+        "3500193900"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-15-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-15-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179300"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-16-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-16-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-17-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179300"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-17-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-18-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179300"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-18-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-19-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012500"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-20-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-20-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-21-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012104"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-22-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179200"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-22-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179100"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-23-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "청암로"
+      ],
+      "its_link_ids": [
+        "3500187300"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-23-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "청암로"
+      ],
+      "its_link_ids": [
+        "3500187400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-24-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효행길"
+      ],
+      "its_link_ids": [
+        "3500194900",
+        "3500195100",
+        "3500195300"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-24-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효행길"
+      ],
+      "its_link_ids": [
+        "3500195000",
+        "3500195400"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-25-1:out": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500013302"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-26-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500785900"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-26-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-27-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-27-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500785900"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-28-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500013301"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-29-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-29-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-30-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500785900"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-30-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-31-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500769800"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-31-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500769700"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-32-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-32-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-33-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500194500"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-33-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500194600"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-34-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효행길"
+      ],
+      "its_link_ids": [
+        "3500195000"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-34-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효행길"
+      ],
+      "its_link_ids": [
+        "3500194900"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-35-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500194800"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-35-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500194700"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-36-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500028600"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-36-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500028700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-37-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012900",
+        "3500013200",
+        "3500013301"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-38-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012500"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-39-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-40-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "청암로"
+      ],
+      "its_link_ids": [
+        "3500187400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-40-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "청암로"
+      ],
+      "its_link_ids": [
+        "3500187300"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-41-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-41-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-42-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-43-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-44-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로16번길"
+      ],
+      "its_link_ids": [
+        "3500770200",
+        "3500770300"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-44-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로16번길"
+      ],
+      "its_link_ids": [
+        "3500770100",
+        "3500770400"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-45-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로15번길"
+      ]
+    },
+    "osm-45-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로15번길"
+      ]
+    },
+    "osm-46-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500769700"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-46-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500769800"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-47-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500770800"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-47-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500770700"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-48-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로30번길"
+      ],
+      "its_link_ids": [
+        "3500769300"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-48-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로30번길"
+      ],
+      "its_link_ids": [
+        "3500769400"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-49-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500770700"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-49-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500770800"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-50-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786200"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-50-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786100"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-51-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로29번길"
+      ]
+    },
+    "osm-51-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로29번길"
+      ]
+    },
+    "osm-52-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로30번길"
+      ]
+    },
+    "osm-52-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로30번길"
+      ]
+    },
+    "osm-53-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로29번길"
+      ]
+    },
+    "osm-53-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로29번길"
+      ]
+    },
+    "osm-54-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500195500"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-54-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500195600"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-55-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500197000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-55-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "행복길"
+      ],
+      "its_link_ids": [
+        "3500196900"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-56-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500196700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-56-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효자로"
+      ],
+      "its_link_ids": [
+        "3500196800"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-57-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012204"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-58-1:out": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012203"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-59-1:out": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-60-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-60-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-61-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012204",
+        "3500012205"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-62-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500013000",
+        "3500013100"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-63-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500013402"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-64-1:in": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효자로118번길"
+      ],
+      "its_link_ids": [
+        "3500188500",
+        "3500188700"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-64-1:out": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효자로118번길"
+      ],
+      "its_link_ids": [
+        "3500188600",
+        "3500188800"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-65-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012600"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-66-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012205"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-67-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500013401"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-68-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-68-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178800"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-69-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178800"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-69-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-70-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로127번길"
+      ]
+    },
+    "osm-70-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로127번길"
+      ]
+    },
+    "osm-71-1:in": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012103"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-72-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500012104"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-73-1:in": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-74-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": []
+    },
+    "osm-75-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-75-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178800"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-76-1:in": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178800"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-76-1:out": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178700"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-77-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500178700",
+        "3500179200"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-77-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로"
+      ],
+      "its_link_ids": [
+        "3500179100"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-78-1:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786000"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-78-1:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500785900"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-79-1:in": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "새천년대로"
+      ],
+      "its_link_ids": [
+        "3500013401"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-80-1:in": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로127번길"
+      ]
+    },
+    "osm-80-1:out": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "지곡로127번길"
+      ]
+    },
+    "osm-81-1:in": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786100"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-81-1:out": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "효성로"
+      ],
+      "its_link_ids": [
+        "3500786200"
+      ],
+      "its_lane_count": 1
+    },
+    "osm-40-1-east:forward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "청암로"
+      ],
+      "its_link_ids": [
+        "3500187400"
+      ],
+      "its_lane_count": 2
+    },
+    "osm-40-1-east:backward": {
+      "source": "its_standard_link",
+      "lanes": [
+        "LSR",
+        "LSR"
+      ],
+      "road_names": [
+        "청암로"
+      ],
+      "its_link_ids": [
+        "3500187300"
+      ],
+      "its_lane_count": 2
+    },
+    "postech-campus-1-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "연못길"
+      ]
+    },
+    "postech-campus-2-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "연못길"
+      ]
+    },
+    "postech-campus-3-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "연못길"
+      ]
+    },
+    "postech-campus-3-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "연못길"
+      ]
+    },
+    "postech-campus-5-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "교내 순환로"
+      ]
+    },
+    "postech-campus-5-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "교내 순환로"
+      ]
+    },
+    "postech-campus-6-1:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "교내 순환로"
+      ]
+    },
+    "postech-campus-6-1:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "교내 순환로"
+      ]
+    },
+    "postech-campus-6-2:forward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "교내 순환로"
+      ]
+    },
+    "postech-campus-6-2:backward": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "교내 순환로"
+      ]
+    },
+    "postech-campus-4-1:in": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "연못길"
+      ]
+    },
+    "postech-campus-4-1:out": {
+      "source": "estimated",
+      "lanes": [
+        "LSR"
+      ],
+      "road_names": [
+        "연못길"
+      ]
+    }
+  },
+  "lane_matching_source": "https://portal.esrikr.com/arcgis/rest/services/Hosted/ITS_LINK_Data/FeatureServer/1",
+  "lane_matching_method": "Explicit OSM directional/turn-lane tags first. Match remaining directional counts to ITS links by road name and at least two same-heading geometry samples within 17 m. Use an even split of known OSM totals or one lane when neither source provides a directional count; estimates are marked on the map.",
+  "coverage": "POSTECH Main Gate and East Gate, Cheongam-ro, Jigok-ro, Hyoja-ro, Hyoseong-ro and the connected Saecheonnyeon-daero corridor. Includes direct side arms near mapped road traffic signals. The one-way Pond Lane loop is connected to Cheongam-ro and a west boundary port; a nearby mapped campus service loop is connected using its OSM approach.",
+  "campus_map": "https://cgp.ibs.re.kr/files/general/POSTECH_Campus_Map_202306.pdf",
+  "example_demand": "Synthetic trips from boundary ports; 8 trips in the default case and 12 waves of 8 trips in the congestion case. Two trips per eight-trip wave include Pond Lane, one in each campus access direction.",
+  "campus_loops": {
+    "postech-campus-1-1": [
+      "https://www.openstreetmap.org/way/136168664"
+    ],
+    "postech-campus-2-1": [
+      "https://www.openstreetmap.org/way/136168664"
+    ],
+    "postech-campus-3-1": [
+      "https://www.openstreetmap.org/way/135513594"
+    ],
+    "postech-campus-5-1": [
+      "https://www.openstreetmap.org/way/1569942677"
+    ],
+    "postech-campus-6-1": [
+      "https://www.openstreetmap.org/way/996544801"
+    ],
+    "postech-campus-6-2": [
+      "https://www.openstreetmap.org/way/996544801"
+    ]
+  }
+}

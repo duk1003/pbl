@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="traffic-simulator" content="grid">
+  <meta name="traffic-simulator" content="multi-traffic">
   <title>교차로 배치 시뮬레이터</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="geographic.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -13,6 +14,15 @@
     <section class="map-viewport" aria-label="교차로 지도">
       <canvas id="map" aria-label="교차로 지도. 좌클릭 드래그로 이동, 마우스 휠로 확대 또는 축소" tabindex="0"></canvas>
     </section>
+    <div id="geographic-tools" class="map-tools" aria-label="실제 지도 조작" hidden>
+      <div class="controls">
+        <button id="geo-zoom-in" type="button" aria-label="지도 확대">+</button>
+        <button id="geo-zoom-out" type="button" aria-label="지도 축소">−</button>
+        <button id="geo-fit" type="button">전체</button>
+      </div>
+      <p><span class="moving-key">●</span> 이동 <span class="waiting-key">●</span> 대기 <span id="geo-estimated-lanes">· 노란 점선은 추정 차로</span></p>
+      <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+    </div>
     <p id="file-help" class="panel" hidden>실행 중인 서버에 접속하세요. <a href="http://127.0.0.1:8767/">격자 교차로 시뮬레이터 열기</a></p>
 
       <section class="panel playback-panel" aria-label="재생 조작 패널">
@@ -30,6 +40,8 @@
           <span id="step-label">0 / 0 steps</span>
         </div>
         <p id="road-blocked" role="status" hidden>도로가 막혔습니다</p>
+        <p id="pedestrian-status" class="help" hidden></p>
+        <button id="peak-queue" type="button" hidden>최대 대기 시점</button>
       </section>
       <details class="panel comparison-panel">
         <summary>교통 성능 평가</summary>
@@ -41,20 +53,34 @@
 
         <section class="panel statistics" aria-label="차량 통계">
           <p>안나온 차량: <span id="pending">—</span></p>
-          <p>이동중 차량: <span id="queued">—</span></p>
+          <p><span id="queued-label">이동중 차량</span>: <span id="queued">—</span></p>
+          <p id="moving-row" hidden>이동 중 차량: <span id="moving">—</span></p>
           <p>도착한 차량: <span id="arrived">—</span></p>
           <p>평균 도착 소요 시간: <span id="arrival-duration">—</span>초/자동차</p>
         </section>
         <details class="panel settings-panel" open>
           <summary id="scenario-heading">맵 설정</summary>
           <form id="scenario-form">
+            <div class="controls presets">
+              <button id="example" type="button">격자 예제</button>
+              <button id="corridor" type="button">직선 연결 예제</button>
+            </div>
+            <label for="saved-network">저장된 도로망</label>
+            <select id="saved-network"></select>
+            <div class="controls">
+              <button id="load-network" type="button" disabled>예제</button>
+              <button id="load-congestion" type="button" disabled>혼잡 예제</button>
+              <button id="refresh-networks" type="button">목록 새로고침</button>
+            </div>
+            <div id="grid-dimensions">
             <div class="field-grid">
               <label>행 <input id="grid-rows" type="number" min="1" step="1" value="2"></label>
               <label>열 <input id="grid-cols" type="number" min="1" step="1" value="3"></label>
               <button id="resize-grid" type="button">크기 적용</button>
             </div>
             <p>크기를 변경하면 지도가 바로 갱신되고 기존 차량 목록은 초기화됩니다. 새 지도에서 랜덤 차량을 생성하거나 차량을 추가하세요.</p>
-            <div class="road-capacity-setting">
+            </div>
+            <div id="grid-capacity" class="road-capacity-setting">
               <label for="road-capacity">도로 길이 (차로당 수용량) <output id="road-capacity-value" for="road-capacity">5대</output></label>
               <input id="road-capacity" type="range" min="1" max="100" step="1" value="5">
               <p class="help">슬라이더를 놓으면 모든 내부 도로의 차로당 수용량을 적용하고 다시 계산합니다. 도로도 차량이 들어갈 길이로 늘어납니다.</p>
@@ -64,8 +90,11 @@
               <option value="fifo">FIFO</option>
               <option value="greedy">Greedy</option>
               <option value="round_robin">고정 순환 (4현시)</option>
+              <option value="max_pressure">Max Pressure (용량 고려)</option>
               <option value="preset">시나리오 지정 신호</option>
             </select>
+            <label><input id="pedestrians" type="checkbox" aria-describedby="pedestrian-help"> 보행자 고려</label>
+            <p id="pedestrian-help" class="help">예제 보행자가 횡단하는 동안 차량이 양보합니다.</p>
             <div id="pattern-settings">
               <div id="pattern-timing">
                 <label for="duration">4현시 총 step 수 <output id="duration-value" for="duration">4 step</output></label>
@@ -96,7 +125,24 @@
                 <p id="duration-description" class="help"></p>
               </div>
             </div>
-            <fieldset>
+            <fieldset id="adaptive-settings" hidden>
+              <legend>신호 현시</legend>
+              <label for="adaptive-pattern">패턴</label>
+              <select id="adaptive-pattern">
+                <option value="none">직진·좌회전 동시</option>
+                <option value="combined_only">동시 신호 후 전적색</option>
+                <option value="straight_first">직진 우선</option>
+                <option value="combined_first">동시 신호 우선</option>
+                <option value="separate">직진·좌회전 분리</option>
+              </select>
+              <div class="field-grid lane-inputs">
+                <label id="first-phase-label"><span id="first-phase-name">첫 현시</span> <input id="adaptive-first" type="number" min="1" value="12"></label>
+                <label id="second-phase-label">둘째 현시 <input id="adaptive-second" type="number" min="1" value="6"></label>
+                <label id="clearance-label">전적색(초) <input id="adaptive-clearance" type="number" min="0" max="300" value="2"></label>
+                <label id="waiting-limit-label"><span id="waiting-limit-name">장기 대기 기준</span> <input id="adaptive-wait" type="number" min="1" max="300" value="10"></label>
+              </div>
+            </fieldset>
+            <fieldset id="grid-lanes">
               <legend>차로 수</legend>
               <div class="field-grid lane-inputs">
                 <label>좌회전 <input id="lanes-L" type="number" min="0" step="1" value="1"></label>
@@ -112,11 +158,7 @@
             <div class="controls">
               <button id="apply" class="primary">시뮬레이션 적용</button>
               <button id="demo" type="button">배치에 맞는 혼잡 차량 생성</button>
-              <p class="help">차량 수를 조절하고 슬라이더를 놓으면 선택한 대수로 랜덤 경로를 생성하고 적용합니다. 유입 기간은 30 step입니다.</p>
-            </div>
-            <div class="controls presets">
-              <button id="example" type="button">격자 예제</button>
-              <button id="corridor" type="button">직선 연결 예제</button>
+              <p id="grid-demand-help" class="help">차량 수를 조절하고 슬라이더를 놓으면 선택한 대수로 랜덤 경로를 생성하고 적용합니다. 유입 기간은 30 step입니다.</p>
             </div>
             <details>
               <summary>차량 추가</summary>

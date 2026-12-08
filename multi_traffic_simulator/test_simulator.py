@@ -8,6 +8,24 @@ from simulator import demo_vehicles, load_scenario
 
 
 class SignalCongestionTests(unittest.TestCase):
+    def test_pedestrian_crossing_blocks_conflicting_vehicles_and_clears(self):
+        scenario = {"rows": 1, "cols": 1, "signals": {"patterns": [[[True] * 3 for _ in range(4)]],
+                                                        "durations": [1]},
+                    "vehicles": [{"id": id, "start": start, "destination": end, "path": [], "spawn_time": 0}
+                                 for id, start, end in (("entering", "E0", "W0"), ("leaving", "W0", "E0"),
+                                                        ("clear", "N0", "S0"))]}
+        inactive = load_scenario(scenario).step()
+        self.assertEqual(set(inactive["arrived"]), {"entering", "leaving", "clear"})
+        sim = load_scenario({**scenario, "pedestrians": True})
+        first = sim.step()
+        self.assertEqual(first["pedestrian_crossings"], [("0,0", 0)])
+        self.assertEqual(set(first["pedestrian_yields"]), {"entering", "leaving"})
+        self.assertEqual(first["arrived"], ["clear"])
+        result = sim.run(50)
+        self.assertTrue(result["complete"])
+        self.assertFalse(result["deadlocked"])
+        self.assertEqual(result["arrival_times"]["entering"], 5)
+
     def make_closed_ring(self, future_vehicle=False):
         routes = [
             ("W0", "W1", ["0,0->0,1", "0,1->1,1", "1,1->1,0"]),

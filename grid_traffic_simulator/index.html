@@ -6,6 +6,7 @@
   <meta name="traffic-simulator" content="grid">
   <title>교차로 배치 시뮬레이터</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="geographic.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -24,29 +25,46 @@
       <section class="panel map-panel" aria-labelledby="map-heading">
         <div class="heading-row">
           <h2 id="map-heading">도로 지도</h2>
-          <output id="clock">시작 전</output>
+          <div class="controls">
+            <output id="clock">시작 전</output>
+          </div>
         </div>
-        <div class="map-scroll">
-          <p id="empty-map" class="help">시뮬레이션을 적용하면 입력한 도로망이 표시됩니다.</p>
-          <canvas id="map" aria-label="교차로와 방향별 차로 지도" hidden></canvas>
+        <div class="map-stage">
+          <div class="map-scroll">
+            <p id="empty-map" class="help">시뮬레이션을 적용하면 입력한 도로망이 표시됩니다.</p>
+            <canvas id="map" aria-label="교차로와 방향별 차로 지도" hidden></canvas>
+          </div>
+          <div id="geographic-tools" class="controls" aria-label="지도 확대" hidden>
+            <button id="geo-zoom-in" type="button" title="확대" aria-label="지도 확대">+</button>
+            <button id="geo-zoom-out" type="button" title="축소" aria-label="지도 축소">−</button>
+            <button id="geo-fit" type="button" title="전체 보기" aria-label="지도 전체 보기">전체</button>
+          </div>
+          <p id="map-attribution" class="help" hidden>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
         </div>
         <div class="legend" aria-label="지도 범례">
+          <span id="geo-road-legend" hidden><i class="geo-road-icon"></i>시뮬레이션 도로</span>
+          <span id="geo-full-road-legend" hidden><i class="geo-full-road-icon"></i>만차 구간</span>
+          <span id="geo-estimated-lanes" hidden><i class="geo-estimated-lanes-icon"></i>추정 차로 (확대 시)</span>
           <span><i class="green"></i>통과 허용</span>
           <span><i class="red"></i>적색</span>
-          <span><i class="car"></i>차량</span>
-          <span><i class="blocked"></i>만차·양보 대기</span>
+          <span><i class="car"></i><span id="moving-legend">차량</span></span>
+          <span><i class="blocked"></i><span id="waiting-legend">만차·양보 대기</span></span>
+          <span id="signal-inventory-legend" hidden><i class="signal-inventory-icon"></i>지도 자료상 차량 신호등 위치</span>
         </div>
         <div class="controls" aria-label="재생 조작">
           <button id="play" class="primary" disabled>자동 재생</button>
           <button id="previous" disabled>이전 단계</button>
           <button id="next" disabled>한 단계 진행</button>
           <button id="reset" disabled>처음으로</button>
+          <button id="peak-queue" type="button" hidden>최대 대기 시점</button>
+          <label id="geo-rate-control" hidden>배속 <select id="geo-playback-rate"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
         </div>
         <div class="timeline">
           <label for="seek">재생 위치</label>
           <input id="seek" type="range" min="0" max="0" value="0" disabled>
           <span id="step-label">0 / 0</span>
         </div>
+        <p id="pedestrian-status" class="help" hidden></p>
       </section>
       <section class="panel" aria-labelledby="compare-heading">
         <div class="heading-row">
@@ -61,12 +79,24 @@
         <section class="panel" aria-labelledby="scenario-heading">
           <h2 id="scenario-heading">도로망 입력</h2>
           <form id="scenario-form">
+            <label for="saved-network">저장된 도로망</label>
+            <div class="controls network-controls">
+              <select id="saved-network" disabled aria-describedby="saved-network-status">
+                <option value="">도로망 선택</option>
+              </select>
+              <button id="load-network" type="button" disabled>예제</button>
+              <button id="load-congestion" type="button" disabled>혼잡 예제</button>
+              <button id="refresh-networks" type="button">목록 새로고침</button>
+            </div>
+            <p id="saved-network-status" class="help" role="status"></p>
+            <div id="grid-inputs">
             <label for="roads">양방향 도로</label>
             <textarea id="roads" rows="4" spellcheck="false" placeholder="0,0 - 0,2 | 8&#10;0,2 - 1,2" aria-describedby="roads-help"></textarea>
             <p id="roads-help" class="help">한 줄에 <code>행,열 - 행,열</code>을 입력하세요. 좌표는 0부터 시작합니다. 뒤에 <code>| 8</code>을 붙이면 양방향 합계 최대 8대로 제한합니다.</p>
             <label for="ports">출입구 이름 지정 (선택)</label>
             <textarea id="ports" rows="3" spellcheck="false" placeholder="입구 0,0 W&#10;출구 1,2 S" aria-describedby="ports-help"></textarea>
-            <p id="ports-help" class="help">연결이 비어 있는 방향에는 출입구를 자동으로 만듭니다. 이름을 정하려면 <code>이름 행,열 방향</code>을 한 줄에 입력하세요. 방향은 E(동)·N(북)·W(서)·S(남)입니다.</p>
+            <p id="ports-help" class="help">출입구를 지정하려면 <code>이름 행,열 방향</code>을 한 줄에 입력하세요. 방향은 E(동)·N(북)·W(서)·S(남)입니다. 직접 만든 도로망에서는 비어 있는 방향에 출입구가 자동으로 생깁니다.</p>
+            </div>
             <div class="controls">
               <button id="apply" class="primary">시뮬레이션 적용</button>
               <button id="demo" type="button">예제 차량 생성</button>
@@ -82,8 +112,11 @@
               <option value="fifo">FIFO</option>
               <option value="greedy">Greedy</option>
               <option value="round_robin">고정 순환 (동·서·남·북)</option>
+              <option value="max_pressure">Max Pressure (용량 고려)</option>
               <option value="preset">시나리오 지정 신호</option>
             </select>
+            <label><input id="pedestrians" type="checkbox" aria-describedby="pedestrian-help"> 보행자 고려</label>
+            <p id="pedestrian-help" class="help">예제 보행자가 횡단하는 동안 차량이 양보합니다.</p>
             <div id="pattern-settings">
               <label for="pattern">신호 패턴</label>
               <select id="pattern">
@@ -96,7 +129,11 @@
               <p id="no-pattern-help" class="help" hidden>매 단계 선택한 방향에 직진·좌회전을 허용합니다.</p>
               <div id="pattern-timing" class="field-grid">
                 <label><span id="first-label">첫 구간</span> <input id="first" type="number" min="1" max="60" step="1" value="1"></label>
-                <label id="second-timing">둘째 구간 <input id="second" type="number" min="1" max="60" step="1" value="1"></label>
+                <label id="second-timing"><span id="second-label">둘째 구간</span> <input id="second" type="number" min="1" max="60" step="1" value="1"></label>
+              </div>
+              <div id="geo-signal-timing" class="field-grid" hidden>
+                <label id="geo-green-timing">녹색 시간 (초) <input id="geo-green" type="number" min="0.1" max="300" step="0.1" value="12"></label>
+                <label>전체 적색 (초) <input id="geo-clearance" type="number" min="0" max="300" step="0.1" value="2"></label>
               </div>
             </div>
             <fieldset>
@@ -113,7 +150,7 @@
               <div class="field-grid lane-inputs">
                 <label>출발 <select id="vehicle-start"></select></label>
                 <label>도착 <select id="vehicle-destination"></select></label>
-                <label>진입 시각 <input id="vehicle-time" type="number" min="0" step="any" value="0"></label>
+                <label><span id="vehicle-time-label">진입 시각</span> <input id="vehicle-time" type="number" min="0" step="any" value="0"></label>
                 <button id="add-vehicle" type="button">차량 추가</button>
               </div>
             </details>

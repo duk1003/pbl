@@ -6,6 +6,14 @@
 
 Python 3.10 이상과 표준 라이브러리로 실행합니다.
 
+## 실제 지도 예제
+
+**맵 설정 → 저장된 도로망**에서 **공릉역** 또는 **포항공대**를 선택한 뒤 **예제**(8대) 또는 **혼잡 예제**(96대)를 누릅니다. 두 예제는 선택한 지도의 도로망을 공유합니다. 지도에는 실제 도로 형상과 신호 지점이 표시됩니다. 교차로를 클릭해 확대하면 방향별 차로가 보이고, 확인되지 않은 차로 수는 노란 점선으로 구분합니다. 실제 지도에서는 이동 시간과 신호 시간을 초로 표시하며, 도로별 수용량은 지도 시나리오에서 설정합니다. **최대 대기 시점**은 대기 차량이 가장 많았던 시점으로 이동합니다.
+
+**Max Pressure (용량 고려)**는 격자와 실제 지도에서 쓸 수 있습니다. 실제 지도와 최신 도로망 JSON은 [현재 시뮬레이터](../grid_traffic_simulator/README.md)의 계산과 지도를 공유합니다. 기존 격자 예제에는 이 폴더의 4현시 제어와 정체 감지가 적용됩니다.
+
+**맵 설정 → 보행자 고려**를 켜면 현재 차량 목록으로 다시 계산합니다. 가상 횡단보도를 건너는 보행자가 있을 때 해당 진입·진출 방향 차량이 기다립니다. 활성 횡단보도는 지도에 표시되며 재생바에서 현재 횡단 지점과 양보 차량 수를 볼 수 있습니다. 기본값은 꺼짐이며 시나리오 JSON의 `pedestrians`로 지정할 수 있습니다.
+
 ## 웹에서 보기
 
 Windows에서는 [start_simulator.cmd](start_simulator.cmd)를 더블클릭하면 설치된 Python으로 서버를 시작하고 브라우저를 엽니다. 이미 실행 중이면 그 주소를 다시 엽니다. 기본 주소는 [격자 교차로 시뮬레이터](http://127.0.0.1:8767/)입니다.
@@ -13,7 +21,7 @@ Windows에서는 [start_simulator.cmd](start_simulator.cmd)를 더블클릭하�
 PowerShell에서 실행하려면 프로젝트 루트에서 아래 명령을 사용합니다.
 
 ```powershell
-cd grid_traffic_simulator
+cd multi_traffic_simulator
 & "$env:LOCALAPPDATA\Python\bin\python.exe" .\serve.py --open
 ```
 
@@ -33,7 +41,7 @@ Python이 PATH에 있으면 `python serve.py`로도 실행할 수 있습니다.
 ## 터미널에서 실행
 
 ```powershell
-cd grid_traffic_simulator
+cd multi_traffic_simulator
 python simulator.py scenario.json --trace
 ```
 

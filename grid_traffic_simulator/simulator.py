@@ -12,7 +12,15 @@ from decimal import Decimal
 from enum import IntEnum
 from fractions import Fraction
 from itertools import accumulate
+from math import asin, atan2, ceil, cos, degrees, floor, radians, sin, sqrt
 from pathlib import Path
+
+if __package__:
+    from .evaluation import Evaluation
+    from .pedestrians import PedestrianCrossings
+else:
+    from evaluation import Evaluation
+    from pedestrians import PedestrianCrossings
 
 
 class LaneProgressDirection(IntEnum):
@@ -36,7 +44,9 @@ Point = tuple[int, int]
 OFFSETS = ((0, 1), (-1, 0), (0, -1), (1, 0))
 SIDES = ("E", "N", "W", "S")
 FIXED_ORDER = (Direction2D.RIGHT, Direction2D.LEFT, Direction2D.DOWN, Direction2D.UP)
-POLICIES = ("fifo", "greedy", "round_robin")
+MAX_PRESSURE_POLICY = "max_pressure"
+DEFAULT_STARVATION_STEPS = 10
+POLICIES = ("fifo", "greedy", "round_robin", MAX_PRESSURE_POLICY)
 STAGES = {
     "none": ((0, 1),),
     "combined_only": ((0, 1),),
@@ -69,10 +79,15 @@ class Lane:
 @dataclass(eq=False)
 class Edge(ABC):
     id: str
-    tail: Point | None
-    head: Point | None
-    direction: Direction2D
+    tail: Point | str | None
+    head: Point | str | None
+    direction: Direction2D | None
     lanes: tuple[Lane, ...]
+    tail_slot: int | None = field(default=None, kw_only=True)
+    head_slot: int | None = field(default=None, kw_only=True)
+    shape: tuple = field(default=(), kw_only=True)
+    travel_ticks: int = field(default=0, kw_only=True)
+    travel_seconds: tuple[float, ...] = field(default=(), kw_only=True)
 
     def eligible_lanes(self, movement):
         return (lane for lane in self.lanes if movement in lane.movements)
@@ -96,7 +111,7 @@ class InfiniteEdge(Edge):
         if self is not vehicle.start or vehicle.progression != 0 or vehicle.entered_at is not None:
             raise RuntimeError(f"Invalid spawn edge for {vehicle.id}")
         vehicle.entered_at = now
-        vehicle.queued_since = tick
+        vehicle.queued_since = tick + self.travel_ticks
         self.pick_lane(vehicle.route[0].movement, {}).vehicles.append(vehicle)
 
     def may_put(self, vehicle, reserved=0):
@@ -106,7 +121,8 @@ class InfiniteEdge(Edge):
         if self is not vehicle.destination:
             raise RuntimeError(f"Invalid destination edge for {vehicle.id}")
         vehicle.advance_to(self, tick)
-        vehicle.arrive(now)
+        if not self.travel_ticks:
+            vehicle.arrive(now)
 
 
 @dataclass(eq=False)
@@ -163,10 +179,10 @@ class VehicleInput:
 
 @dataclass(frozen=True)
 class Segment:
-    intersection: Point
-    source: Direction2D
+    intersection: Point | str
+    source: int
     movement: LaneProgressDirection
-    target: Direction2D
+    target: int
 
 
 @dataclass
@@ -196,7 +212,11 @@ class Vehicle:
         if self.progression > len(self.path) or edge is not self.next_edge:
             raise RuntimeError(f"Invalid route transition for {self.id}")
         self.progression += 1
-        self.queued_since = tick
+        self.queued_since = tick + edge.travel_ticks
+
+    @property
+    def free_travel_ticks(self):
+        return sum(edge.travel_ticks for edge in (self.start, *self.path, self.destination))
 
     def arrive(self, now):
         if self.progression != len(self.path) + 1:
@@ -207,11 +227,12 @@ class Vehicle:
 
 @dataclass
 class Intersection:
-    point: Point
+    point: Point | str
     patterns: tuple[Pattern, ...]
     pattern_durations: tuple[Fraction, ...]
-    inward_edges: tuple[Edge, ...]
-    outward_edges: tuple[Edge, ...]
+    inward_edges: tuple[Edge | None, ...]
+    outward_edges: tuple[Edge | None, ...]
+    signalized: bool = True
     _phase_ends: tuple[Fraction, ...] = field(init=False, repr=False)
 
     def __post_init__(self):
@@ -222,13 +243,34 @@ class Intersection:
 
 
 class DirectionControl:
-    def __init__(self, settings):
+    def __init__(self, settings, time_step=Fraction(1), *, geographic=False):
         self.policy = settings["policy"]
         pattern = settings.get("pattern", "straight_first")
         stages = STAGES.get(pattern)
         if self.policy not in POLICIES or stages is None:
             raise ValueError("신호 알고리즘 또는 패턴을 확인하세요.")
-        if pattern == "none":
+        self.starvation_steps = settings.get("starvation_steps", DEFAULT_STARVATION_STEPS)
+        if self.policy == MAX_PRESSURE_POLICY and (type(self.starvation_steps) is not int
+                                                   or self.starvation_steps < 1):
+            raise ValueError("장기 대기 우선 기준은 양의 정수 단계로 입력하세요.")
+        if geographic:
+            def ticks(key, default, *, zero=False):
+                seconds = as_number(settings.get(key, default), key)
+                if seconds < 0 or (not zero and seconds == 0) or seconds > 300:
+                    raise ValueError(f"{key} must be a valid duration up to 300 seconds")
+                return ceil(seconds / time_step)
+
+            if self.policy == MAX_PRESSURE_POLICY:
+                self.starvation_steps = ticks("starvation_seconds", self.starvation_steps)
+            controls = (("green_seconds", 12),) if pattern == "none" else (
+                ("first_seconds", settings.get("first", 10)), ("second_seconds", settings.get("second", 6)))
+            durations = tuple(ticks(key, default) for key, default in controls[:len(stages)])
+            clearance = ticks("all_red_seconds", 2, zero=True)
+            self.block = tuple(index for index, duration in enumerate(durations) for _ in range(duration))
+            if clearance:
+                self.block += (len(stages),) * clearance
+                stages = (*stages, ())
+        elif pattern == "none":
             self.block = (0,)
         else:
             durations = tuple(settings.get(key, 1) for key in ("first", "second")[:len(stages)])
@@ -238,11 +280,18 @@ class DirectionControl:
                                for _ in range(duration)) + (len(stages),)
             stages = (*stages, ())
         self.phase_count = len(stages)
-        self.patterns = tuple(
-            Pattern(tuple(tuple(direction == source and movement in allowed
-                                for movement in LaneProgressDirection) for direction in Direction2D))
-            for source in Direction2D for allowed in stages)
+        self.stages = stages
+        self.patterns_by_size = {}
+        self.patterns = self.patterns_for(4)
         self.directions = {}
+
+    def patterns_for(self, size):
+        if size not in self.patterns_by_size:
+            self.patterns_by_size[size] = tuple(
+                Pattern(tuple(tuple(direction == source and movement in allowed
+                                    for movement in LaneProgressDirection) for direction in range(size)))
+                for source in range(size) for allowed in self.stages)
+        return self.patterns_by_size[size]
 
     def phase_at(self, intersection, tick):
         block, offset = divmod(tick, len(self.block))
@@ -252,33 +301,96 @@ class DirectionControl:
 
     def choose(self, intersection, block):
         if self.policy == "round_robin":
+            if isinstance(intersection.point, str):
+                directions = [i for i, edge in enumerate(intersection.inward_edges) if edge is not None]
+                return directions[block % len(directions)] if directions else 0
             return FIXED_ORDER[block % len(FIXED_ORDER)]
+        tick = block * len(self.block)
         options = []
         for direction, edge in enumerate(intersection.inward_edges):
+            if edge is None:
+                continue
             queues = [lane.vehicles for lane in edge.lanes if lane.vehicles
                       and lane.vehicles[0].route[lane.vehicles[0].progression].movement != LaneProgressDirection.RIGHT]
-            oldest = min(((q[0].queued_since, q[0].input_order) for q in queues),
+            oldest = min(((q[0].queued_since, q[0].input_order) for q in queues if q[0].queued_since <= tick),
                          default=(float("inf"), float("inf")))
-            score = 0
-            if self.policy == "greedy":
-                cursors = [0] * len(queues)
-                reservations = defaultdict(int)
-                for offset in self.block:
-                    pattern = self.patterns[direction * self.phase_count + offset]
-                    for i, queue in enumerate(queues):
-                        if cursors[i] == len(queue):
-                            continue
-                        vehicle = queue[cursors[i]]
-                        if not pattern.allows(direction, vehicle.route[vehicle.progression].movement):
-                            continue
-                        target = vehicle.next_edge
-                        if isinstance(target, FiniteEdge):
-                            if target.reserve_lane(vehicle, reservations) is None:
-                                continue
-                        cursors[i] += 1
-                        score += 1
-            options.append((-score, oldest, direction))
-        return min(options)[2]
+            if self.policy == MAX_PRESSURE_POLICY:
+                options.append(self.max_pressure_priority(intersection, direction, queues, tick, oldest))
+            else:
+                count = 0
+                if self.policy == "greedy":
+                    count = sum(1 for _ in self.projected_crossings(intersection, direction, queues, tick))
+                options.append((-count, oldest, direction))
+        return min(options)[-1] if options else 0
+
+    def projected_crossings(self, intersection, direction, queues, tick):
+        cursors = [0] * len(queues)
+        reservations = defaultdict(int)
+        patterns = self.patterns_for(len(intersection.inward_edges))
+        for elapsed, offset in enumerate(self.block):
+            pattern = patterns[direction * self.phase_count + offset]
+            for i, queue in enumerate(queues):
+                if cursors[i] == len(queue):
+                    continue
+                vehicle = queue[cursors[i]]
+                movement = vehicle.route[vehicle.progression].movement
+                if vehicle.queued_since > tick + elapsed or not pattern.allows(direction, movement):
+                    continue
+                target = vehicle.next_edge
+                if isinstance(target, FiniteEdge) and target.reserve_lane(vehicle, reservations) is None:
+                    continue
+                cursors[i] += 1
+                yield vehicle
+
+    def max_pressure_priority(self, intersection, direction, queues, tick, oldest_waiting):
+        upstream = storage_pressure(intersection.inward_edges[direction])
+        downstream_pressures = {}
+        score, count = 0.0, 0
+        oldest_overdue = (float("inf"), float("inf"))
+        for vehicle in self.projected_crossings(intersection, direction, queues, tick):
+            target = vehicle.next_edge
+            if target not in downstream_pressures:
+                downstream_pressures[target] = storage_pressure(target)
+            score += max(0.0, upstream - downstream_pressures[target])
+            count += 1
+            if tick - vehicle.queued_since >= self.starvation_steps:
+                oldest_overdue = min(oldest_overdue, (vehicle.queued_since, vehicle.input_order))
+        # With no projected discharge, use queue age so a short blockage does not choose an empty approach.
+        return oldest_overdue, -score, -count, oldest_waiting, direction
+
+
+def storage_pressure(edge):
+    occupancy = sum(len(lane.vehicles) for lane in edge.lanes)
+    if isinstance(edge, InfiniteEdge):
+        # Map an unbounded entry queue to [0, 1). Exit edges have no queue.
+        return occupancy / (occupancy + 1)
+    lane_capacity = sum(ceil(lane.vehicle_capacity) for lane in edge.lanes)
+    pressure = occupancy / lane_capacity if lane_capacity else 1.0
+    road = edge.road_capacity
+    if road is not None:
+        road_pressure = sum(len(lane.vehicles) for lane in road.lanes) / road.limit
+        pressure = max(pressure, road_pressure)
+    return pressure
+
+
+def movement_between(incoming, outgoing):
+    if incoming.head_slot is None:
+        source = incoming.direction.opposite
+        turn = (source + 3 - outgoing.direction) % 4
+        return source, (None if turn == 3 else LaneProgressDirection(turn)), outgoing.direction
+    source, target = incoming.head_slot, outgoing.tail_slot
+    if source == target:
+        return source, None, target
+    prev_lat, prev_lon = incoming.shape[-2]
+    lat, lon = incoming.shape[-1]
+    next_lat, next_lon = outgoing.shape[1]
+    scale = cos(radians(lat))
+    ax, ay = (lon - prev_lon) * scale, lat - prev_lat
+    bx, by = (next_lon - lon) * scale, next_lat - lat
+    angle = degrees(atan2(ax * by - ay * bx, ax * bx + ay * by))
+    movement = LaneProgressDirection.LEFT if angle > 35 else (
+        LaneProgressDirection.RIGHT if angle < -35 else LaneProgressDirection.STRAIGHT)
+    return source, movement, target
 
 
 def segments_for(start, path, destination):
@@ -287,14 +399,12 @@ def segments_for(start, path, destination):
     for incoming, outgoing in zip(edges, edges[1:]):
         if incoming.head != outgoing.tail:
             raise ValueError(f"Disconnected edges {incoming.id} and {outgoing.id}")
-        source = incoming.direction.opposite
-        turn = (source + 3 - outgoing.direction) % 4
-        if turn == 3:
+        source, movement, target = movement_between(incoming, outgoing)
+        if movement is None:
             raise ValueError(f"U-turn from {incoming.id} to {outgoing.id} is unsupported")
-        movement = LaneProgressDirection(turn)
         if not any(movement in lane.movements for lane in incoming.lanes):
             raise ValueError(f"No lane for {movement.name} on {incoming.id}")
-        route.append(Segment(incoming.head, source, movement, outgoing.direction))
+        route.append(Segment(incoming.head, source, movement, target))
     return tuple(route)
 
 
@@ -303,15 +413,19 @@ class Crossing:
     source_lane: Lane
     target_edge: Edge
     vehicle: Vehicle
+    unsignalized: bool = False
 
 
 class Simulator:
-    def __init__(self, intersections, inputs, time_step, control):
+    def __init__(self, intersections, inputs, time_step, control, *, geographic=False, pedestrians=False):
         self.intersections = intersections
         self.time_step = time_step
         self.control = control
+        self.geographic = geographic
+        self.pedestrians = PedestrianCrossings(intersections, time_step, pedestrians)
         self.tick = 0
         self.arrivals = []
+        self.exiting = []
         self.total = len(inputs)
         waiting = []
         for order, item in enumerate(inputs):
@@ -329,28 +443,51 @@ class Simulator:
 
     def step(self):
         now = self.tick * self.time_step
+        arrived = []
+        for vehicle in self.exiting:
+            if vehicle.queued_since <= self.tick:
+                vehicle.arrive(now)
+                self.arrivals.append(vehicle)
+                arrived.append(vehicle.id)
+        self.exiting[:] = [vehicle for vehicle in self.exiting if not vehicle.has_arrived]
         spawned = []
         while self.pending and self.pending[0][0] <= now:
             _, vehicle = self.pending.popleft()
             vehicle.start.spawn(vehicle, now, self.tick)
             spawned.append(vehicle.id)
 
-        candidates, right_turns = [], []
+        candidates, right_turns, pedestrian_yields = [], [], []
+        crosswalks = self.pedestrians.active(self.tick)
         phases = {}
         for intersection in self.intersections:
-            phase = self.control.phase_at(intersection, self.tick) if self.control else intersection.phase_at(now)
+            crossing = crosswalks.get(intersection.point)
+            pattern = None
+            if not intersection.signalized:
+                phase = None
+            elif self.control:
+                phase = self.control.phase_at(intersection, self.tick)
+                pattern = self.control.patterns_for(len(intersection.inward_edges))[phase]
+            else:
+                phase = intersection.phase_at(now)
+                pattern = intersection.patterns[phase]
             phases[point_id(intersection.point)] = phase
-            pattern = (self.control.patterns if self.control else intersection.patterns)[phase]
-            for direction in Direction2D:
-                incoming = intersection.inward_edges[direction]
+            for direction, incoming in enumerate(intersection.inward_edges):
+                if incoming is None:
+                    continue
                 for lane in incoming.lanes:
                     if not lane.vehicles:
                         continue
                     vehicle = lane.vehicles[0]
+                    if vehicle.queued_since > self.tick:
+                        continue
                     segment = vehicle.route[vehicle.progression]
                     movement = segment.movement
-                    free_right = self.control and movement == LaneProgressDirection.RIGHT
-                    if not free_right and not pattern.allows(direction, movement):
+                    free_right = (intersection.signalized and self.control and movement == LaneProgressDirection.RIGHT
+                                  and (not self.geographic or any(any(row) for row in pattern.allowed)))
+                    if pattern is not None and not free_right and not pattern.allows(direction, movement):
+                        continue
+                    if crossing in (direction, segment.target):
+                        pedestrian_yields.append(vehicle.id)
                         continue
                     target = intersection.outward_edges[segment.target]
                     position = (intersection.point, direction, movement)
@@ -358,18 +495,20 @@ class Simulator:
                             or (segment.intersection, segment.source, segment.movement) != position
                             or movement not in lane.movements):
                         raise RuntimeError(f"Lane and path disagree for {vehicle.id}")
-                    (right_turns if free_right else candidates).append(Crossing(lane, target, vehicle))
+                    (right_turns if free_right else candidates).append(
+                        Crossing(lane, target, vehicle, unsignalized=not intersection.signalized))
 
         # Reserve destination space against the start-of-slice queues.
         # A vehicle entering an edge becomes a candidate on the following slice.
         reservations = defaultdict(int)
         accepted, blocked, yielded = [], [], []
         occupied_exits = set()
+        occupied_unsignalized = set()
         for group, must_yield in ((candidates, False), (right_turns, True)):
             group.sort(key=lambda move: (move.vehicle.queued_since, move.vehicle.input_order))
             for move in group:
                 target, vehicle = move.target_edge, move.vehicle
-                if must_yield and target in occupied_exits:
+                if (must_yield and target in occupied_exits) or (move.unsignalized and target.tail in occupied_unsignalized):
                     yielded.append((vehicle.id, target.id))
                     continue
                 lane = target.reserve_lane(vehicle, reservations) if isinstance(target, FiniteEdge) else None
@@ -377,13 +516,14 @@ class Simulator:
                     blocked.append((vehicle.id, target.id))
                     continue
                 accepted.append((move, lane))
+                if move.unsignalized:
+                    occupied_unsignalized.add(target.tail)
                 if not must_yield:
                     occupied_exits.add(target)
 
         for move, _ in accepted:
             move.source_lane.vehicles.popleft()
         moved = []
-        arrived = []
         for move, lane in accepted:
             vehicle = move.vehicle
             move.target_edge.put(vehicle, now, self.tick, lane)
@@ -391,19 +531,28 @@ class Simulator:
             if vehicle.has_arrived:
                 self.arrivals.append(vehicle)
                 arrived.append(vehicle.id)
+            elif move.target_edge is vehicle.destination:
+                self.exiting.append(vehicle)
         self.tick += 1
         return {"time": float(now), "phases": phases, "spawned": spawned, "moved": moved,
-                "blocked": blocked, "yielded": yielded, "arrived": arrived}
+                "blocked": blocked, "yielded": yielded, "arrived": arrived,
+                **({"pedestrian_crossings": [(point_id(point), arm) for point, arm in crosswalks.items()],
+                    "pedestrian_yields": pedestrian_yields} if self.pedestrians.enabled else {})}
 
-    def run(self, max_steps, on_step=None):
+    def run(self, max_steps, on_step=None, *, evaluate=False):
+        evaluation = Evaluation(self, max_steps) if evaluate and self.tick == 0 else None
+        measures = evaluation.initial() if evaluation else None
         for _ in range(max_steps):
             if self.complete:
                 break
             event = self.step()
+            if evaluation:
+                measures = evaluation.record(measures, event, self.tick - 1)
             if on_step is not None:
                 on_step(event)
-        durations = [vehicle.arrived_at - vehicle.entered_at + self.time_step for vehicle in self.arrivals]
-        return {
+        durations = [vehicle.arrived_at - vehicle.entered_at + (0 if self.geographic else self.time_step)
+                     for vehicle in self.arrivals]
+        summary = {
             "complete": self.complete,
             "total": self.total,
             "steps": self.tick,
@@ -412,14 +561,19 @@ class Simulator:
             "in_network": self.total - len(self.pending) - len(self.arrivals),
             "pending": len(self.pending),
             "mean_travel_time": float(sum(durations) / len(durations)) if durations else None,
-            "mean_delay": (float(sum(duration - len(vehicle.route) * self.time_step
+            "mean_delay": (float(sum(duration - (vehicle.free_travel_ticks if self.geographic else len(vehicle.route)) * self.time_step
                                      for duration, vehicle in zip(durations, self.arrivals)) / len(durations))
                            if durations else None),
             "arrival_times": {vehicle.id: float(vehicle.arrived_at) for vehicle in self.arrivals},
         }
+        if evaluation:
+            summary["evaluation"] = evaluation.report(measures)
+        return summary
 
 
 def point_id(point):
+    if isinstance(point, str):
+        return point
     return f"{point[0]},{point[1]}"
 
 
@@ -441,7 +595,7 @@ def capacities(values, label):
     return counts
 
 
-def cycle(settings):
+def cycle(settings, size=4):
     raw_patterns = settings["patterns"]
     raw_durations = settings["durations"]
     if (not isinstance(raw_patterns, list) or not raw_patterns or not isinstance(raw_durations, list)
@@ -449,10 +603,10 @@ def cycle(settings):
         raise ValueError("patterns and durations must have the same nonzero length")
     patterns = []
     for matrix in raw_patterns:
-        if (not isinstance(matrix, list) or len(matrix) != 4
+        if (not isinstance(matrix, list) or len(matrix) != size
                 or any(not isinstance(row, list) or len(row) != 3
                        or any(type(flag) is not bool for flag in row) for row in matrix)):
-            raise ValueError("Each pattern must be a 4x3 matrix of booleans")
+            raise ValueError(f"Each pattern must be a {size}x3 matrix of booleans")
         patterns.append(Pattern(tuple(map(tuple, matrix))))
     durations = tuple(as_number(value, "duration") for value in raw_durations)
     if any(duration <= 0 for duration in durations):
@@ -460,17 +614,25 @@ def cycle(settings):
     return tuple(patterns), durations
 
 
-def default_cycle():
-    matrices = [Pattern(tuple((direction == source,) * 3 for direction in Direction2D))
-                for source in Direction2D]
-    return tuple(matrices), (Fraction(1),) * len(matrices)
+def default_cycle(size=4, seconds=1):
+    matrices = [Pattern(tuple((direction == source,) * 3 for direction in range(size)))
+                for source in range(size)]
+    return tuple(matrices), (Fraction(seconds),) * len(matrices)
 
 
-def edge_lanes(counts, lane_counts):
+def edge_lanes(counts, lane_counts, movements=None):
     by_kind = dict(zip(("L", "S", "R", "LS"), counts))
     if "LS" not in by_kind:
         left, straight = by_kind["L"], by_kind["S"]
         by_kind["LS"] = min(left, straight) if left is not None else None
+    if movements is not None:
+        lanes = []
+        for kind in movements:
+            capacity = by_kind[kind] if kind in by_kind else min(
+                (by_kind[turn] for turn in kind if by_kind[turn] is not None),
+                default=None if counts[0] is None else 0)
+            lanes.append(Lane(capacity, movements=tuple("LSR".index(turn) for turn in kind)))
+        return tuple(lanes)
     return tuple(Lane(by_kind[kind], movements=movements)
                  for kind, movements in LANE_KINDS for _ in range(lane_counts[kind]))
 
@@ -521,7 +683,7 @@ def road_point(values):
     return tuple(values)
 
 
-def road_connections(roads, ports):
+def road_connections(roads, ports, *, auto_ports=True):
     if not isinstance(roads, list) or not isinstance(ports, dict):
         raise ValueError("roads는 도로 배열, ports는 출입구 객체로 입력하세요.")
     connections = {}
@@ -580,7 +742,7 @@ def road_connections(roads, ports):
                                     for col, top, bottom in long_vertical):
             raise ValueError("도로가 교차하는 지점에서 각 도로를 나눠 입력하세요.")
     points = sorted(points)
-    for point in points:
+    for point in points if auto_ports else ():
         for direction in Direction2D:
             if (point, direction) in connections:
                 continue
@@ -594,7 +756,7 @@ def road_connections(roads, ports):
     return points, connections, road_capacities
 
 
-def build_network(points, connections, road_capacities, lane_counts, default_counts, edge_overrides,
+def build_network(points, connections, road_capacities, lane_counts, default_counts, edge_overrides, lane_overrides,
                   default_signals, signal_changes):
     inward = {point: [None] * 4 for point in points}
     outward = {point: [None] * 4 for point in points}
@@ -603,14 +765,14 @@ def build_network(points, connections, road_capacities, lane_counts, default_cou
         if isinstance(neighbor, str):
             edge = InfiniteEdge(neighbor + ":out", point, None, direction, ())
             start = InfiniteEdge(neighbor + ":in", None, point, direction.opposite,
-                                 edge_lanes((None,) * 4, lane_counts))
+                                 edge_lanes((None,) * 4, lane_counts, lane_overrides.get(neighbor + ":in")))
             destinations[neighbor] = edge
             starts[neighbor] = start
             inward[point][direction] = start
         else:
             key = f"{point_id(point)}->{point_id(neighbor)}"
             counts = edge_overrides.get(key, default_counts)
-            lanes = edge_lanes(counts, lane_counts)
+            lanes = edge_lanes(counts, lane_counts, lane_overrides.get(key))
             road_key = (point, neighbor) if point < neighbor else (neighbor, point)
             capacity = road_capacities.get(road_key)
             if capacity is not None:
@@ -622,6 +784,9 @@ def build_network(points, connections, road_capacities, lane_counts, default_cou
     unknown_edges = edge_overrides.keys() - finite.keys()
     if unknown_edges:
         raise ValueError(f"Unknown finite edges: {', '.join(sorted(unknown_edges))}")
+    unknown_lanes = lane_overrides.keys() - finite.keys() - {edge.id for edge in starts.values()}
+    if unknown_lanes:
+        raise ValueError(f"Unknown lane layout edges: {', '.join(sorted(unknown_lanes))}")
     intersections = []
     for point in points:
         patterns, durations = signal_changes.get(point_id(point), default_signals)
@@ -632,28 +797,183 @@ def build_network(points, connections, road_capacities, lane_counts, default_cou
     return intersections, finite, starts, destinations
 
 
+def geographic_distances(shape):
+    distances = []
+    for a, b in zip(shape, shape[1:]):
+        lat_a, lon_a = map(radians, a)
+        lat_b, lon_b = map(radians, b)
+        chord = sin((lat_b - lat_a) / 2) ** 2 + cos(lat_a) * cos(lat_b) * sin((lon_b - lon_a) / 2) ** 2
+        distances.append(2 * 6_371_000 * asin(sqrt(min(1, chord))))
+    return distances
+
+
+def geographic_travel(distances, settings, direction, time_step):
+    def speed_profile(key, default):
+        values = settings.get(key, default)
+        if isinstance(values, dict):
+            values = values.get(direction, default)
+        if not isinstance(values, list):
+            values = [values] * len(distances)
+        if len(values) != len(distances):
+            raise ValueError(f"{key} must provide one speed for each road segment")
+        speeds = [None if value is None else float(as_number(value, key)) for value in values]
+        if any(speed is not None and speed <= 0 for speed in speeds):
+            raise ValueError(f"{key} must be positive in km/h")
+        return speeds
+
+    limits = speed_profile("speed_limit_kph", None)
+    averages = speed_profile("average_speed_kph", None)
+    estimates = speed_profile("estimated_speed_kph", 30)
+    seconds = []
+    for distance, maximum, average, estimate in zip(distances, limits, averages, estimates):
+        speed = min(average, maximum) if average and maximum else average or maximum or estimate or 30
+        seconds.append(distance * 3.6 / speed)
+    duration = max(1, ceil(sum(seconds) / float(time_step) - 1e-9))
+    return {"travel_ticks": duration, "travel_seconds": tuple(seconds if direction == "forward" else seconds[::-1])}
+
+
+def build_geographic_network(geographic, lane_counts, default_counts, edge_overrides, lane_overrides, data, time_step):
+    def coordinate(pair):
+        lat, lon = (float(value) for value in pair)
+        if not (-90 < lat < 90 and -180 <= lon <= 180):
+            raise ValueError("Invalid geographic coordinates")
+        return lat, lon
+
+    def shape_for(raw, start, end=None):
+        shape = tuple(map(coordinate, raw))
+        if (len(shape) < 2 or shape[0] != start or (end is not None and shape[-1] != end)
+                or any(a == b for a, b in zip(shape, shape[1:]))):
+            raise ValueError("Road shape must connect its endpoints without duplicate consecutive points")
+        return shape
+
+    vehicle_length = as_number(geographic.get("average_vehicle_length_m", 4.5), "average_vehicle_length_m")
+    vehicle_gap = as_number(geographic.get("vehicle_gap_m", 1.5), "vehicle_gap_m")
+    if vehicle_length <= 0 or vehicle_gap < 0:
+        raise ValueError("차량의 평균 길이는 양수, 정차 간격은 0 이상이어야 합니다.")
+    occupied_length = float(vehicle_length + vehicle_gap)
+    nodes = {node: coordinate(pair) for node, pair in geographic["nodes"].items()}
+    for position in geographic.get("signal_inventory", []):
+        coordinate(position)
+    for position in geographic.get("place_labels", {}).values():
+        coordinate(position)
+    signal_nodes = geographic.get("signalized_nodes", [])
+    if not isinstance(signal_nodes, list) or any(not isinstance(node, str) or node not in nodes for node in signal_nodes):
+        raise ValueError("signalized_nodes must list existing geographic node IDs")
+    signal_nodes = set(signal_nodes)
+    inward = {node: [] for node in nodes}
+    outward = {node: [] for node in nodes}
+    finite, starts, destinations = {}, {}, {}
+    road_ids = set()
+    for road in geographic["roads"]:
+        name, a, b = road["id"], road["from"], road["to"]
+        oneway = road.get("oneway", 0)
+        if not isinstance(name, str) or not name or name in road_ids or a == b or oneway not in (-1, 0, 1):
+            raise ValueError("Invalid geographic road ID, endpoints or direction")
+        road_ids.add(name)
+        shape = shape_for(road["shape"], nodes[a], nodes[b])
+        distances = geographic_distances(shape)
+        maximum = road.get("capacity")
+        if maximum is not None and (type(maximum) is not int or maximum < 1):
+            raise ValueError(f"{name}: 도로의 최대 차량 수는 양의 정수여야 합니다.")
+        shared_capacity = RoadCapacity(maximum) if maximum is not None else None
+        per_lane = maximum if shared_capacity else max(1, floor(sum(distances) / occupied_length))
+        inferred_counts = (per_lane,) * 4
+        slot_a, slot_b = len(inward[a]), len(inward[b])
+        for suffix, tail, head, tail_slot, head_slot, line, permitted in (
+            ("forward", a, b, slot_a, slot_b, shape, oneway != -1),
+            ("backward", b, a, slot_b, slot_a, shape[::-1], oneway != 1),
+        ):
+            edge = None
+            if permitted:
+                key = f"{name}:{suffix}"
+                lanes = edge_lanes(edge_overrides.get(key, default_counts or inferred_counts), lane_counts,
+                                   lane_overrides.get(key))
+                if shared_capacity is not None:
+                    shared_capacity.lanes.extend(lanes)
+                edge = finite[key] = FiniteEdge(key, tail, head, None, lanes, shared_capacity, tail_slot=tail_slot,
+                                               head_slot=head_slot, shape=line,
+                                               **geographic_travel(distances, road, suffix, time_step))
+            inward[head].append(edge)
+            outward[tail].append(edge)
+    for name, port in geographic.get("ports", {}).items():
+        node = port["node"]
+        shape = shape_for(port["shape"], nodes[node])
+        distances = geographic_distances(shape)
+        slot = len(inward[node])
+        source = sink = None
+        if port.get("enter", True):
+            key = name + ":in"
+            lanes = edge_lanes((None,) * 4, lane_counts, lane_overrides.get(key))
+            source = starts[name] = InfiniteEdge(key, None, node, None, lanes, head_slot=slot, shape=shape[::-1],
+                                                **geographic_travel(distances, port, "backward", time_step))
+        if port.get("exit", True):
+            key = name + ":out"
+            lanes = edge_lanes((None,) * 4, lane_counts, lane_overrides[key]) if key in lane_overrides else ()
+            sink = destinations[name] = InfiniteEdge(key, node, None, None, lanes, tail_slot=slot, shape=shape,
+                                                     **geographic_travel(distances, port, "forward", time_step))
+        if source is None and sink is None:
+            raise ValueError("Geographic ports must allow entry, exit or both")
+        inward[node].append(source)
+        outward[node].append(sink)
+    unknown = (edge_overrides.keys() - finite.keys()) | (
+        lane_overrides.keys() - finite.keys() - {edge.id for edge in (*starts.values(), *destinations.values())})
+    if unknown:
+        raise ValueError(f"Unknown geographic edge IDs: {', '.join(sorted(unknown))}")
+    if not nodes or any(not inward[node] for node in nodes):
+        raise ValueError("Geographic intersections require at least one connected road or port")
+    intersections = []
+    for node in nodes:
+        size = len(inward[node])
+        settings = data.get("intersections", {}).get(node, data.get("signals"))
+        if node not in signal_nodes:
+            patterns, durations = (), ()
+        else:
+            patterns, durations = cycle(settings, size) if settings is not None else default_cycle(size, 12)
+        intersections.append(Intersection(node, patterns, durations, tuple(inward[node]), tuple(outward[node]),
+                                          signalized=node in signal_nodes))
+    return intersections, finite, starts, destinations
+
+
 def load_scenario(data):
-    if "roads" in data:
-        points, connections, road_capacities = road_connections(data["roads"], data.get("ports", {}))
-    else:
-        rows, cols = data["rows"], data["cols"]
-        points = layout_points(rows, cols, data.get("layout"))
-        connections = grid_connections(rows, cols, points)
-        road_capacities = {}
+    geographic = data.get("geographic")
     configured = data.get("lane_counts", {})
     lane_counts = {"L": 1, "S": 1, "R": 1, "LS": 0, **configured}
     if (set(lane_counts) != {"L", "S", "R", "LS"}
             or any(type(n) is not int or n < 0 for n in lane_counts.values()) or not any(lane_counts.values())):
         raise ValueError("차로 수를 0 이상의 정수로 설정하고 하나 이상 남겨 주세요.")
     time_step = as_number(data.get("time_step", 1), "time_step")
-    if time_step <= 0:
-        raise ValueError("time_step must be positive")
+    if time_step <= 0 or (geographic is not None and time_step < Fraction(1, 10)):
+        raise ValueError("time_step must be positive (at least 0.1 seconds in geographic mode)")
     default_counts = capacities(data.get("lane_capacity", [5, 5, 5]), "lane_capacity")
     edge_overrides = {key: capacities(values, key) for key, values in data.get("edge_capacities", {}).items()}
-    default_signals = cycle(data["signals"]) if "signals" in data else default_cycle()
-    signal_changes = {key: cycle(settings) for key, settings in data.get("intersections", {}).items()}
-    intersections, finite, starts, destinations = build_network(
-        points, connections, road_capacities, lane_counts, default_counts, edge_overrides, default_signals, signal_changes)
+    lane_overrides = data.get("edge_lanes", {})
+    if (not isinstance(lane_overrides, dict)
+            or any(not isinstance(lanes, list) or not lanes
+                   or any(not isinstance(kind, str) or kind not in ("", "L", "S", "R", "LS", "LR", "SR", "LSR")
+                          for kind in lanes)
+                   for lanes in lane_overrides.values())):
+        raise ValueError("edge_lanes must map an edge ID to a nonempty list of lane movements (L, S, R or combinations)")
+    if geographic is not None:
+        intersections, finite, starts, destinations = build_geographic_network(
+            geographic, lane_counts, default_counts if "lane_capacity" in data else None,
+            edge_overrides, lane_overrides, data, time_step)
+    else:
+        if "roads" in data:
+            auto_ports = data.get("auto_ports", True)
+            if type(auto_ports) is not bool:
+                raise ValueError("auto_ports는 true 또는 false로 입력하세요.")
+            points, connections, road_capacities = road_connections(
+                data["roads"], data.get("ports", {}), auto_ports=auto_ports)
+        else:
+            rows, cols = data["rows"], data["cols"]
+            points = layout_points(rows, cols, data.get("layout"))
+            connections = grid_connections(rows, cols, points)
+            road_capacities = {}
+        default_signals = cycle(data["signals"]) if "signals" in data else default_cycle()
+        signal_changes = {key: cycle(settings) for key, settings in data.get("intersections", {}).items()}
+        intersections, finite, starts, destinations = build_network(
+            points, connections, road_capacities, lane_counts, default_counts, edge_overrides, lane_overrides,
+            default_signals, signal_changes)
 
     inputs = []
     ids = set()
@@ -674,8 +994,9 @@ def load_scenario(data):
         except KeyError as error:
             raise ValueError(f"Vehicle {vehicle_id} refers to unknown edge {error.args[0]}") from error
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
-    control = DirectionControl(data["control"]) if "control" in data else None
-    return Simulator(intersections, inputs, time_step, control)
+    control = DirectionControl(data["control"], time_step, geographic=geographic is not None) if "control" in data else None
+    return Simulator(intersections, inputs, time_step, control, geographic=geographic is not None,
+                     pedestrians=data.get("pedestrians", False))
 
 
 def route_options(intersections, start):
@@ -683,10 +1004,11 @@ def route_options(intersections, start):
     visited = {start}
     while pending:
         incoming, path = pending.popleft()
-        source = incoming.direction.opposite
         for outgoing in intersections[incoming.head].outward_edges:
-            turn = (source + 3 - outgoing.direction) % 4
-            if turn == 3 or not any(lane.vehicle_capacity != 0 for lane in incoming.eligible_lanes(turn)):
+            if outgoing is None:
+                continue
+            _, turn, _ = movement_between(incoming, outgoing)
+            if turn is None or not any(lane.vehicle_capacity != 0 for lane in incoming.eligible_lanes(turn)):
                 continue
             if isinstance(outgoing, InfiniteEdge):
                 yield outgoing.id[:-4], path
@@ -739,8 +1061,10 @@ def print_step(event):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", type=Path)
-    parser.add_argument("--max-steps", type=int, default=10000)
-    parser.add_argument("--trace", action="store_true", help="show per-slice phases, moves, and arrivals")
+    limit = parser.add_mutually_exclusive_group()
+    limit.add_argument("--max-steps", type=int, default=10000)
+    limit.add_argument("--max-seconds", type=Decimal, help="stop at this elapsed time on a geographic map")
+    parser.add_argument("--trace", action="store_true", help="show timed phases, moves, and arrivals")
     parser.add_argument("--json", action="store_true", help="emit structured summary and optional trace")
     args = parser.parse_args()
     if args.max_steps < 1:
@@ -748,21 +1072,29 @@ def main():
     try:
         data = json.loads(args.scenario.read_text(encoding="utf-8-sig"), parse_float=Decimal)
         simulator = load_scenario(data)
+        steps = args.max_steps
+        if args.max_seconds is not None:
+            seconds = as_number(args.max_seconds, "max-seconds")
+            if not simulator.geographic or seconds <= 0:
+                raise ValueError("--max-seconds requires a geographic map and a positive duration")
+            steps = int(seconds // simulator.time_step) + 1
         events = []
         on_step = None
         if args.trace:
             on_step = events.append if args.json else print_step
-        summary = simulator.run(args.max_steps, on_step)
+        summary = simulator.run(steps, on_step)
         if args.json:
             if args.trace:
                 summary["trace"] = events
             print(json.dumps(summary, ensure_ascii=False))
         else:
-            status = "Complete" if summary["complete"] else "Step limit reached"
-            print(f"{status}: {summary['arrived']}/{summary['total']} arrived in {summary['steps']} slices "
-                  f"({summary['in_network']} queued, {summary['pending']} not spawned)")
+            status = "Complete" if summary["complete"] else "Time limit reached" if simulator.geographic else "Step limit reached"
+            duration = (f"{summary['last_tick_time'] or 0:g} s" if simulator.geographic else f"{summary['steps']} slices")
+            print(f"{status}: {summary['arrived']}/{summary['total']} arrived in {duration} "
+                  f"({summary['in_network']} in network, {summary['pending']} not spawned)")
             if summary["mean_travel_time"] is not None:
-                print(f"Mean travel time: {summary['mean_travel_time']:g}")
+                unit = " s" if simulator.geographic else ""
+                print(f"Mean travel time: {summary['mean_travel_time']:g}{unit}")
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.exit(2, f"{error}\n")
     return 0 if summary["complete"] else 1
