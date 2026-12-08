@@ -1,0 +1,460 @@
+let mapWidth = 900, mapHeight = 650;
+const overviewLanePitch = 11.5, detailedLanePitch = 14;
+const tileImages = new Map();
+
+function mercator([latitude, longitude]) {
+  const lat = Math.max(-85.051129, Math.min(85.051129, latitude)) * Math.PI / 180;
+  return {x: (longitude + 180) / 360, y: (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2};
+}
+
+function measuredLine(points) {
+  const distances = [0];
+  for (let i = 1; i < points.length; i++) {
+    distances.push(distances[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
+  }
+  return {points, distances, length: distances.at(-1)};
+}
+
+function along(line, distance, offset = 0) {
+  const bounded = Math.max(0, Math.min(distance, line.length));
+  const index = line.distances.findIndex((end, i) => i > 0 && end >= bounded);
+  const a = line.points[index - 1], b = line.points[index];
+  const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy) || 1;
+  const advance = (bounded - line.distances[index - 1]) / length;
+  return {x: a.x + advance * dx - dy * offset / length,
+    y: a.y + advance * dy + dx * offset / length, angle: Math.atan2(dy, dx)};
+}
+
+function geographicView(geometry) {
+  const worldEdges = Object.values(geometry.edges).map(line => line.map(mercator));
+  const bounds = worldEdges.flat().reduce((b, {x, y}) => [Math.min(b[0], x), Math.min(b[1], y),
+    Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
+  const [x0, y0, x1, y1] = bounds;
+  const baseScale = Math.min((mapWidth - 90) / Math.max(x1 - x0, 1e-8),
+    (mapHeight - 90) / Math.max(y1 - y0, 1e-8), 256 * 2 ** 20);
+  const camera = model.geoCamera ?? {zoom: 1, x: 0, y: 0};
+  const scale = baseScale * camera.zoom;
+  const left = (x0 + x1) / 2 - (mapWidth / 2 + camera.x) / scale;
+  const top = (y0 + y1) / 2 - (mapHeight / 2 + camera.y) / scale;
+  const project = coordinate => {
+    const {x, y} = mercator(coordinate);
+    return {x: (x - left) * scale, y: (y - top) * scale};
+  };
+  return {scale, left, top, project};
+}
+
+function visibleTiles({scale, left, top}, viewChanged) {
+  const zoom = Math.max(0, Math.min(19, Math.floor(Math.log2(scale / 256))));
+  const count = 2 ** zoom, size = scale / count;
+  const tiles = [];
+  for (let y = Math.max(0, Math.floor(top * count)); y < Math.min(count, Math.ceil((top + mapHeight / scale) * count)); y++) {
+    for (let x = Math.floor(left * count); x < Math.ceil((left + mapWidth / scale) * count); x++) {
+      const url = `https://tile.openstreetmap.org/${zoom}/${(x % count + count) % count}/${y}.png`;
+      if (!tileImages.has(url)) {
+        const image = new Image();
+        image.src = url;
+        tileImages.set(url, image);
+        if (tileImages.size > 120) tileImages.delete(tileImages.keys().next().value);
+      }
+      const image = tileImages.get(url);
+      if (!image.complete) image.addEventListener('load', viewChanged, {once: true});
+      tiles.push({image, x: (x / count - left) * scale, y: (y / count - top) * scale, size});
+    }
+  }
+  return tiles;
+}
+
+function geographicDrivingDistance(line, segmentSeconds, elapsed) {
+  elapsed = Math.max(0, elapsed);
+  for (const [segment, duration] of segmentSeconds.entries()) {
+    if (duration > 0 && elapsed < duration) {
+      const from = line.distances[segment], to = line.distances[segment + 1];
+      return from + (to - from) * elapsed / duration;
+    }
+    elapsed -= duration;
+  }
+  return line.length;
+}
+
+function geographicLaneGroups(frame, incoming) {
+  const byEdge = new Map();
+  function members(edge, lane) {
+    if (!byEdge.has(edge)) byEdge.set(edge, new Map());
+    const lanes = byEdge.get(edge);
+    if (!lanes.has(lane)) lanes.set(lane, []);
+    return lanes.get(lane);
+  }
+  for (const [point, arm, lane, vehicles] of frame?.queues ?? []) {
+    const edge = incoming[point]?.[arm];
+    if (edge) members(edge, lane).push(...vehicles.map(id => ({id, waiting: true})));
+  }
+  for (const [id, edge, departed, lane] of frame?.transit ?? []) {
+    members(edge, lane ?? 0).push({id, departed, waiting: false});
+  }
+  return byEdge;
+}
+
+function geographicLaneOffset(lane, pitch, count = 1, centered = false) {
+  return centered ? (lane - (count - 1) / 2) * pitch : 1.5 + (lane + .5) * pitch;
+}
+
+function geographicVehiclePositions(groups, edges, segmentTimes, time, detailed, laneOffset) {
+  const vehicles = [], extra = [];
+  const pitch = detailed ? detailedLanePitch : overviewLanePitch;
+  for (const [edge, lanes] of groups) {
+    const line = edges[edge];
+    const halfLength = Math.max(6, Math.min(detailed ? 12 : 10, line.length * .36));
+    const halfWidth = Math.min(detailed ? 5.4 : 4.5, halfLength * .67);
+    const margin = Math.min(halfLength + 2, line.length / 2);
+    const head = line.length - margin;
+    const spacing = halfLength * 2 + 3;
+    let hidden = 0, outside = 0;
+    for (const [lane, members] of lanes) {
+      const offset = laneOffset ? laneOffset(edge, lane, pitch) : geographicLaneOffset(lane, pitch);
+      outside = Math.max(outside, offset + pitch);
+      let previous = head + spacing;
+      for (const member of members) {
+        const desired = member.waiting ? head : geographicDrivingDistance(line, segmentTimes[edge], time - member.departed);
+        const distance = Math.min(head, Math.max(margin, desired), previous - spacing);
+        if (distance < margin - 1e-6) {
+          hidden++;
+          continue;
+        }
+        previous = distance;
+        vehicles.push({...member, position: {...along(line, distance, offset), halfLength, halfWidth}});
+      }
+    }
+    if (hidden) extra.push({...along(line, line.length / 2, outside), count: hidden});
+  }
+  return {vehicles, extra};
+}
+
+function traceOffsetLine(points, offset) {
+  ctx.beginPath();
+  for (const [index, point] of points.entries()) {
+    const a = points[Math.max(0, index - 1)], b = points[Math.min(index + 1, points.length - 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy) || 1;
+    const x = point.x - dy * offset / length, y = point.y + dx * offset / length;
+    if (index === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+}
+
+function drawActiveCrosswalk(start, end) {
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.lineTo(end.x, end.y);
+  ctx.lineCap = 'butt'; ctx.strokeStyle = '#006b62'; ctx.lineWidth = 7; ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.setLineDash([3, 3]); ctx.stroke();
+  ctx.restore();
+}
+
+function showPedestrianStatus(frame) {
+  const status = $('pedestrian-status');
+  status.hidden = model.scenario.pedestrians !== true;
+  if (!status.hidden) {
+    status.textContent = `횡단 중 ${frame?.pedestrian_crossings?.length ?? 0}곳 · 보행자 양보 ${frame?.pedestrian_yields?.length ?? 0}대`;
+  }
+}
+
+function drawGeographicVehicle(id, {x, y, halfWidth, halfLength, angle}, waiting) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  ctx.fillStyle = waiting ? '#b04e20' : '#165bc2';
+  ctx.strokeStyle = '#263934'; ctx.lineWidth = Math.min(1.8, halfWidth * .6);
+  ctx.beginPath(); ctx.roundRect(-halfLength, -halfWidth, 2 * halfLength, 2 * halfWidth, 3.7);
+  ctx.stroke(); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.min(1.15, halfWidth * .38);
+  ctx.stroke(); ctx.restore();
+  ctx.font = `700 ${Math.min(10, halfWidth * 2)}px system-ui`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+  const label = /^V\d+$/.test(id) ? id.slice(1) : id.slice(0, 2);
+  if (halfLength >= 6) ctx.fillText(label, x, y + .2);
+}
+
+function drawGeographicLanes(edges, counts, laneOffset, sources, fullRoadIds) {
+  const pitch = detailedLanePitch;
+  const approaches = Object.entries(edges).map(([edge, line]) => {
+    const count = counts[edge] ?? 1;
+    const first = laneOffset(edge, 0, pitch), last = laneOffset(edge, count - 1, pitch);
+    return {line, first, last, count, estimated: sources[edge] === 'estimated',
+      full: fullRoadIds.has(edge.slice(0, edge.lastIndexOf(':')))};
+  });
+  ctx.save();
+  ctx.lineCap = 'butt';
+  for (const {line, first, last, count} of approaches) {
+    traceOffsetLine(line.points, (first + last) / 2);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = count * pitch + 2; ctx.stroke();
+  }
+  for (const {line, first, last, count, full} of approaches) {
+    traceOffsetLine(line.points, (first + last) / 2);
+    ctx.strokeStyle = full ? '#873b2b' : '#31535a'; ctx.lineWidth = count * pitch; ctx.stroke();
+  }
+  for (const {line, first, count, estimated} of approaches) {
+    ctx.lineWidth = 1.15;
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = '#e4e7db';
+    for (let lane = 1; lane < count; lane++) {
+      traceOffsetLine(line.points, first + (lane - .5) * pitch);
+      ctx.stroke();
+    }
+    if (estimated) {
+      traceOffsetLine(line.points, first - pitch / 2 + 1);
+      ctx.strokeStyle = '#e2bd69'; ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawMapScale({scale, top}) {
+  const latitude = Math.atan(Math.sinh(Math.PI * (1 - 2 * (top + mapHeight / (2 * scale)))));
+  const metersPerPixel = 40075017 * Math.cos(latitude) / scale;
+  const limit = 105 * metersPerPixel;
+  const magnitude = 10 ** Math.floor(Math.log10(limit));
+  const meters = magnitude * ([5, 2, 1].find(value => value * magnitude <= limit) ?? 1);
+  const width = meters / metersPerPixel;
+  const x = 17, y = mapHeight - 19;
+  ctx.fillStyle = '#fffffff0';
+  ctx.fillRect(x - 6, y - 23, width + 12, 30);
+  ctx.strokeStyle = '#243e40'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x, y); ctx.lineTo(x + width, y);
+  ctx.lineTo(x + width, y - 4); ctx.stroke();
+  ctx.fillStyle = '#243e40'; ctx.font = '600 11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(meters >= 1000 ? `${meters / 1000} km` : `${meters} m`, x, y - 7);
+}
+
+let mapPaintGeneration = 0;
+function drawGeographicMap(animate, surface) {
+  const generation = ++mapPaintGeneration;
+  const current = model;
+  if (surface) {
+    ({width: mapWidth, height: mapHeight} = surface);
+  } else {
+    canvas.style.minWidth = '0';
+    canvas.style.aspectRatio = `${mapWidth} / ${mapHeight}`;
+    const raster = (canvas.clientWidth || mapWidth) * (devicePixelRatio || 1) / mapWidth;
+    canvas.width = Math.max(1, Math.round(mapWidth * raster));
+    canvas.height = Math.max(1, Math.round(mapHeight * raster));
+  }
+  const view = geographicView(model.geometry);
+  model.geoView = view;
+  const projectLine = points => measuredLine(points.map(view.project));
+  const arms = Object.fromEntries(Object.entries(model.geometry.arms).map(([point, lines]) =>
+    [point, lines.map(projectLine)]));
+  const edges = Object.fromEntries(Object.entries(model.geometry.edges).map(([id, line]) => [id, projectLine(line)]));
+  const network = model.scenario.geographic;
+  const laneCounts = model.geometry.edge_lane_counts ?? {};
+  const laneSources = network.lane_sources ?? {};
+  const centered = new Set(network.roads.filter(road => road.oneway).map(road =>
+    road.id + (road.oneway > 0 ? ':forward' : ':backward')));
+  for (const [name, port] of Object.entries(network.ports ?? {})) {
+    if (port.enter === false) centered.add(name + ':out');
+    if (port.exit === false) centered.add(name + ':in');
+  }
+  const laneOffset = (edge, lane, pitch) => geographicLaneOffset(lane, pitch, laneCounts[edge], centered.has(edge));
+  const lines = [...network.roads, ...Object.values(network.ports ?? {})].map(road => road.shape.map(view.project));
+  const recordedSignals = (network.signal_inventory ?? []).map(view.project);
+  const labels = [];
+  const labelNames = new Set();
+  for (const [node, name] of Object.entries(network.signal_labels ?? {})) {
+    if (!arms[node] || labelNames.has(name)) continue;
+    labelNames.add(name);
+    labels.push({name, ...arms[node][0].points[0]});
+  }
+  for (const [name, coordinate] of Object.entries(network.place_labels ?? {})) {
+    if (!labelNames.has(name)) labels.push({name, ...view.project(coordinate)});
+  }
+  const detailed = (model.geoCamera?.zoom ?? 1) > 1.6;
+  const frame = frameAt(index);
+  const fullRoadIds = new Set(frame?.full_roads ?? []);
+  const fullLines = network.roads.filter(road => fullRoadIds.has(road.id)).map(road => road.shape.map(view.project));
+  const groups = geographicLaneGroups(frame, model.geometry.incoming_edges ?? {});
+  const moving = animate && timer !== null && !reducedMotion.matches && frame?.transit?.length;
+  const interval = playbackInterval();
+  const start = performance.now();
+  const tiles = visibleTiles(view, () => {
+    if (current === model && generation === mapPaintGeneration
+        && (!moving || performance.now() - start >= interval)) paint(performance.now());
+  });
+
+  function paint(now) {
+    const ratio = Math.min(1, Math.max(0, (now - start) / interval));
+    ctx.setTransform(canvas.width / mapWidth, 0, 0, canvas.height / mapHeight, 0, 0);
+    ctx.fillStyle = '#eef0ea';
+    ctx.fillRect(0, 0, mapWidth, mapHeight);
+    for (const {image, x, y, size} of tiles) {
+      if (image.naturalWidth) ctx.drawImage(image, x, y, size + .4, size + .4);
+    }
+    ctx.fillStyle = '#f7faf666'; ctx.fillRect(0, 0, mapWidth, mapHeight);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    if (detailed) {
+      drawGeographicLanes(edges, laneCounts, laneOffset, laneSources, fullRoadIds);
+    } else {
+      ctx.beginPath();
+      for (const points of lines) {
+        ctx.moveTo(points[0].x, points[0].y);
+        for (const {x, y} of points.slice(1)) ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9; ctx.stroke();
+      ctx.strokeStyle = '#295b61'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = '#77acaa'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (fullLines.length) {
+        ctx.beginPath();
+        for (const points of fullLines) {
+          ctx.moveTo(points[0].x, points[0].y);
+          for (const {x, y} of points.slice(1)) ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#b8462b'; ctx.lineWidth = 6; ctx.stroke();
+      }
+    }
+    for (const [point, slot] of frame?.pedestrian_crossings ?? []) {
+      const line = arms[point][slot];
+      const distance = Math.min(detailed ? 21 : 15, line.length * .35);
+      const half = detailed ? 17 : 9;
+      drawActiveCrosswalk(along(line, distance, -half), along(line, distance, half));
+    }
+    for (const {x, y} of recordedSignals) {
+      ctx.fillStyle = '#7253a4'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+      const radius = detailed ? 4.5 : 3.4;
+      ctx.beginPath(); ctx.moveTo(x, y - radius); ctx.lineTo(x + radius, y);
+      ctx.lineTo(x, y + radius); ctx.lineTo(x - radius, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    for (const [point, approaches] of Object.entries(arms)) {
+      const {x, y} = approaches[0].points[0];
+      const patterns = model.patterns[point];
+      ctx.fillStyle = patterns.length ? '#203437' : '#477477';
+      ctx.beginPath(); ctx.arc(x, y, patterns.length ? 5.8 : 2.6, 0, Math.PI * 2); ctx.fill();
+      if (patterns.length) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      if (point === model.geoCamera?.junction) {
+        ctx.strokeStyle = '#f5bf3c'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.stroke();
+      }
+      const pattern = patterns[frame?.phases[point]];
+      for (const [slot, line] of approaches.entries()) {
+        const edge = model.geometry.incoming_edges?.[point]?.[slot];
+        const lanes = model.approach_lanes[point][slot];
+        if (!lanes.length || (!patterns.length && !detailed)) continue;
+        const shownLanes = detailed ? lanes : [[...new Set(lanes.flat())]];
+        shownLanes.forEach((turns, lane) => {
+          const offset = -laneOffset(edge, lane, detailed ? detailedLanePitch : overviewLanePitch);
+          const stop = Math.min(detailed ? 13 : 11, line.length * .34);
+          if (patterns.length) {
+            const light = along(line, stop, offset);
+            const allowed = turns.some(turn => pattern?.[slot]?.[turn]);
+            const freeRight = model.scenario.control && turns.length === 1 && turns[0] === 2;
+            ctx.fillStyle = !pattern || freeRight || !turns.length ? '#829599' : allowed ? '#00805a' : '#c43d43';
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = .9;
+            ctx.beginPath(); ctx.arc(light.x, light.y, detailed ? Math.min(2.8, 8 / lanes.length) : 3.3,
+              0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+          if (detailed && (laneSources[edge] === 'osm_roles' ||
+              (!laneSources[edge] && model.scenario.edge_lanes?.[edge]))) {
+            const mark = along(line, Math.min(24, stop + line.length * .2), offset);
+            ctx.save(); ctx.translate(mark.x, mark.y); ctx.rotate(mark.angle + Math.PI / 2);
+            ctx.fillStyle = '#fff'; ctx.font = '6px system-ui'; ctx.textAlign = 'center';
+            ctx.fillText(turns.map(turn => ['↰', '↑', '↱'][turn]).join(''), 0, 0); ctx.restore();
+          }
+        });
+      }
+    }
+    ctx.font = '600 10px "Malgun Gothic", system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const {name, x, y} of labels) {
+      const labelWidth = ctx.measureText(name).width + 9;
+      const left = x + labelWidth + 18 < mapWidth ? x + 13 : x - labelWidth - 13;
+      ctx.fillStyle = '#fffffff5';
+      ctx.beginPath(); ctx.roundRect(left, y - 20, labelWidth, 15, 3); ctx.fill();
+      ctx.fillStyle = '#24474c'; ctx.fillText(name, left + 4, y - 12);
+    }
+    const time = (frame?.time ?? 0) + (moving ? ratio * model.time_step_seconds : 0);
+    const {vehicles, extra} = geographicVehiclePositions(groups, edges, model.geometry.travel_seconds, time, detailed, laneOffset);
+    for (const vehicle of vehicles) drawGeographicVehicle(vehicle.id, vehicle.position, vehicle.waiting);
+    for (const {x, y, count} of extra) {
+      ctx.font = '700 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const text = `+${count}`, width = ctx.measureText(text).width + 7;
+      ctx.fillStyle = '#fff4e5'; ctx.strokeStyle = '#884014'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x - width / 2, y - 6, width, 12, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#72320d'; ctx.fillText(text, x, y);
+    }
+    if (moving && ratio < 1 && timer !== null) animation = requestAnimationFrame(paint);
+    drawMapScale(view);
+  }
+  paint(start);
+}
+
+function zoomGeographic(factor, anchorX = mapWidth / 2, anchorY = mapHeight / 2) {
+  if (!model?.geometry) return;
+  const camera = model.geoCamera ?? {zoom: 1, x: 0, y: 0};
+  const zoom = Math.max(.65, Math.min(8, factor ? camera.zoom * factor : 1));
+  const scale = zoom / camera.zoom;
+  const dx = anchorX - mapWidth / 2, dy = anchorY - mapHeight / 2;
+  model.geoCamera = {zoom, x: factor ? dx + (camera.x - dx) * scale : 0,
+    y: factor ? dy + (camera.y - dy) * scale : 0};
+  if (factor && camera.junction) model.geoCamera.junction = camera.junction;
+  drawMap(timer !== null);
+}
+
+function junctionAt(geometry, view, bounds, clientX, clientY, radius) {
+  let limit = radius, nearest = null;
+  for (const [id, arms] of Object.entries(geometry.arms)) {
+    const point = view.project(arms[0][0]);
+    const x = bounds.left + point.x * bounds.width / mapWidth;
+    const y = bounds.top + point.y * bounds.height / mapHeight;
+    const distance = Math.hypot(x - clientX, y - clientY);
+    if (distance < limit) {
+      limit = distance;
+      nearest = {id, ...point};
+    }
+  }
+  return nearest;
+}
+
+function focusGeographicJunction(point) {
+  const camera = model.geoCamera ?? {zoom: 1, x: 0, y: 0};
+  const zoom = Math.max(3.4, camera.zoom);
+  const factor = zoom / camera.zoom;
+  model.geoCamera = {zoom, x: (mapWidth / 2 + camera.x - point.x) * factor,
+    y: (mapHeight / 2 + camera.y - point.y) * factor, junction: point.id};
+  drawMap(timer !== null);
+}
+
+function bindGeographicMap() {
+  $('geo-zoom-in').onclick = () => zoomGeographic(1.5);
+  $('geo-zoom-out').onclick = () => zoomGeographic(1 / 1.5);
+  $('geo-fit').onclick = () => zoomGeographic();
+  let drag;
+  canvas.addEventListener('pointerdown', event => {
+    if (!model?.geometry || drag || event.button !== 0) return;
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, moved: false};
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!model?.geometry) return;
+    if (!drag) {
+      const point = junctionAt(model.geometry, model.geoView, canvas.getBoundingClientRect(),
+        event.clientX, event.clientY, 14);
+      canvas.classList.toggle('junction-target', Boolean(point));
+      return;
+    }
+    if (drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    const scaleX = mapWidth / canvas.clientWidth, scaleY = mapHeight / canvas.clientHeight;
+    const camera = model.geoCamera ??= {zoom: 1, x: 0, y: 0};
+    camera.x += dx * scaleX;
+    camera.y += dy * scaleY;
+    drag.x = event.clientX; drag.y = event.clientY;
+    drawMap(timer !== null);
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    const wasClick = !drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5;
+    drag = null;
+    if (!model?.geometry || !wasClick) return;
+    const point = junctionAt(model.geometry, model.geoView, canvas.getBoundingClientRect(),
+      event.clientX, event.clientY, event.pointerType === 'touch' ? 23 : 14);
+    if (point) focusGeographicJunction(point);
+  });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; });
+  canvas.addEventListener('pointerleave', () => canvas.classList.remove('junction-target'));
+}
