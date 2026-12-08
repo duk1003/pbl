@@ -1,10 +1,10 @@
 # 지도 도로망 추출기
 
-지정한 사각 영역의 OpenStreetMap 도로를 [Grid 시뮬레이터](../grid_traffic_simulator/README.md)가 읽는 JSON으로 변환합니다. Python 3.10 이상과 표준 라이브러리를 사용합니다.
+지정한 사각 영역의 OpenStreetMap 도로를 [시뮬레이터](../README.md)가 읽는 JSON으로 변환합니다. Python 3.10 이상과 표준 라이브러리를 사용합니다.
 
 ## 공릉역 주변에서 실행
 
-프로젝트 루트에서 실행합니다. `--bbox` 인수 순서는 **남쪽 위도, 서쪽 경도, 북쪽 위도, 동쪽 경도**입니다. 아래 좌표는 공릉역 주변의 예시 범위입니다.
+`multi_traffic_simulator` 폴더에서 실행합니다. `--bbox` 인수 순서는 **남쪽 위도, 서쪽 경도, 북쪽 위도, 동쪽 경도**입니다. 아래 좌표는 공릉역 주변의 예시 범위입니다.
 
 ```powershell
 .\map_road_importer\start_importer.cmd --bbox 37.6235 127.0710 37.6275 127.0755 --output gongneung_new_map.json

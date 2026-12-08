@@ -27,7 +27,7 @@ function harness(scenario) {
     cancelAnimationFrame() {}, requestAnimationFrame() {},
   });
   const source = readFileSync(__dirname + '/app.js', 'utf8');
-  vm.runInContext(readFileSync(__dirname + '/../grid_traffic_simulator/geographic.js', 'utf8'), context);
+  vm.runInContext(readFileSync(__dirname + '/geographic.js', 'utf8'), context);
   vm.runInContext(source.replace(/start\(\);\s*$/, ''), context);
   vm.runInContext(`
     var requests = [], displayed = null, fitted = 0;

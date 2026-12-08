@@ -14,7 +14,10 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
-from grid_traffic_simulator.simulator import load_scenario, point_id, road_connections
+if __package__ == "multi_traffic_simulator.map_road_importer":
+    from ..geo_engine.simulator import load_scenario, point_id, road_connections
+else:
+    from geo_engine.simulator import load_scenario, point_id, road_connections
 
 
 OVERPASS = "https://overpass-api.de/api/interpreter"

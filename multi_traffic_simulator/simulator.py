@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from abc import ABC, abstractmethod
 from bisect import bisect_right
 from collections import defaultdict, deque
@@ -16,9 +15,10 @@ from itertools import accumulate
 from pathlib import Path
 from random import Random
 
-if not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from grid_traffic_simulator.pedestrians import PedestrianCrossings
+if __package__:
+    from .geo_engine.pedestrians import PedestrianCrossings
+else:
+    from geo_engine.pedestrians import PedestrianCrossings
 
 
 class LaneProgressDirection(IntEnum):

@@ -3,7 +3,6 @@
 import argparse
 import json
 import socket
-import sys
 import webbrowser
 from contextlib import closing
 from decimal import Decimal
@@ -14,26 +13,24 @@ from time import monotonic
 from urllib.parse import urlsplit
 
 if __package__:
+    from .geo_engine import web as current
     from .simulator import InfiniteEdge, POLICIES, demo_vehicles, find_vehicle_path, load_scenario, point_id
 else:
+    from geo_engine import web as current
     from simulator import InfiniteEdge, POLICIES, demo_vehicles, find_vehicle_path, load_scenario, point_id
 
 
 ROOT = Path(__file__).resolve().parent
-if not __package__:
-    sys.path.insert(0, str(ROOT.parent))
-from grid_traffic_simulator import serve as current
-
 DEFAULT_PORT = 8767
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/geographic.js": ("geographic.js", "text/javascript; charset=utf-8"),
     "/assets/grass.png": ("assets/grass.png", "image/png"),
     "/api/scenario": ("scenario.json", "application/json; charset=utf-8"),
     "/api/corridor": ("corridor.json", "application/json; charset=utf-8"),
 }
-SHARED_ASSETS = {"/geographic.js": current.ASSETS["/geographic.js"]}
 
 
 def uses_current_engine(scenario):
@@ -141,12 +138,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/road-networks" or path.startswith("/api/road-networks/"):
             current.serve_road_network(self, request)
             return
-        asset = ASSETS.get(path) or SHARED_ASSETS.get(path)
+        asset = ASSETS.get(path)
         if asset is None:
             self.send_error(404)
             return
         filename, content_type = asset
-        self.reply(200, content_type, ((current.ROOT if path in SHARED_ASSETS else ROOT) / filename).read_bytes())
+        self.reply(200, content_type, (ROOT / filename).read_bytes())
 
     def do_POST(self):
         if self.path not in ("/api/simulate", "/api/compare", "/api/demo", "/api/route"):

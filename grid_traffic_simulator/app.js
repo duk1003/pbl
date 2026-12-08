@@ -5,11 +5,9 @@ const directions = [[1, 0], [0, -1], [-1, 0], [0, 1]];
 const stride = 184, margin = 96, roadHalf = 27, shownPerLane = 4;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const playbackDelay = 760, laneKeys = ['L', 'S', 'R', 'LS'];
-const clockNumber = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 2});
-const policyLabels = {fifo: 'FIFO', greedy: 'Greedy', round_robin: '고정 순환',
-  max_pressure: 'Max Pressure (용량 고려)'};
+const policyLabels = {fifo: 'FIFO', greedy: 'Greedy', round_robin: '고정 순환'};
 let model = null, index = 0, timer = null, animation = 0;
-let networkEdited = false, scenarioBusy = false;
+let networkEdited = false;
 
 function center(point) {
   const [row, col] = point.split(',').map(Number);
@@ -30,12 +28,8 @@ function armLength(arm) {
   return model.scenario.roads || arm.includes(':') ? stride / 2 - 4 : margin;
 }
 
-function laneLayout(point, direction) {
-  return model.approach_lanes?.[point]?.[direction] ?? model.lane_kinds;
-}
-
-function laneOffset(point, direction, slot) {
-  return (slot + .5) * roadHalf / laneLayout(point, direction).length;
+function laneOffset(slot) {
+  return (slot + .5) * roadHalf / model.lane_kinds.length;
 }
 
 function boardSize() {
@@ -46,16 +40,12 @@ function frameAt(step) {
   return model.frames[step - 1];
 }
 
-function playbackInterval() {
-  return model?.time_step_seconds ? model.time_step_seconds * 1000 / Number($('geo-playback-rate').value) : playbackDelay;
-}
-
 function queuePositions(frame) {
   const positions = new Map();
-  for (const [point, direction, slot, cars] of frame?.queues ?? []) {
+  for (const [point, direction, movement, cars] of frame?.queues ?? []) {
     cars.slice(0, shownPerLane).forEach((id, rank) => {
-      positions.set(id, {...approach(point, direction, 46 + rank * 13, laneOffset(point, direction, slot)),
-        point, laneCount: laneLayout(point, direction).length, angle: (direction % 2) * Math.PI / 2});
+      positions.set(id, {...approach(point, direction, 46 + rank * 13, laneOffset(movement)),
+        point, angle: (direction % 2) * Math.PI / 2});
     });
   }
   return positions;
@@ -73,25 +63,17 @@ function drawRoads(width, height, frame) {
       ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(end.x, end.y); ctx.stroke();
     }
   }
+  const laneCount = model.lane_kinds.length;
+  const laneWidth = roadHalf / laneCount;
   for (const [point, arms] of Object.entries(model.arms)) {
     for (const [direction, arm] of arms.entries()) {
       if (arm === null) continue;
       const extent = armLength(arm);
-      const incoming = laneLayout(point, direction).length;
-      let outgoing = incoming;
-      if (typeof arm === 'number') {
-        const [row, col] = point.split(',').map(Number), [dx, dy] = directions[direction];
-        const next = [row + dy * arm, col + dx * arm].join(',');
-        outgoing = laneLayout(next, (direction + 2) % 4).length;
-      }
-      const offsets = [0];
-      for (let slot = 1; slot < incoming; slot++) offsets.push(slot * roadHalf / incoming);
-      for (let slot = 1; slot < outgoing; slot++) offsets.push(-slot * roadHalf / outgoing);
-      for (const offset of offsets) {
-        const start = approach(point, direction, roadHalf, offset);
-        const end = approach(point, direction, extent, offset);
-        ctx.strokeStyle = offset === 0 ? '#debc73' : '#a5b0ae'; ctx.lineWidth = .8;
-        ctx.setLineDash(offset === 0 ? [] : [6, 6]);
+      for (let lane = -(laneCount - 1); lane < laneCount; lane++) {
+        const start = approach(point, direction, roadHalf, lane * laneWidth);
+        const end = approach(point, direction, extent, lane * laneWidth);
+        ctx.strokeStyle = lane === 0 ? '#debc73' : '#a5b0ae'; ctx.lineWidth = Math.min(.8, laneWidth / 5);
+        ctx.setLineDash(lane === 0 ? [] : [6, 6]);
         ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.lineTo(end.x, end.y); ctx.stroke();
       }
     }
@@ -111,16 +93,14 @@ function drawRoads(width, height, frame) {
       ctx.beginPath();
       ctx.strokeStyle = '#dae1dc';
       ctx.moveTo(start.x, start.y); ctx.lineTo(end.x, end.y); ctx.stroke();
-      const lanes = laneLayout(point, direction), laneWidth = roadHalf / lanes.length;
-      for (const [slot, movements] of lanes.entries()) {
-        const mark = movements.map(movement => ['↰', '↑', '↱'][movement]).join('') || '–';
-        const offset = laneOffset(point, direction, slot);
-        const marker = approach(point, direction, 58, offset);
+      for (const [slot, movements] of model.lane_kinds.entries()) {
+        const mark = {0: '↰', 1: '↑', 2: '↱', '0,1': '↰↑'}[movements.join(',')];
+        const marker = approach(point, direction, 58, laneOffset(slot));
         ctx.save(); ctx.translate(marker.x, marker.y); ctx.rotate((direction + 1) * -Math.PI / 2);
         ctx.font = '600 ' + Math.min(9, laneWidth) + 'px system-ui'; ctx.textAlign = 'center';
         ctx.fillStyle = '#c0cdca'; ctx.fillText(mark, 0, 0, laneWidth); ctx.restore();
-        if (!movements.length || (model.scenario.control && movements.length === 1 && movements[0] === 2)) continue;
-        const light = approach(point, direction, 36, offset);
+        if (model.scenario.control && movements.includes(2)) continue;
+        const light = approach(point, direction, 36, laneOffset(slot));
         const permitted = pattern && movements.some(movement => pattern[direction][movement]);
         const color = !pattern ? '#8a9693' : permitted ? '#79eda9' : '#f78679';
         ctx.beginPath(); ctx.arc(light.x, light.y, Math.min(2.55, laneWidth * .35), 0, Math.PI * 2);
@@ -133,14 +113,11 @@ function drawRoads(width, height, frame) {
       }
     }
   }
-  for (const [point, direction, slot, cars] of frame?.queues ?? []) {
+  for (const [point, direction, movement, cars] of frame?.queues ?? []) {
     if (cars.length <= shownPerLane) continue;
-    const pos = approach(point, direction, 46 + shownPerLane * 13, laneOffset(point, direction, slot));
+    const pos = approach(point, direction, 46 + shownPerLane * 13, laneOffset(movement));
     ctx.font = '700 8px system-ui'; ctx.textAlign = 'center';
     ctx.fillStyle = '#fff'; ctx.fillText('+' + (cars.length - shownPerLane), pos.x, pos.y);
-  }
-  for (const [point, slot] of frame?.pedestrian_crossings ?? []) {
-    drawActiveCrosswalk(approach(point, slot, 40, -roadHalf), approach(point, slot, 40, roadHalf));
   }
   drawRoadCapacities(frame);
 }
@@ -173,18 +150,14 @@ function drawRoadCapacities(frame) {
 function car(id, position, blocked) {
   const {x, y} = position;
   const half = Math.min(4, roadHalf / model.lane_kinds.length * .42);
-  const length = 5.5;
   ctx.save(); ctx.translate(x, y); ctx.rotate(position.angle ?? 0);
   ctx.fillStyle = blocked ? '#a93253' : '#f1bc61';
   ctx.strokeStyle = '#263934'; ctx.lineWidth = 0.9;
-  ctx.beginPath(); ctx.roundRect(-length, -half, 2 * length, 2 * half, Math.min(half, 2.5));
-  ctx.fill();
-  ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-5.5, -half, 11, 2 * half, Math.min(half, 2)); ctx.fill(); ctx.stroke();
   ctx.restore();
-  ctx.font = '700 6.8px system-ui';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 6.8px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = blocked ? '#fff' : '#212922';
-  ctx.fillText(id.slice(0, 2), x, y + .2);
+  ctx.fillText(id.length > 2 ? id.slice(0, 2) : id, x, y + 0.2);
 }
 
 function interpolate(from, to, via, time) {
@@ -199,11 +172,6 @@ function interpolate(from, to, via, time) {
 function drawMap(animate = false) {
   if (!model) return;
   cancelAnimationFrame(animation);
-  canvas.classList.toggle('geographic-map', Boolean(model.geometry));
-  if (model.geometry) {
-    drawGeographicMap(animate);
-    return;
-  }
   const {width, height} = boardSize();
   canvas.style.minWidth = model.cols * 112 + 'px';
   canvas.style.aspectRatio = width + ' / ' + height;
@@ -263,8 +231,7 @@ function showEvents(frame) {
     ['진입', frame?.spawned ?? []],
     ['이동', (frame?.moved ?? []).map(([id, edge]) => id + ' · ' + edge.replace(':out', ' 출구'))],
     ['다음 차로 만차', (frame?.blocked ?? []).map(([id, edge]) => id + ' · ' + edge), 'blocked'],
-    [model?.geometry ? '교차로 양보' : '우회전 양보',
-      (frame?.yielded ?? []).map(([id, edge]) => id + ' · ' + edge), 'blocked'],
+    ['우회전 양보', (frame?.yielded ?? []).map(([id, edge]) => id + ' · ' + edge), 'blocked'],
     ['도착', frame?.arrived ?? []]
   ];
   for (const [label, lines, className] of events) {
@@ -282,7 +249,7 @@ function showEvents(frame) {
   }
   if (!box.children.length) {
     const empty = document.createElement('p');
-    empty.textContent = index ? '현재 시각에 기록된 차량 이벤트가 없습니다.' : '재생하면 차량 이동이 표시됩니다.';
+    empty.textContent = index ? '이번 단계에는 차량 이벤트가 없습니다.' : '재생하면 차량 이동이 표시됩니다.';
     box.append(empty);
   }
 }
@@ -292,24 +259,19 @@ function showStep(step, animate = false) {
   const frame = frameAt(index);
   const total = model.frames.length;
   const finished = index === total;
-  const seconds = model.time_step_seconds;
-  const clock = value => clockNumber.format(value) + '초';
-  $('clock').textContent = frame ? '시각 ' + (seconds ? clock(frame.time) : frame.time) : '시작 전';
-  $('state').textContent = finished ? (model.summary.complete ? '완료' : seconds ? '시간 한도 도달' : '단계 한도 도달') :
-    index ? '진행 중' : '재생 준비';
+  $('clock').textContent = frame ? '시각 ' + frame.time : '시작 전';
+  $('state').textContent = finished ? (model.summary.complete ? '완료' : '단계 한도 도달') : index ? '진행 중' : '재생 준비';
   $('state').classList.toggle('warning', finished && !model.summary.complete);
   $('arrived').textContent = (frame?.visited ?? 0) + ' / ' + model.summary.total + '대';
   $('queued').textContent = (frame?.queued ?? 0) + '대';
   $('pending').textContent = (frame?.pending ?? model.summary.total) + '대';
-  $('travel').textContent = frame?.meanTravel == null ? '—' : frame.meanTravel.toFixed(2) + (seconds ? '초' : '');
-  $('step-label').textContent = seconds ? clock(frame?.time ?? 0) + ' / ' + clock(model.summary.last_tick_time ?? 0) :
-    index + ' / ' + total;
+  $('travel').textContent = frame?.meanTravel == null ? '—' : frame.meanTravel.toFixed(2);
+  $('step-label').textContent = index + ' / ' + total;
   $('seek').max = total; $('seek').value = index; $('seek').disabled = !total;
   $('previous').disabled = index === 0;
   $('next').disabled = finished;
   $('reset').disabled = index === 0;
   $('play').disabled = !total;
-  showPedestrianStatus(frame);
   showEvents(frame);
   drawMap(animate);
 }
@@ -317,7 +279,6 @@ function showStep(step, animate = false) {
 function stop() {
   clearInterval(timer);
   timer = null;
-  cancelAnimationFrame(animation);
   $('play').textContent = '자동 재생';
 }
 
@@ -327,7 +288,8 @@ function advance() {
   if (index === model.frames.length) stop();
 }
 
-function parseScenario(raw) {
+function readScenario() {
+  const raw = $('scenario').value;
   if (!raw.trim()) throw new Error('시나리오 JSON을 입력하세요.');
   let scenario;
   try { scenario = JSON.parse(raw); }
@@ -336,22 +298,17 @@ function parseScenario(raw) {
   return scenario;
 }
 
-function readScenario() {
-  return parseScenario($('scenario').value);
-}
-
-function updatePorts(entries, exits = entries) {
-  for (const [id, ports] of [['vehicle-start', entries], ['vehicle-destination', exits]]) {
+function updatePorts(ports) {
+  for (const id of ['vehicle-start', 'vehicle-destination']) {
     const select = $(id), previous = select.value;
     select.replaceChildren(...ports.map(port => {
       const option = document.createElement('option');
       option.value = option.textContent = port;
       return option;
     }));
-    select.value = ports.includes(previous) ? previous :
-      (id === 'vehicle-start' ? ports[0] : ports.find(port => port !== $('vehicle-start').value) ?? ports[0]) ?? '';
+    select.value = ports.includes(previous) ? previous : ports[id === 'vehicle-start' ? 0 : 1] ?? '';
   }
-  $('add-vehicle').disabled = scenarioBusy || !entries.length || !exits.length;
+  $('add-vehicle').disabled = ports.length < 2;
 }
 
 function readLines(id, parse) {
@@ -385,7 +342,7 @@ function readCoordinates(...values) {
 
 function readDraft() {
   const scenario = readScenario();
-  if (!networkEdited || scenario.geographic) return {scenario, raw: $('scenario').value};
+  if (!networkEdited) return {scenario, raw: $('scenario').value};
   scenario.roads = readLines('roads', line => {
     const match = /^(\d+)\s*,\s*(\d+)\s*-\s*(\d+)\s*,\s*(\d+)(?:\s*\|\s*(\d+))?$/.exec(line);
     if (!match) throw new Error('행,열 - 행,열 또는 행,열 - 행,열 | 최대 차량 수 형식으로 입력하세요.');
@@ -410,29 +367,10 @@ function readDraft() {
   for (const edge of Object.keys(scenario.edge_capacities ?? {})) {
     if (!edges.has(edge)) delete scenario.edge_capacities[edge];
   }
-  const portEntries = new Set(Object.keys(scenario.ports).map(name => name + ':in'));
-  for (const edge of Object.keys(scenario.edge_lanes ?? {})) {
-    if (!edges.has(edge) && !portEntries.has(edge)) delete scenario.edge_lanes[edge];
-  }
   return {scenario, raw: JSON.stringify(scenario, null, 2)};
 }
 
 function syncSettings(scenario, data) {
-  $('pedestrians').checked = scenario.pedestrians === true;
-  $('grid-inputs').hidden = Boolean(scenario.geographic);
-  $('geographic-tools').hidden = !data?.geometry;
-  $('map-attribution').hidden = !data?.geometry;
-  $('geo-road-legend').hidden = !data?.geometry;
-  $('geo-full-road-legend').hidden = !data?.road_capacities;
-  $('geo-estimated-lanes').hidden = !data?.geometry ||
-    !Object.values(scenario.geographic?.lane_sources ?? {}).includes('estimated');
-  $('geo-rate-control').hidden = !data?.time_step_seconds;
-  $('peak-queue').hidden = !data?.time_step_seconds || !data.peakQueueStep;
-  $('waiting-legend').textContent = data?.geometry ? '대기 차량' : '만차·양보 대기';
-  $('moving-legend').textContent = data?.geometry ? '이동 차량' : '차량';
-  $('vehicle-time-label').textContent = scenario.geographic ? '진입 시각 (초)' : '진입 시각';
-  $('map-heading').closest('.map-panel').classList.toggle('geographic-panel', Boolean(data?.geometry));
-  $('signal-inventory-legend').hidden = !data?.geometry || !scenario.geographic?.signal_inventory?.length;
   const roads = scenario.roads ?? data?.roads ?? [];
   const ports = scenario.ports ?? (scenario.roads === undefined ? data?.explicit_ports : undefined) ?? {};
   $('roads').value = roads.map(([a, b, limit]) => a + ' - ' + b +
@@ -442,41 +380,22 @@ function syncSettings(scenario, data) {
   networkEdited = false;
   $('policy').value = scenario.control?.policy ?? 'preset';
   $('pattern').value = scenario.control?.pattern ?? 'straight_first';
-  $('first').value = scenario.geographic ? (scenario.control?.first_seconds ?? scenario.control?.first ?? 10) :
-    (scenario.control?.first ?? 1);
-  $('second').value = scenario.geographic ? (scenario.control?.second_seconds ?? scenario.control?.second ?? 6) :
-    (scenario.control?.second ?? 1);
-  $('geo-green').value = scenario.control?.green_seconds ?? 12;
-  $('geo-clearance').value = scenario.control?.all_red_seconds ?? 2;
-  showPatternSettings(Boolean(scenario.geographic));
+  $('first').value = scenario.control?.first ?? 1;
+  $('second').value = scenario.control?.second ?? 1;
+  showPatternSettings();
   for (const lane of laneKeys) $('lanes-' + lane).value = scenario.lane_counts?.[lane] ?? (lane === 'LS' ? 0 : 1);
-  const laneLayouts = Object.keys(scenario.edge_lanes ?? {}).length;
-  $('layout-note').textContent = laneLayouts ? `진입 방향 ${laneLayouts}곳에 개별 차로 구성을 적용합니다.` :
-    scenario.map_source ? '이 지도는 기본 차로 구성을 사용합니다.' : '';
-  const geoPorts = Object.entries(scenario.geographic?.ports ?? {});
-  if (scenario.geographic) {
-    updatePorts(data?.entry_ports ?? geoPorts.filter(([, p]) => p.enter !== false).map(([name]) => name),
-      data?.exit_ports ?? geoPorts.filter(([, p]) => p.exit !== false).map(([name]) => name));
-  } else updatePorts(Object.keys(data?.ports ?? ports));
+  $('layout-note').textContent = '';
+  updatePorts(Object.keys(data?.ports ?? ports));
 }
 
-function showPatternSettings(geographic = false) {
+function showPatternSettings() {
   $('pattern-settings').hidden = $('policy').value === 'preset';
-  $('pattern').options[0].textContent = geographic ? '직진·좌회전 동시' : '패턴 없음';
   const pattern = $('pattern').value;
   const noPattern = pattern === 'none', combinedOnly = pattern === 'combined_only';
   $('pattern-timing').hidden = noPattern;
-  $('first-label').textContent = (combinedOnly ? '동시 신호 길이' : '첫 구간') + (geographic ? ' (초)' : '');
-  $('second-label').textContent = '둘째 구간' + (geographic ? ' (초)' : '');
-  for (const key of ['first', 'second']) {
-    $(key).min = geographic ? 0.1 : 1;
-    $(key).max = geographic ? 300 : 60;
-    $(key).step = geographic ? 0.1 : 1;
-  }
-  $('geo-signal-timing').hidden = !geographic;
-  $('geo-green-timing').hidden = !noPattern;
+  $('first-label').textContent = combinedOnly ? '동시 신호 길이' : '첫 구간';
   $('second-timing').hidden = combinedOnly;
-  $('no-pattern-help').hidden = geographic || !noPattern;
+  $('no-pattern-help').hidden = !noPattern;
 }
 
 function updateSettings() {
@@ -486,25 +405,14 @@ function updateSettings() {
     if (selected === 'preset') delete scenario.control;
     else {
       const pattern = $('pattern').value;
-      const starvationSteps = scenario.control?.starvation_steps;
-      const starvationSeconds = scenario.control?.starvation_seconds;
       scenario.control = {policy: selected, pattern};
-      if (starvationSteps !== undefined) scenario.control.starvation_steps = starvationSteps;
-      if (starvationSeconds !== undefined) scenario.control.starvation_seconds = starvationSeconds;
-      if (scenario.geographic) {
-        scenario.control.all_red_seconds = $('geo-clearance').valueAsNumber;
-        if (pattern === 'none') scenario.control.green_seconds = $('geo-green').valueAsNumber;
-        else {
-          scenario.control.first_seconds = $('first').valueAsNumber;
-          if (pattern !== 'combined_only') scenario.control.second_seconds = $('second').valueAsNumber;
-        }
-      } else if (pattern !== 'none') {
+      if (pattern !== 'none') {
         scenario.control.first = $('first').valueAsNumber;
         if (pattern !== 'combined_only') scenario.control.second = $('second').valueAsNumber;
       }
     }
     scenario.lane_counts = Object.fromEntries(laneKeys.map(lane => [lane, $('lanes-' + lane).valueAsNumber]));
-    showPatternSettings(Boolean(scenario.geographic));
+    showPatternSettings();
     $('scenario').value = JSON.stringify(scenario, null, 2);
   } catch (error) {
     $('error').textContent = error.message;
@@ -521,28 +429,12 @@ async function post(path, scenarioJSON, fields = {}) {
   return result;
 }
 
-let roadNetworkDetails = {};
-
-function syncLoadButton() {
-  $('load-network').disabled = scenarioBusy || $('saved-network').disabled || !$('saved-network').value;
-  $('load-congestion').disabled = $('load-network').disabled || !roadNetworkDetails[$('saved-network').value]?.congestion;
-}
-
-function setScenarioBusy(busy) {
-  scenarioBusy = busy;
-  for (const button of ['apply', 'new-network', 'example', 'corridor', 'demo', 'pedestrians']) $(button).disabled = busy;
-  $('compare').disabled = busy || !model;
-  $('add-vehicle').disabled = busy || !$('vehicle-start').options.length || !$('vehicle-destination').options.length;
-  syncLoadButton();
-}
-
-async function apply(getDraft = readDraft) {
-  if (scenarioBusy) return;
-  setScenarioBusy(true);
+async function apply() {
   stop();
+  for (const button of ['apply', 'new-network', 'example', 'corridor', 'demo', 'compare']) $(button).disabled = true;
   $('error').textContent = '';
   try {
-    const {scenario, raw} = await getDraft();
+    const {scenario, raw} = readDraft();
     const data = await post('simulate', raw);
     data.scenario = scenario;
     data.scenarioJSON = raw;
@@ -553,86 +445,40 @@ async function apply(getDraft = readDraft) {
       for (const id of frame.spawned) entered.set(id, frame.time);
       for (const id of frame.arrived) {
         visited++;
-        travel += frame.time - entered.get(id) + (data.time_step_seconds ? 0 : (scenario.time_step ?? 1));
+        travel += frame.time - entered.get(id) + (scenario.time_step ?? 1);
       }
       frame.visited = visited;
       frame.queued = frame.queues.reduce((sum, queue) => sum + queue[3].length, 0);
       frame.pending = data.summary.total - entered.size;
       frame.meanTravel = visited ? travel / visited : null;
     }
-    data.peakQueueStep = data.frames.reduce((peak, frame, i) =>
-      frame.queued > (data.frames[peak - 1]?.queued ?? 0) ? i + 1 : peak, 0);
     model = data;
-    const patterns = Object.values(data.patterns);
-    const signals = data.geometry ? ' · 신호 지점 ' + patterns.filter(phases => phases.length).length + '곳' : '';
-    $('grid-size').textContent = '도로 ' + data.roads.length + '개 · 교차로 ' + patterns.length + '개' + signals;
+    $('grid-size').textContent = '도로 ' + data.roads.length + '개 · 교차로 ' + Object.keys(data.patterns).length + '개';
     $('scenario').value = raw;
     syncSettings(scenario, data);
     $('empty-map').hidden = true;
     canvas.hidden = false;
-    $('comparison').textContent = '현재 지도와 차량으로 FIFO·Greedy·고정 순환·Max Pressure를 비교합니다.';
+    $('comparison').textContent = '현재 지도와 차량으로 FIFO·Greedy·고정 순환을 비교합니다.';
     showStep(0);
   } catch (error) {
     $('error').textContent = error.message;
     if (!model) $('state').textContent = '입력 확인';
   } finally {
-    setScenarioBusy(false);
+    for (const button of ['apply', 'new-network', 'example', 'corridor', 'demo']) $(button).disabled = false;
+    $('compare').disabled = !model;
   }
 }
 
-function loadScenario(path, message) {
-  return apply(async () => {
-    const response = await fetch(path);
-    if (!response.ok) {
-      const result = await response.json().catch(() => null);
-      throw new Error(result?.error ?? message);
-    }
-    const raw = await response.text(), scenario = parseScenario(raw);
-    if (scenario.pedestrians === undefined && model?.scenario.pedestrians !== undefined) {
-      scenario.pedestrians = model.scenario.pedestrians;
-      return {scenario, raw: JSON.stringify(scenario, null, 2)};
-    }
-    return {scenario, raw};
-  });
-}
-
-async function refreshRoadNetworks() {
-  const select = $('saved-network'), previous = select.value, status = $('saved-network-status');
-  select.disabled = $('refresh-networks').disabled = true;
-  syncLoadButton();
-  status.textContent = '목록을 불러오는 중…';
+async function loadExample(path) {
   try {
-    const response = await fetch('/api/road-networks');
-    if (!response.ok) throw new Error();
-    const {networks, details = {}} = await response.json();
-    roadNetworkDetails = details;
-    select.replaceChildren(new Option('도로망 선택', ''), ...networks.map(name => new Option(details[name]?.label ?? name, name)));
-    select.value = networks.includes(previous) ? previous : networks[0] ?? '';
-    select.disabled = !networks.length;
-    status.textContent = networks.length ? '' : '아직 저장된 도로망이 없습니다.';
-  } catch {
-    select.disabled = !previous;
-    status.textContent = '저장된 도로망 목록을 불러오지 못했습니다.';
-  } finally {
-    $('refresh-networks').disabled = false;
-    syncLoadButton();
+    const response = await fetch('/api/' + path);
+    if (!response.ok) throw new Error('예제를 불러오지 못했습니다.');
+    $('scenario').value = await response.text();
+    networkEdited = false;
+    await apply();
+  } catch (error) {
+    $('error').textContent = error.message;
   }
-}
-
-function comparisonTable(titles, values) {
-  const table = document.createElement('table'), header = table.createTHead().insertRow();
-  for (const title of titles) {
-    const cell = document.createElement('th');
-    cell.scope = 'col';
-    cell.textContent = title;
-    header.append(cell);
-  }
-  const rows = table.createTBody();
-  for (const entries of values) {
-    const row = rows.insertRow();
-    for (const entry of entries) row.insertCell().textContent = entry;
-  }
-  return table;
 }
 
 async function compare() {
@@ -642,74 +488,48 @@ async function compare() {
   try {
     const results = await post('compare', current.scenarioJSON);
     if (current !== model) return;
+    const table = document.createElement('table'), header = table.createTHead().insertRow();
+    for (const title of ['방식', '도착 차량', '평균 지체', '평균 이동 시간', '종료 단계']) {
+      const cell = document.createElement('th');
+      cell.scope = 'col'; cell.textContent = title; header.append(cell);
+    }
     const number = value => value == null ? '—' : value.toFixed(2);
-    const entries = Object.entries(results);
-    const panel = $('comparison');
-    const seconds = current.time_step_seconds;
-    panel.replaceChildren(comparisonTable(['방식', '도착 차량', seconds ? '평균 지체 (초)' : '평균 지체',
-      seconds ? '평균 이동 시간 (초)' : '평균 이동 시간', seconds ? '종료 시각 (초)' : '종료 단계'],
-      entries.map(([policy, metrics]) => [policyLabels[policy], metrics.arrived + ' / ' + metrics.total,
+    const rows = table.createTBody();
+    for (const [policy, metrics] of Object.entries(results)) {
+      const row = rows.insertRow();
+      for (const value of [policyLabels[policy], metrics.arrived + ' / ' + metrics.total,
         number(metrics.mean_delay), number(metrics.mean_travel_time),
-        metrics.complete ? (seconds ? number(metrics.last_tick_time) : metrics.steps) :
-          '미완료 (' + (seconds ? number(metrics.last_tick_time) : metrics.steps) + ')'])));
-    const detailed = results.max_pressure?.evaluation;
-    if (!detailed) return;
-
-    const note = document.createElement('p');
-    note.className = 'help';
-    const {window_steps} = detailed;
-    note.textContent = '대기열과 통과량의 공통 관측 구간은 처음 ' +
-      (seconds ? clockNumber.format(window_steps * seconds) + '초' : window_steps + '단계') + '입니다.';
-    panel.append(note, comparisonTable(
-      ['방식', '평균 대기', '평균 대기열', '최대 방향 대기열', '교차로 통과', '대기 P95 / 최대',
-        '최악 방향 평균 지체', '평균 정지'],
-      entries.map(([policy, {evaluation: e}]) => [policyLabels[policy], number(e.mean_wait),
-        number(e.mean_queue), e.max_approach_queue, e.throughput, number(e.wait_p95) + ' / ' + number(e.max_wait),
-        number(e.worst_direction_delay), number(e.mean_stops)])));
-
-    const details = document.createElement('details'), summary = document.createElement('summary');
-    summary.textContent = '교차로·방향별 지표';
-    details.append(summary, comparisonTable(['방식', '교차로·방향', '평균 지체', '평균 대기열', '최대 대기열'],
-      entries.flatMap(([policy, {evaluation: e}]) => Object.entries(e.directions).map(([direction, d]) =>
-        [policyLabels[policy], direction, number(d.mean_delay), number(d.mean_queue), d.max_queue]))));
-    details.append(comparisonTable(['방식', '교차로', '통과 차량 수'],
-      entries.flatMap(([policy, {evaluation: e}]) => Object.entries(e.throughput_by_intersection).map(([point, count]) =>
-        [policyLabels[policy], point, count]))));
-    panel.append(details);
+        metrics.complete ? metrics.steps : '미완료 (' + metrics.steps + ')']) row.insertCell().textContent = value;
+    }
+    $('comparison').replaceChildren(table);
   } catch (error) {
     if (current === model) $('comparison').textContent = error.message;
   } finally {
-    if (current === model) $('compare').disabled = scenarioBusy;
+    if (current === model) $('compare').disabled = false;
   }
 }
 
 $('scenario-form').onsubmit = event => { event.preventDefault(); apply(); };
-$('pedestrians').onchange = () => apply(() => {
-  const {scenario} = readDraft();
-  scenario.pedestrians = $('pedestrians').checked;
-  return {scenario, raw: JSON.stringify(scenario, null, 2)};
-});
 $('new-network').onclick = startNewNetwork;
-$('example').onclick = () => loadScenario('/api/scenario', '예제를 불러오지 못했습니다.');
-$('corridor').onclick = () => loadScenario('/api/corridor', '예제를 불러오지 못했습니다.');
-$('saved-network').onchange = syncLoadButton;
-$('refresh-networks').onclick = refreshRoadNetworks;
-function loadNetworkPreset(preset) {
-  const name = $('saved-network').value;
-  if (name) return loadScenario('/api/road-networks/' + encodeURIComponent(name) + '?preset=' + preset, '도로망을 불러오지 못했습니다.');
-}
-$('load-network').onclick = () => loadNetworkPreset('example');
-$('load-congestion').onclick = () => loadNetworkPreset('congestion');
+$('example').onclick = () => loadExample('scenario');
+$('corridor').onclick = () => loadExample('corridor');
 $('compare').onclick = compare;
-$('demo').onclick = () => apply(async () => {
-  const {scenario, raw} = readDraft();
-  const result = await post('demo', raw);
-  scenario.vehicles = result.vehicles;
-  return {scenario, raw: JSON.stringify(scenario, null, 2)};
-});
+$('demo').onclick = async () => {
+  $('demo').disabled = true;
+  try {
+    const {scenario, raw} = readDraft();
+    const result = await post('demo', raw);
+    scenario.vehicles = result.vehicles;
+    $('scenario').value = JSON.stringify(scenario, null, 2);
+    await apply();
+  } catch (error) {
+    $('error').textContent = error.message;
+  } finally {
+    $('demo').disabled = false;
+  }
+};
 $('add-vehicle').onclick = async () => {
-  if (scenarioBusy) return;
-  setScenarioBusy(true);
+  $('add-vehicle').disabled = true;
   try {
     const {scenario, raw} = readDraft();
     const start = $('vehicle-start').value, destination = $('vehicle-destination').value;
@@ -728,7 +548,7 @@ $('add-vehicle').onclick = async () => {
   } catch (error) {
     $('error').textContent = error.message;
   } finally {
-    setScenarioBusy(false);
+    $('add-vehicle').disabled = $('vehicle-start').options.length < 2;
   }
 };
 $('roads').oninput = () => { networkEdited = true; };
@@ -737,14 +557,14 @@ $('ports').oninput = () => {
   try { updatePorts(Object.keys(readPorts())); }
   catch { updatePorts([]); }
 };
-for (const id of ['policy', 'pattern', 'first', 'second', 'geo-green', 'geo-clearance', ...laneKeys.map(lane => 'lanes-' + lane)]) {
+for (const id of ['policy', 'pattern', 'first', 'second', ...laneKeys.map(lane => 'lanes-' + lane)]) {
   $(id).onchange = updateSettings;
 }
 $('scenario').onchange = () => {
   try {
     const scenario = readScenario();
     const previous = model?.scenario;
-    const sameNetwork = previous && ['rows', 'cols', 'layout', 'roads', 'ports', 'auto_ports', 'geographic']
+    const sameNetwork = previous && ['rows', 'cols', 'layout', 'roads', 'ports']
       .every(key => JSON.stringify(scenario[key]) === JSON.stringify(previous[key]));
     syncSettings(scenario, sameNetwork ? model : undefined);
   }
@@ -758,20 +578,13 @@ $('scenario').onfocus = () => {
 $('reset').onclick = () => { stop(); showStep(0); };
 $('previous').onclick = () => { stop(); showStep(index - 1); };
 $('next').onclick = () => { stop(); advance(); };
-$('peak-queue').onclick = () => { stop(); showStep(model.peakQueueStep); };
 $('seek').oninput = event => { stop(); showStep(Number(event.target.value)); };
 $('play').onclick = () => {
   if (timer !== null) { stop(); return; }
   if (index === model.frames.length) showStep(0);
   $('play').textContent = '일시 정지';
-  timer = setInterval(advance, playbackInterval());
+  timer = setInterval(advance, playbackDelay);
   advance();
-};
-$('geo-playback-rate').onchange = () => {
-  if (timer === null) return;
-  clearInterval(timer);
-  timer = setInterval(advance, playbackInterval());
-  drawMap(true);
 };
 new ResizeObserver(() => drawMap()).observe(canvas.parentElement);
 
@@ -793,7 +606,6 @@ function startNewNetwork() {
   $('grid-size').textContent = '도로망을 입력하거나 예제를 불러오세요.';
   $('comparison').textContent = '현재 지도와 차량으로 FIFO·Greedy·고정 순환을 비교합니다.';
   for (const id of ['arrived', 'queued', 'pending', 'travel']) $(id).textContent = '—';
-  $('pedestrian-status').hidden = true;
   $('error').textContent = '';
   showEvents();
 }
@@ -801,14 +613,11 @@ function startNewNetwork() {
 function start() {
   if (location.protocol === 'file:') {
     $('file-help').hidden = false;
-    for (const id of ['apply', 'example', 'corridor', 'demo', 'new-network', 'add-vehicle',
-      'refresh-networks', 'load-network', 'load-congestion', 'pedestrians']) $(id).disabled = true;
+    for (const id of ['apply', 'example', 'corridor', 'demo', 'new-network', 'add-vehicle']) $(id).disabled = true;
     $('grid-size').textContent = '서버 접속 필요';
     $('state').textContent = '시작 전';
     return;
   }
   startNewNetwork();
-  refreshRoadNetworks();
 }
-bindGeographicMap();
 start();
