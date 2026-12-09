@@ -36,7 +36,7 @@ ASSETS = {
 def uses_current_engine(scenario):
     control = scenario.get("control", {})
     return (any(key in scenario for key in ("geographic", "roads", "edge_lanes"))
-            or control.get("policy") in (current.MAX_PRESSURE_POLICY, current.BUCHEON_POLICY)
+            or control.get("policy") in (current.MAX_PRESSURE_POLICY, *current.BUCHEON_INPUT_IDS)
             or any(key in control for key in ("pattern", "first", "second")))
 
 
@@ -183,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
 
                 progress(None, "요청을 처리하고 있습니다.")
             if self.path == "/api/demo":
-                if (scenario.get("control", {}).get("policy") == current.BUCHEON_POLICY
+                if (scenario.get("control", {}).get("policy") in current.BUCHEON_INPUT_IDS
                         and not any(k in scenario for k in ("geographic", "roads", "edge_lanes"))):
                     vehicles = demo_vehicles({k: v for k, v in scenario.items() if k != "control"}, progress)
                 else:

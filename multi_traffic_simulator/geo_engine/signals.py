@@ -1,16 +1,15 @@
-"""Time-of-day cycle coordination with queue-responsive green splits."""
+"""Bucheon time-of-day plans fitted to observed phase markers."""
 from bisect import bisect_right
 from dataclasses import dataclass
-from decimal import Decimal
 from itertools import accumulate
 from math import atan2, ceil, cos, degrees, floor, radians
 import re
 
-POLICY = "bucheon_adaptive"
-DEFAULT_RESPONSE = 0.15
+POLICY = "bucheon_tod"
+# Previously exported scenarios used the old identifier. All loads use the TOD schedule.
+BUCHEON_INPUT_IDS = (POLICY, "bucheon_adaptive")
 MIN_GREEN_SECONDS = 6
 CHANGE_SECONDS = 4
-PRIOR_VEHICLES = 12
 # Monday calibration: (phase-1 offset from sample start, four stage durations
 # including change intervals). Sunday is reserved for evaluation.
 PROFILES = {
@@ -71,31 +70,16 @@ class JunctionPlan:
         else:
             # Non-cardinal / multi-leg geometry: protect one approach at a time.
             groups = [((i,), (0, 1)) for i, edge in enumerate(node.inward_edges) if edge]
-        self.group_for = {(arm, turn): i for i, (indices, turns) in enumerate(groups)
+        group_for = {(arm, turn): i for i, (indices, turns) in enumerate(groups)
                           for arm in indices for turn in turns}
-        self.patterns = tuple(Pattern(tuple(tuple(self.group_for.get((arm, turn)) == i for turn in range(3))
+        self.patterns = tuple(Pattern(tuple(tuple(group_for.get((arm, turn)) == i for turn in range(3))
                                             for arm in range(len(node.inward_edges))))
                               for i in range(len(groups) + 1))
         self.next_cycle = None
         self.boundaries = ()
         self.phases = ()
 
-    def demand(self, node, tick, size):
-        demand = [0] * size
-        for arm, edge in enumerate(node.inward_edges):
-            if not edge:
-                continue
-            for lane in edge.lanes:
-                for vehicle in lane.vehicles:
-                    if vehicle.queued_since > tick or not vehicle.next_edge.may_put(vehicle):
-                        break
-                    turn = vehicle.route[vehicle.progression].movement
-                    stage = self.group_for.get((arm, turn))
-                    if stage is not None:
-                        demand[stage] += 1
-        return demand
-
-    def update(self, node, tick, clock, step, response):
+    def update(self, tick, clock, step):
         hour = int(clock // 3600) % 24
         night = 21 if self.site in "AD" else 22
         period = (bisect_right((6, 10, 17, night), hour) - 1) % 4
@@ -114,15 +98,7 @@ class JunctionPlan:
         if self.next_cycle is None:
             elapsed = (clock - SAMPLE_HOURS[period] * 3600 - offset) % sum(nominal)
             start -= min(cycle - 1, int(elapsed / step))
-        demand = self.demand(node, tick, groups) if start == tick and response else [0] * groups
-        # Twelve equivalent queued vehicles act as a prior; an empty queue
-        # reproduces the nominal split and a heavy queue moves up to response of the flexible green.
-        volume = sum(demand)
-        mix = response * volume / (volume + PRIOR_VEHICLES)
-        prior_total = sum(prior)
-        weights = [(1 - mix) * p / prior_total + mix * q / max(volume, 1)
-                   for p, q in zip(prior, demand)]
-        allocations = apportioned(flexible, weights)
+        allocations = apportioned(flexible, prior)
         lengths = []
         phases = []
         for i, extra in enumerate(allocations):
@@ -143,11 +119,6 @@ class BucheonControl:
         h, m = map(int, start.split(":"))
         self.start = h * 3600 + m * 60
         self.step = step
-        value = settings.get("response", DEFAULT_RESPONSE)
-        if (isinstance(value, bool) or not isinstance(value, (int, float, Decimal))
-                or (isinstance(value, Decimal) and not value.is_finite()) or not 0 <= value <= 1):
-            raise ValueError("response must be a number between 0 and 1")
-        self.response = float(value)
         ids = [n.point if isinstance(n.point, str) else f"{n.point[0]},{n.point[1]}" for n in nodes]
         default_grid = {f"{i//3},{i%3}": site for i, site in enumerate("ABCDEF")}
         if sites is None:
@@ -164,5 +135,5 @@ class BucheonControl:
         plan = self.plans[node.point]
         if plan.next_cycle is None or tick >= plan.next_cycle:
             clock = (self.start + tick * self.step) % 86400
-            plan.update(node, tick, clock, self.step, self.response)
+            plan.update(tick, clock, self.step)
         return plan.phases[bisect_right(plan.boundaries, tick)]

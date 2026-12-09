@@ -11,7 +11,6 @@ from statistics import mean, median
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from geo_engine.simulator import load_scenario
-from geo_engine.signals import DEFAULT_RESPONSE
 
 TIMES = {"mon_am": "08:00", "mon_noon": "12:00", "mon_pm": "18:00",
          "mon_night": "22:00", "sun_am": "08:00"}
@@ -40,8 +39,8 @@ def scenario_for(case, source=None):
     return scenario
 
 
-def benchmark(case, scenario, observed, response):
-    sim = load_scenario({**scenario, "control": {**scenario["control"], "response": response}})
+def benchmark(case, scenario, observed):
+    sim = load_scenario(scenario)
     phase_starts = defaultdict(list)
     previous = {}
     for tick in range(WINDOW):
@@ -69,7 +68,7 @@ def benchmark(case, scenario, observed, response):
         cycle_errors.append(abs(median(periods) - target["cycle"]))
         sites[site] = dict(cycle_median_s=median(periods), cycles=len(periods), marker_gaps_s=fitted,
                            observed_marker_gaps_s=target["gaps"])
-    return dict(case=case, response=response, vehicles=sim.total, arrived_by_90min=arrived,
+    return dict(case=case, vehicles=sim.total, arrived_by_90min=arrived,
                 remaining_at_90min=sim.total-arrived, arrived_after_drain=summary["arrived"],
                 mean_completed_delay_s=summary["mean_delay"], cycle_mae_s=mean(cycle_errors),
                 marker_gap_mae_s=mean(gap_errors), sites=sites)
@@ -80,8 +79,6 @@ def main():
     parser.add_argument("--case", choices=TIMES)
     parser.add_argument("--csv", type=Path, help="use a different t/path vehicle input with --case")
     parser.add_argument("--export", type=Path, help="write simulator scenario JSON for --case")
-    parser.add_argument("--response", type=float, nargs="+", default=[0, DEFAULT_RESPONSE],
-                        help="fractions of flexible green available for queue adjustment")
     args = parser.parse_args()
     if (args.csv or args.export) and not args.case:
         parser.error("--csv and --export require --case")
@@ -98,8 +95,7 @@ def main():
     results = []
     for case in ([args.case] if args.case else TIMES):
         scenario = scenario_for(case, args.csv)
-        for response in args.response:
-            results.append(benchmark(case, scenario, observed[case], response))
+        results.append(benchmark(case, scenario, observed[case]))
     print(json.dumps(results, ensure_ascii=False, indent=2))
 
 

@@ -17,8 +17,10 @@ from random import Random
 
 if __package__:
     from .geo_engine.pedestrians import PedestrianCrossings
+    from .geo_engine.signals import BUCHEON_INPUT_IDS
 else:
     from geo_engine.pedestrians import PedestrianCrossings
+    from geo_engine.signals import BUCHEON_INPUT_IDS
 
 
 class LaneProgressDirection(IntEnum):
@@ -570,7 +572,7 @@ def build_grid(rows, cols, points, lane_counts, default_counts, edge_overrides, 
 
 
 def load_scenario(data):
-    if data.get("control", {}).get("policy") == "bucheon_adaptive":
+    if data.get("control", {}).get("policy") in BUCHEON_INPUT_IDS:
         if __package__:
             from .geo_engine.simulator import load_scenario as load_modern
         else:

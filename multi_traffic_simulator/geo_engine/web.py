@@ -5,7 +5,7 @@ from math import ceil
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
-from .simulator import (BUCHEON_POLICY, MAX_PRESSURE_POLICY, POLICIES, SIDES, FiniteEdge, InfiniteEdge,
+from .simulator import (BUCHEON_INPUT_IDS, MAX_PRESSURE_POLICY, POLICIES, SIDES, FiniteEdge, InfiniteEdge,
                         demo_vehicles, find_vehicle_path, load_scenario, point_id)
 
 
@@ -200,7 +200,7 @@ def simulate_for_web(scenario, max_steps, progress=None):
 def compare_for_web(scenario, max_steps, progress=None):
     settings = scenario.get("control", {})
     results = {}
-    evaluate = settings.get("policy") in (MAX_PRESSURE_POLICY, BUCHEON_POLICY)
+    evaluate = settings.get("policy") in (MAX_PRESSURE_POLICY, *BUCHEON_INPUT_IDS)
     for index, policy in enumerate(POLICIES):
         if progress:
             progress(index / len(POLICIES), f"알고리즘 비교 {index + 1} / {len(POLICIES)} · {policy}")

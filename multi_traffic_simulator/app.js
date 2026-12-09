@@ -7,7 +7,7 @@ let stride = 133;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const playbackDelay = 760, laneKeys = ['L', 'S', 'R', 'LS'];
 const policyLabels = {fifo: 'FIFO', greedy: 'Greedy', round_robin: '고정 순환',
-  max_pressure: 'Max Pressure', bucheon_adaptive: '부천 수요 반응형'};
+  max_pressure: 'Max Pressure', bucheon_tod: '부천 시간대별 신호'};
 const phaseLabels = ['남북 직진', '동서 직진', '남북 좌회전', '동서 좌회전'];
 let roadNetworkDetails = {};
 let model = null, index = 0, timer = null, animation = 0;
@@ -527,14 +527,19 @@ function selectedPoints(scenario) {
     Array.from({length: scenario.cols}, (_, col) => [row, col])).flat();
 }
 
+function policyFor(scenario) {
+  const policy = scenario.control?.policy;
+  return policy === 'bucheon_adaptive' ? 'bucheon_tod' : policy;
+}
+
 function usesCurrentEngine(scenario) {
   const control = scenario.control ?? {};
   return ['geographic', 'roads', 'edge_lanes'].some(key => key in scenario)
-    || ['max_pressure', 'bucheon_adaptive'].includes(control.policy) || ['pattern', 'first', 'second'].some(key => key in control);
+    || ['max_pressure', 'bucheon_tod'].includes(policyFor(scenario)) || ['pattern', 'first', 'second'].some(key => key in control);
 }
 
 function usesPresetDemand(scenario) {
-  if (scenario.control?.policy === 'bucheon_adaptive' && !scenario.geographic && !scenario.roads && !scenario.edge_lanes) return false;
+  if (policyFor(scenario) === 'bucheon_tod' && !scenario.geographic && !scenario.roads && !scenario.edge_lanes) return false;
   return usesCurrentEngine(scenario);
 }
 
@@ -603,7 +608,7 @@ function syncSettings(scenario, data) {
   $('vehicle-count').value = scenario.vehicle_count ?? Math.max(1, Math.min(10000, scenario.vehicles?.length ?? 0));
   if (!currentEngine) gridVehicleCount = $('vehicle-count').valueAsNumber;
   showVehicleCount();
-  $('policy').value = scenario.control?.policy ?? 'preset';
+  $('policy').value = policyFor(scenario) ?? 'preset';
   const durations = scenario.control?.durations ?? [scenario.control?.first ?? 1,
     scenario.control?.first ?? 1, scenario.control?.second ?? 1, scenario.control?.second ?? 1];
   setPhaseDurations(durations);
@@ -627,7 +632,7 @@ function showVehicleCount() {
 
 function showPatternSettings(scenario) {
   const selected = $('policy').value, geographic = Boolean(scenario.geographic);
-  const bucheon = selected === 'bucheon_adaptive';
+  const bucheon = selected === 'bucheon_tod';
   $('bucheon-settings').hidden = !bucheon;
   const modern = usesCurrentEngine(scenario) || selected === 'max_pressure' || bucheon;
   const pattern = $('adaptive-pattern').value, split = !['none', 'combined_only'].includes(pattern);
@@ -673,9 +678,8 @@ function updateSettings() {
     const scenario = readScenario();
     const selected = $('policy').value;
     if (selected === 'preset') delete scenario.control;
-    else if (selected === 'bucheon_adaptive') {
-      scenario.control = {policy: selected, start_time: $('bucheon-start').value || '08:00',
-        ...(scenario.control?.response != null ? {response: scenario.control.response} : {})};
+    else if (selected === 'bucheon_tod') {
+      scenario.control = {policy: selected, start_time: $('bucheon-start').value || '08:00'};
     } else if (usesCurrentEngine(scenario) || selected === 'max_pressure') {
       const pattern = $('adaptive-pattern').value;
       const control = {...scenario.control, policy: selected, pattern};

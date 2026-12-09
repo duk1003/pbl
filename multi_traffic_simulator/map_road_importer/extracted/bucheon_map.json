@@ -492,7 +492,7 @@
     ]
   },
   "control": {
-    "policy": "bucheon_adaptive",
+    "policy": "bucheon_tod",
     "start_time": "08:00"
   },
   "vehicles": [

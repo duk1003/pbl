@@ -16,11 +16,11 @@ from math import asin, atan2, ceil, cos, degrees, floor, radians, sin, sqrt
 from pathlib import Path
 
 if __package__:
-    from .signals import BucheonControl, Pattern, POLICY as BUCHEON_POLICY
+    from .signals import BUCHEON_INPUT_IDS, BucheonControl, Pattern, POLICY as BUCHEON_POLICY
     from .evaluation import Evaluation
     from .pedestrians import PedestrianCrossings
 else:
-    from signals import BucheonControl, Pattern, POLICY as BUCHEON_POLICY
+    from signals import BUCHEON_INPUT_IDS, BucheonControl, Pattern, POLICY as BUCHEON_POLICY
     from evaluation import Evaluation
     from pedestrians import PedestrianCrossings
 
@@ -994,7 +994,7 @@ def load_scenario(data):
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
     control = None
     if "control" in data:
-        if data["control"]["policy"] == BUCHEON_POLICY:
+        if data["control"]["policy"] in BUCHEON_INPUT_IDS:
             control = BucheonControl(data["control"], time_step, intersections, data.get("bucheon_sites"))
         else:
             control = DirectionControl(data["control"], time_step, geographic=geographic is not None)

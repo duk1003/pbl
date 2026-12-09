@@ -116,11 +116,11 @@ test('editing geographic signal timing preserves directional lanes and uses seco
 test('Bucheon control keeps edited trips and exposes its own clock on a grid', () => {
   const h = harness(base);
   h.run('syncSettings(readScenario())');
-  h.element('policy').value = 'bucheon_adaptive';
+  h.element('policy').value = 'bucheon_tod';
   h.element('bucheon-start').value = '17:30';
   h.run('updateSettings()');
   const scenario = JSON.parse(h.element('scenario').value);
-  assert.deepEqual(scenario.control, {policy: 'bucheon_adaptive', start_time: '17:30'});
+  assert.deepEqual(scenario.control, {policy: 'bucheon_tod', start_time: '17:30'});
   assert.deepEqual(scenario.vehicles, base.vehicles);
   assert.equal(h.element('bucheon-settings').hidden, false);
   assert.equal(h.element('adaptive-settings').hidden, true);
