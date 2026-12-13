@@ -49,3 +49,28 @@ class SignalTests(unittest.TestCase):
                 if r["kind"] == "phase_gap" and r["sep23_status"] == "compared"]
         self.assertEqual(len(gaps), 19)
         self.assertTrue(all(r["sep23_minus_mon_s"] == 0 for r in gaps))
+
+
+class SourceTests(unittest.TestCase):
+    def test_public_request_uses_no_credentials(self):
+        from .collect import request_for
+        req = request_for(1, "BC002N0193", False, "unused")
+        self.assertNotIn("X-api-key", req.headers)
+        self.assertIn(b"sttcTypCd=030", req.data)
+        self.assertIn(b"2026-09-23", req.data)
+        api = request_for(3, "BC002N0193", True, "test")
+        self.assertTrue(api.full_url.startswith("https://"))
+        self.assertNotIn(b"sttcTypCd", api.data)
+        self.assertNotIn(b"test", api.data)
+
+    def test_wrong_day_rejected(self):
+        import json
+        from .collect import validate
+        row = read(ROOT / "raw/turn_counts_30min.csv")[0]
+        with self.assertRaises(ValueError):
+            validate(json.dumps({"success": True, "data": [row]}), 1, "B")
+
+    def test_incomplete_window_does_not_pass(self):
+        from .congestion import window
+        self.assertIsNone(window({i: {} for i in range(0, 60, 5)}, 0))
+        self.assertIsNone(window({i: {} for i in [0, 30, 60, 65]}, 0))
