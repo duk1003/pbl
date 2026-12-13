@@ -97,3 +97,15 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(arm_of({"acsrNm": "굴포로사거리", "crsrdNm": "굴포로4R-남(북향)"}), "S")
         with self.assertRaises(ValueError):
             arm_of({"acsrNm": "북측 접근로", "crsrdNm": "굴포로4R-남(북향)"})
+
+    def test_three_wednesdays_share_the_same_eleven_timestamps(self):
+        from .congestion import observations, window
+        days = dict(observations())
+        keys = ("20260909", "20260916", "20260923")
+        samples = [{t for t in days[d] if 1020 <= t < 1110} for d in keys]
+        self.assertEqual(len(samples[0]), 11)
+        self.assertEqual(samples[0], samples[1])
+        self.assertEqual(samples[1], samples[2])
+        before1, before2, peak = [window(days[d], 1020)[0] for d in keys]
+        self.assertAlmostEqual(peak, 270.387, places=3)
+        self.assertAlmostEqual(100*(2*peak/(before1+before2)-1), 20.25, places=2)
