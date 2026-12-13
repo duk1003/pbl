@@ -1,4 +1,4 @@
-"""Evaluate five Bucheon inputs or convert a vehicle CSV to a simulator scenario."""
+"""Evaluate the five signal benchmarks, run a full-day case, or export a scenario."""
 import argparse
 import csv
 import gzip
@@ -14,6 +14,7 @@ from geo_engine.simulator import load_scenario
 
 TIMES = {"mon_am": "08:00", "mon_noon": "12:00", "mon_pm": "18:00",
          "mon_night": "22:00", "sun_am": "08:00"}
+LONG_CASES = {"mon_04_24": "04:00", "sun_24h": "00:00"}
 WINDOW = 5400
 
 
@@ -21,9 +22,9 @@ def scenario_for(case, source=None):
     path = HERE.parent / "map_road_importer/extracted/bucheon_map.json"
     scenario = json.loads(path.read_text(encoding="utf-8"))
     scenario.pop("demand_presets")
-    scenario["control"]["start_time"] = TIMES[case]
+    scenario["control"]["start_time"] = (TIMES | LONG_CASES)[case]
     vehicles = []
-    source = source or HERE / f"{case}.csv.gz"
+    source = source or HERE / "cases" / f"{case}.csv"
     opener = gzip.open if source.suffix == ".gz" else open
     with opener(source, "rt", encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
@@ -41,6 +42,17 @@ def scenario_for(case, source=None):
 
 def benchmark(case, scenario, observed):
     sim = load_scenario(scenario)
+    if case in LONG_CASES:
+        # The signal reference contains only the five 90-minute observation windows.
+        hours = 24 - int(LONG_CASES[case][:2])
+        for _ in range(hours * 3600):
+            sim.step()
+        arrived = len(sim.arrivals)
+        summary = sim.run(10000)
+        return dict(case=case, vehicles=sim.total, window_hours=hours,
+                    arrived_by_midnight=arrived, remaining_at_midnight=sim.total-arrived,
+                    arrived_after_drain=summary["arrived"], complete=summary["complete"],
+                    mean_completed_delay_s=summary["mean_delay"])
     phase_starts = defaultdict(list)
     previous = {}
     for tick in range(WINDOW):
@@ -76,7 +88,8 @@ def benchmark(case, scenario, observed):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=TIMES)
+    parser.add_argument("--case", choices=TIMES | LONG_CASES,
+                        help="default: evaluate the five 90-minute signal benchmarks")
     parser.add_argument("--csv", type=Path, help="use a different t/path vehicle input with --case")
     parser.add_argument("--export", type=Path, help="write simulator scenario JSON for --case")
     args = parser.parse_args()

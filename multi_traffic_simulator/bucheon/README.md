@@ -3,8 +3,39 @@
 북쪽 도약로는 서쪽부터 A 굴포로, B 중원고, C 중원초교사거리이며 남쪽 계남로는 D 석천초교, E 길주, F 금강마을419동앞사거리다.
 
 - `observed_timings.csv`는 2026년 11월 30일 월요일과 29일 일요일의 [부천시 주기 자료](http://data.bcits.go.kr/category/category4)와 [현시별 대기행렬 자료](http://data.bcits.go.kr/category/category3)에서 계산한 값이다. `cycle_median_s`는 연속 주기번호의 발생시각 차이 중앙값, `marker_gap_median_s`는 현시번호 사이 간격의 중앙값이다. 마지막 간격은 다음 주기 1번까지다. 이 간격에는 미관측 현시와 신호 전환시간이 들어갈 수 있다.
-- 다섯 CSV 압축파일은 기존 연구에서 회전교통량에 맞춰 생성한 **합성 차량 입력**이다. 차량 ID, 케이스 시작 후 진입 시각(초), 전체 경로를 보존했다. 월요일 시작 시각은 각각 08시, 12시, 18시, 22시이고 일요일은 08시다. 각 창은 90분이다.
+- [cases](cases)에는 부천시 회전교통량에 맞춰 생성한 **합성 차량 입력** 7개가 있다. 각 행은 `vehicle_id,t,s,d,path,movements`를 담는다. `t`는 입력 시작 후 진입을 요청하는 정수 초다. 실제 차량별 궤적과 진입 초는 공개 집계에서 추정했다. 기존 5개 압축 파일은 같은 차량의 ID·시각·경로만 담은 호환용 사본이다.
 - A·D에서 관측되지 않은 마지막 구간은 직진과 양방향 좌회전을 65 대 35로, B·E·F는 동쪽과 서쪽 진입 직좌를 50 대 50으로 나누었다. D·E의 2024년 10월 25일 19시 조사 비율을 다른 날짜 및 유사 방향 구성의 지점에 적용한 모형 가정이다. C에서는 네 번호 모두 관측됐다. [국토교통부 교통영향평가 원자료](https://www.data.go.kr/data/15147001/fileData.do)
+
+## 교통량 집계와 신호 시계
+
+한국 시각 기준이며 각 구간은 끝 시각을 제외한다. 앞의 5개 케이스는 원래 30분의 준비 구간과 60분의 본 구간을 합쳐 만든 입력이다. 기존 신호 비교 실험은 첫 차량부터 90분을 모두 사용하며 시뮬레이터 시계를 신호 관측 시작에 맞췄다. 따라서 이 실험의 시계가 원래 교통량 집계보다 30분 앞서간다.
+
+| 케이스 | 차량 집계 시간 | 시뮬레이터 시작 | 차량 수 |
+|---|---|---|---:|
+| [mon_am](cases/mon_am.csv) | 11월 30일 07:30~09:00 | 08:00 | 10,813 |
+| [mon_noon](cases/mon_noon.csv) | 11월 30일 11:30~13:00 | 12:00 | 7,027 |
+| [mon_pm](cases/mon_pm.csv) | 11월 30일 17:30~19:00 | 18:00 | 10,292 |
+| [mon_night](cases/mon_night.csv) | 11월 30일 21:30~23:00 | 22:00 | 2,866 |
+| [sun_am](cases/sun_am.csv) | 11월 29일 07:30~09:00 | 08:00 | 3,115 |
+| [mon_04_24](cases/mon_04_24.csv) | 11월 30일 04:00~24:00 | 04:00 | 91,758 |
+| [sun_24h](cases/sun_24h.csv) | 11월 29일 00:00~24:00 | 00:00 | 64,447 |
+
+장시간 입력은 1시간 집계에서 별도로 생성했으므로 같은 날의 짧은 입력과 관측 시간이 겹친다. 월요일 03시 중원초교 동측 기록이 누락돼 월요일은 04시부터 시작한다. 장시간 실험에서는 5개 신호 관측 창을 벗어나는 시간에도 대표 시간대별 신호표를 사용한다.
+
+## 입력 재생성
+
+`multi_traffic_simulator`에서 NumPy와 SciPy가 설치된 Python으로 실행한다. 검증 환경은 Python 3.12, NumPy 1.26.4, SciPy 1.13.1이다.
+
+```bash
+python3 bucheon/generate.py --seed 20261130 --out /tmp/bucheon-generated
+python3 bucheon/benchmark.py --case mon_am --csv /tmp/bucheon-generated/cases/mon_am.csv
+```
+
+출력 폴더에 차량 CSV 7개, 입출구별 추정량 `od.csv`, 경로별 추정량 `route_flows.csv`, 집계 적합 결과 `checks/fit.csv`와 `checks/summary.csv`가 생긴다. `--out`을 생략하면 저장소 안의 해당 파일을 갱신한다.
+
+- [부천시 교통량](http://data.bcits.go.kr/category/category1)에서 받은 [30분 자료](raw/turn_counts_30min.csv)와 [1시간 자료](raw/hourly_approaches_2days.csv)의 차종 ‘전체’ 행에서 좌회전·직진·우회전 대수를 사용했다. [생성기 입력](raw/movements.csv)은 교차로 6개 × 진입 방향 4개 × 회전 3개의 관측값이다. `in_heading`은 차량이 주행하는 방향이다. 북쪽에서 남쪽으로 들어오면 S다.
+- [지도 연결 관계](map/edges.csv)에서 입구 10개와 출구별 최소 교차로 수 경로를 구한다. 시간 구간마다 입구 합계를 고정하고, 72개 회전량과의 가중제곱오차 및 상대 엔트로피 벌점(가중치 0.1)을 최소화한다. 경로별 대수를 정수로 배분한 뒤 해당 구간 안에서 진입 초를 균등 추출한다.
+- [자료 출처](raw/sources.csv), [시 조회 이력](raw/queries.csv), [신호 조회 이력](signals/queries.csv)과 각 폴더의 원본 응답 ZIP으로 관측값을 대조할 수 있다. [장시간 원본 응답](raw/hourly_city_responses.zip)은 날짜·교차로·시각을 파일명에 담았다.
 
 ## 신호 정책
 
@@ -22,9 +53,13 @@
 ```bash
 python bucheon/benchmark.py --case mon_am
 python bucheon/benchmark.py
+python bucheon/benchmark.py --case mon_04_24
+python bucheon/benchmark.py --case sun_24h
 python bucheon/benchmark.py --case mon_am --csv my_vehicles.csv --export my_scenario.json
 python simulator.py my_scenario.json --max-steps 20000
 ```
+
+옵션 없이 실행하면 기존 90분 5개 케이스를 평가한다. 장시간 케이스는 자정까지의 도착·잔류 대수, 추가로 최대 10,000초를 진행한 뒤의 도착 대수와 완료 여부, 도착 차량의 평균 지체를 출력한다.
 
 CSV는 `vehicle_id,t,path` 열을 사용한다. 예를 들어 `car17,31,in.A.W>A>B>E>out.E.S`는 시작 31초 뒤 A의 서쪽으로 들어와 B를 거쳐 E 남쪽으로 나간다. CSV 변환기의 경로는 부천 지도 기준이다. 임의의 다른 맵은 시뮬레이터의 기존 JSON 형식으로 준다. 제어 설정 예시는 다음과 같다.
 
