@@ -1,5 +1,7 @@
 # 부천 6개 교차로 실험 자료
 
+[명절 전후 혼잡 분석과 17시 실험](holiday/README.md)에서 9월 23일 관측 속도와 11월 30일 차량 수요를 구분해 제공한다.
+
 북쪽 도약로는 서쪽부터 A 굴포로, B 중원고, C 중원초교사거리이며 남쪽 계남로는 D 석천초교, E 길주, F 금강마을419동앞사거리다.
 
 - `observed_timings.csv`는 2026년 11월 30일 월요일과 29일 일요일의 [부천시 주기 자료](http://data.bcits.go.kr/category/category4)와 [현시별 대기행렬 자료](http://data.bcits.go.kr/category/category3)에서 계산한 값이다. `cycle_median_s`는 연속 주기번호의 발생시각 차이 중앙값, `marker_gap_median_s`는 현시번호 사이 간격의 중앙값이다. 마지막 간격은 다음 주기 1번까지다. 이 간격에는 미관측 현시와 신호 전환시간이 들어갈 수 있다.
