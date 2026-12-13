@@ -20,3 +20,32 @@ class HolidayDemandTests(unittest.TestCase):
         for bad in (data[1:], data + data[:1]):
             with self.assertRaises(ValueError):
                 totals(bad, MONDAY + HALF, HALF, 1)
+
+
+class SignalTests(unittest.TestCase):
+    def test_unavailable_date_is_not_reported_as_unchanged(self):
+        from .signals import compare
+        rows = list(compare())
+        self.assertTrue(all(r["sep23_minus_mon_s"] is None for r in rows))
+        cycles = [r for r in rows if r["kind"] == "cycle"]
+        self.assertEqual(len(cycles), 18)
+        self.assertTrue(all(r["sun_minus_mon_s"] == 0 for r in cycles))
+
+    def test_changed_cycle_and_missing_records(self):
+        from .signals import compare, HOLIDAY
+        from datetime import timedelta
+        rows = [{"nodeId": "BC002N0193", "totDtm": str(HOLIDAY + timedelta(seconds=180 * n)),
+                 "cyclNo": n} for n in [0, 1, 2, 3, 6]]
+        result = next(compare(rows))
+        self.assertEqual(result["sep23_n"], 3)
+        self.assertEqual(result["sep23_minus_mon_s"], 10)
+
+    def test_matched_marker_comparison(self):
+        from .signals import compare
+        # Unit-test fixture only. No generated September observations are saved.
+        rows = [dict(r, totDtm=r["totDtm"].replace("2026-11-30", "2026-09-23"))
+                for r in read(ROOT / "signals/phase_queue_raw.csv") if r["case"] == "mon_pm"]
+        gaps = [r for r in compare(phases=rows)
+                if r["kind"] == "phase_gap" and r["sep23_status"] == "compared"]
+        self.assertEqual(len(gaps), 19)
+        self.assertTrue(all(r["sep23_minus_mon_s"] == 0 for r in gaps))

@@ -1,0 +1,50 @@
+﻿time_kst,site,kind,marker,mon_labels,mon_n,mon_median_s,sun_labels,sun_n,sun_median_s,sep23_labels,sep23_n,sep23_median_s,sun_minus_mon_s,sun_status,sep23_minus_mon_s,sep23_status
+17:00,A,cycle,,,9,170,,9,170,,0,,0,compared,,insufficient
+17:00,B,cycle,,,8,205.0,,8,205.0,,0,,0.0,compared,,insufficient
+17:00,C,cycle,,,9,180,,9,180,,0,,0,compared,,insufficient
+17:00,D,cycle,,,9,170,,9,170,,0,,0,compared,,insufficient
+17:00,E,cycle,,,8,205.0,,8,205.0,,0,,0.0,compared,,insufficient
+17:00,F,cycle,,,9,180,,9,180,,0,,0,compared,,insufficient
+17:30,A,cycle,,,9,170,,9,170,,0,,0,compared,,insufficient
+17:30,B,cycle,,,8,205.0,,8,205.0,,0,,0.0,compared,,insufficient
+17:30,C,cycle,,,9,180,,9,180,,0,,0,compared,,insufficient
+17:30,D,cycle,,,9,170,,9,170,,0,,0,compared,,insufficient
+17:30,E,cycle,,,8,205.0,,8,205.0,,0,,0.0,compared,,insufficient
+17:30,F,cycle,,,9,180,,9,180,,0,,0,compared,,insufficient
+18:00,A,cycle,,,10,170.0,,10,170.0,,0,,0.0,compared,,insufficient
+18:00,B,cycle,,,7,205,,7,205,,0,,0,compared,,insufficient
+18:00,C,cycle,,,9,180,,9,180,,0,,0,compared,,insufficient
+18:00,D,cycle,,,10,170.0,,10,170.0,,0,,0.0,compared,,insufficient
+18:00,E,cycle,,,7,205,,7,205,,0,,0,compared,,insufficient
+18:00,F,cycle,,,9,180,,9,180,,0,,0,compared,,insufficient
+17:00,A,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:00,B,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:00,C,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:00,D,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:00,E,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:00,F,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:30,A,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:30,B,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:30,C,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:30,D,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:30,E,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+17:30,F,phase_gap,1,,0,,,0,,,0,,,insufficient,,insufficient
+18:00,A,phase_gap,1,NT ST,10,69.0,,0,,,0,,,insufficient,,insufficient
+18:00,A,phase_gap,2,NL SL,10,23.0,,0,,,0,,,insufficient,,insufficient
+18:00,A,phase_gap,3,ET WT,10,78.0,,0,,,0,,,insufficient,,insufficient
+18:00,B,phase_gap,1,NT ST,8,83.0,,0,,,0,,,insufficient,,insufficient
+18:00,B,phase_gap,2,NL SL,9,26,,0,,,0,,,insufficient,,insufficient
+18:00,B,phase_gap,3,EL ET,8,96.0,,0,,,0,,,insufficient,,insufficient
+18:00,C,phase_gap,1,NT ST,10,42.0,,0,,,0,,,insufficient,,insufficient
+18:00,C,phase_gap,2,NL SL,10,20.0,,0,,,0,,,insufficient,,insufficient
+18:00,C,phase_gap,3,ET WT,10,43.0,,0,,,0,,,insufficient,,insufficient
+18:00,C,phase_gap,4,EL WL,9,75,,0,,,0,,,insufficient,,insufficient
+18:00,D,phase_gap,1,NT ST,10,62.0,,0,,,0,,,insufficient,,insufficient
+18:00,D,phase_gap,2,NL SL,10,28.0,,0,,,0,,,insufficient,,insufficient
+18:00,D,phase_gap,3,ET WT,10,80.0,,0,,,0,,,insufficient,,insufficient
+18:00,E,phase_gap,1,NT ST,8,89.0,,0,,,0,,,insufficient,,insufficient
+18:00,E,phase_gap,2,NL SL,9,26,,0,,,0,,,insufficient,,insufficient
+18:00,E,phase_gap,3,EL ET,8,90.0,,0,,,0,,,insufficient,,insufficient
+18:00,F,phase_gap,1,NT ST,10,74.0,,0,,,0,,,insufficient,,insufficient
+18:00,F,phase_gap,2,NL SL,10,30.0,,0,,,0,,,insufficient,,insufficient
+18:00,F,phase_gap,3,EL ET,9,75,,0,,,0,,,insufficient,,insufficient
