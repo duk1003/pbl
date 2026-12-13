@@ -1,0 +1,4 @@
+﻿case,start_s,bin_seconds,entry_ports,eligible_od_pairs,candidate_paths,cars,measured_passages,internal_wape
+mon_1700,0,1800,10,90,138,3705,7638,0.13527
+mon_1700,1800,1800,10,90,138,3340,6986,0.18349
+mon_1700,3600,1800,10,90,138,3718,7769,0.1728

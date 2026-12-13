@@ -121,11 +121,11 @@ def fit(A, q, group, vol, y):
     return counts
 
 
-def run(output, seed):
+def run(output, seed, *, movements=None):
     folder = ROOT
     (output / "cases").mkdir(parents=True, exist_ok=True)
     (output / "checks").mkdir(parents=True, exist_ok=True)
-    raw = read(folder / "raw/movements.csv")
+    raw = read(movements if movements is not None else folder / "raw/movements.csv")
     bins = defaultdict(dict)
     neighbor = {}
     for e in read(folder / "map/edges.csv"):
