@@ -99,7 +99,8 @@ test('shrinking a sparse layout keeps surviving points and removes stale setting
 
 test('editing geographic signal timing preserves directional lanes and uses seconds', () => {
   const scenario = {geographic: {ports: {}}, edge_lanes: {'road:forward': ['S', 'LS']}, vehicles: [],
-    control: {policy: 'max_pressure', pattern: 'none', green_seconds: 12, all_red_seconds: 2}};
+    control: {policy: 'max_pressure', pattern: 'none', green_seconds: 12, all_red_seconds: 2,
+      starvation_steps: 10, starvation_seconds: 10}};
   const h = harness(scenario);
   h.run('syncSettings(readScenario())');
   h.element('adaptive-first').value = 18;
@@ -108,6 +109,8 @@ test('editing geographic signal timing preserves directional lanes and uses seco
   assert.equal(updated.control.green_seconds, 18);
   assert.equal(updated.control.all_red_seconds, 2);
   assert.equal(updated.control.policy, 'max_pressure');
+  assert.equal('starvation_steps' in updated.control, false);
+  assert.equal('starvation_seconds' in updated.control, false);
   assert.deepEqual(updated.edge_lanes, scenario.edge_lanes);
   assert.equal(h.element('grid-dimensions').hidden, true);
   assert.equal(h.element('adaptive-settings').hidden, false);
@@ -126,4 +129,48 @@ test('Bucheon control keeps edited trips and exposes its own clock on a grid', (
   assert.equal(h.element('adaptive-settings').hidden, true);
   h.run('syncSettings(readScenario())');
   assert.equal(h.element('vehicle-count').disabled, false);
+});
+
+test('algorithm-only pattern keeps the selected grid algorithm', () => {
+  const h = harness({...base, control: {policy: 'max_pressure', pattern: 'separate', first: 3, second: 2}});
+  h.run('syncSettings(readScenario())');
+  h.element('adaptive-pattern').value = 'algorithm_only';
+  h.element('adaptive-pattern').onchange();
+  assert.deepEqual(JSON.parse(h.element('scenario').value).control,
+    {policy: 'max_pressure', pattern: 'algorithm_only', first: 3, second: 2});
+  assert.equal(h.element('adaptive-settings').hidden, false);
+  assert.equal(h.element('first-phase-label').hidden, true);
+  assert.equal(h.element('second-phase-label').hidden, true);
+});
+
+test('algorithm-only pattern hides geographic timing and restores it on switching back', () => {
+  const h = harness({geographic: {ports: {}}, vehicles: [],
+    control: {policy: 'greedy', pattern: 'none', green_seconds: 8, all_red_seconds: 3}});
+  h.run('syncSettings(readScenario())');
+  h.element('adaptive-pattern').value = 'algorithm_only';
+  h.element('adaptive-pattern').onchange();
+  assert.equal(JSON.parse(h.element('scenario').value).control.policy, 'greedy');
+  assert.equal(h.element('clearance-label').hidden, true);
+
+  h.run('syncSettings(readScenario())');
+  assert.equal(h.element('adaptive-pattern').value, 'algorithm_only');
+  h.element('adaptive-pattern').value = 'none';
+  h.element('adaptive-pattern').onchange();
+  const {control} = JSON.parse(h.element('scenario').value);
+  assert.equal(control.green_seconds, 8);
+  assert.equal(control.all_red_seconds, 3);
+  assert.equal(h.element('clearance-label').hidden, false);
+});
+
+test('loading the Max Pressure example preserves its fixed demand and road capacity', async () => {
+  const h = harness(base);
+  const raw = readFileSync(__dirname + '/max_pressure_example.json', 'utf8');
+  h.context.fetch = async url => {
+    assert.equal(url, '/api/max-pressure-example');
+    return {ok: true, text: async () => raw};
+  };
+  await h.element('max-pressure-example').onclick();
+  assert.equal(h.run('requests.length'), 1);
+  assert.equal(h.run('requests[0].path'), 'simulate');
+  assert.deepEqual(JSON.parse(h.run('JSON.stringify(requests[0].scenario)')), JSON.parse(raw));
 });

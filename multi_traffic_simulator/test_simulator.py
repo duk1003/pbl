@@ -4,10 +4,39 @@ from pathlib import Path
 from random import Random
 from unittest.mock import patch
 
+from geo_engine.simulator import load_scenario as load_geo_scenario
+from geo_engine.web import compare_for_web
+
 from simulator import demo_vehicles, load_scenario
 
 
 class SignalCongestionTests(unittest.TestCase):
+    def test_max_pressure_example_drains_faster_than_greedy(self):
+        path = Path(__file__).with_name("max_pressure_example.json")
+        results = compare_for_web(json.loads(path.read_text(encoding="utf-8")), max_steps=100)
+        greedy, pressure = results["greedy"], results["max_pressure"]
+        self.assertTrue(greedy["complete"])
+        self.assertTrue(pressure["complete"])
+        self.assertLess(pressure["mean_travel_time"], greedy["mean_travel_time"])
+        self.assertLess(pressure["steps"], greedy["steps"])
+
+    def test_max_pressure_selects_by_pressure_without_waiting_priority(self):
+        for tick, north_count, expected in ((20, 1, "new_0"), (22, 1, "old"), (22, 2, "new_0")):
+            with self.subTest(tick=tick, north_count=north_count):
+                sim = load_geo_scenario({
+                    "rows": 1, "cols": 1,
+                    "control": {"policy": "max_pressure", "pattern": "none", "starvation_steps": 1},
+                    "vehicles": [
+                        {"id": "old", "start": "W0", "destination": "E0", "path": [], "spawn_time": 0},
+                        *({"id": f"new_{i}", "start": "N0", "destination": "S0", "path": [], "spawn_time": 20}
+                          for i in range(north_count)),
+                    ],
+                })
+                _, old = sim.pending.popleft()
+                old.start.spawn(old, 0, 0)
+                sim.tick = tick
+                self.assertEqual(sim.step()["arrived"], [expected])
+
     def test_pedestrian_crossing_blocks_conflicting_vehicles_and_clears(self):
         scenario = {"rows": 1, "cols": 1, "signals": {"patterns": [[[True] * 3 for _ in range(4)]],
                                                         "durations": [1]},

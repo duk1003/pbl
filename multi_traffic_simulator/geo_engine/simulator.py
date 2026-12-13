@@ -16,13 +16,21 @@ from math import asin, atan2, ceil, cos, degrees, floor, radians, sin, sqrt
 from pathlib import Path
 
 if __package__:
-    from .signals import BUCHEON_INPUT_IDS, BucheonControl, Pattern, POLICY as BUCHEON_POLICY
+    from .algorithms.fifo import oldest_waiting
+    from .algorithms.greedy import projected_crossings
+    from .algorithms.max_pressure import direction_priority, storage_pressure as edge_storage_pressure
+    from .algorithms.round_robin import choose_direction
     from .evaluation import Evaluation
     from .pedestrians import PedestrianCrossings
+    from .signals import BUCHEON_INPUT_IDS, BucheonControl, Pattern, POLICY as BUCHEON_POLICY
 else:
-    from signals import BUCHEON_INPUT_IDS, BucheonControl, Pattern, POLICY as BUCHEON_POLICY
+    from algorithms.fifo import oldest_waiting
+    from algorithms.greedy import projected_crossings
+    from algorithms.max_pressure import direction_priority, storage_pressure as edge_storage_pressure
+    from algorithms.round_robin import choose_direction
     from evaluation import Evaluation
     from pedestrians import PedestrianCrossings
+    from signals import BUCHEON_INPUT_IDS, BucheonControl, Pattern, POLICY as BUCHEON_POLICY
 
 
 class LaneProgressDirection(IntEnum):
@@ -47,9 +55,9 @@ OFFSETS = ((0, 1), (-1, 0), (0, -1), (1, 0))
 SIDES = ("E", "N", "W", "S")
 FIXED_ORDER = (Direction2D.RIGHT, Direction2D.LEFT, Direction2D.DOWN, Direction2D.UP)
 MAX_PRESSURE_POLICY = "max_pressure"
-DEFAULT_STARVATION_STEPS = 10
 POLICIES = ("fifo", "greedy", "round_robin", MAX_PRESSURE_POLICY, BUCHEON_POLICY)
 STAGES = {
+    "algorithm_only": ((0, 1),),
     "none": ((0, 1),),
     "combined_only": ((0, 1),),
     "straight_first": ((1,), (0, 1)),
@@ -243,19 +251,15 @@ class DirectionControl:
         stages = STAGES.get(pattern)
         if self.policy not in POLICIES or stages is None:
             raise ValueError("신호 알고리즘 또는 패턴을 확인하세요.")
-        self.starvation_steps = settings.get("starvation_steps", DEFAULT_STARVATION_STEPS)
-        if self.policy == MAX_PRESSURE_POLICY and (type(self.starvation_steps) is not int
-                                                   or self.starvation_steps < 1):
-            raise ValueError("장기 대기 우선 기준은 양의 정수 단계로 입력하세요.")
-        if geographic:
+        if pattern == "algorithm_only":
+            self.block = (0,)
+        elif geographic:
             def ticks(key, default, *, zero=False):
                 seconds = as_number(settings.get(key, default), key)
                 if seconds < 0 or (not zero and seconds == 0) or seconds > 300:
                     raise ValueError(f"{key} must be a valid duration up to 300 seconds")
                 return ceil(seconds / time_step)
 
-            if self.policy == MAX_PRESSURE_POLICY:
-                self.starvation_steps = ticks("starvation_seconds", self.starvation_steps)
             controls = (("green_seconds", 12),) if pattern == "none" else (
                 ("first_seconds", settings.get("first", 10)), ("second_seconds", settings.get("second", 6)))
             durations = tuple(ticks(key, default) for key, default in controls[:len(stages)])
@@ -298,76 +302,38 @@ class DirectionControl:
 
     def choose(self, intersection, block):
         if self.policy == "round_robin":
-            if isinstance(intersection.point, str):
-                directions = [i for i, edge in enumerate(intersection.inward_edges) if edge is not None]
-                return directions[block % len(directions)] if directions else 0
-            return FIXED_ORDER[block % len(FIXED_ORDER)]
-        tick = block * len(self.block)
+            return choose_direction(intersection, block, FIXED_ORDER)
+        options = self.direction_priorities(intersection, block * len(self.block))
+        return min(options)[-1] if options else 0
+
+    def direction_priorities(self, intersection, tick):
+        """Score each available direction; lower tuples have higher priority."""
         options = []
         for direction, edge in enumerate(intersection.inward_edges):
             if edge is None:
                 continue
             queues = [lane.vehicles for lane in edge.lanes if lane.vehicles
                       and lane.vehicles[0].route[lane.vehicles[0].progression].movement != LaneProgressDirection.RIGHT]
-            oldest = min(((q[0].queued_since, q[0].input_order) for q in queues if q[0].queued_since <= tick),
-                         default=(float("inf"), float("inf")))
             if self.policy == MAX_PRESSURE_POLICY:
-                options.append(self.max_pressure_priority(intersection, direction, queues, tick, oldest))
+                options.append(self.max_pressure_priority(intersection, direction, queues, tick))
             else:
+                oldest = oldest_waiting(queues, tick)
                 count = 0
                 if self.policy == "greedy":
                     count = sum(1 for _ in self.projected_crossings(intersection, direction, queues, tick))
                 options.append((-count, oldest, direction))
-        return min(options)[-1] if options else 0
+        return options
 
     def projected_crossings(self, intersection, direction, queues, tick):
-        cursors = [0] * len(queues)
-        reservations = defaultdict(int)
-        patterns = self.patterns_for(len(intersection.inward_edges))
-        for elapsed, offset in enumerate(self.block):
-            pattern = patterns[direction * self.phase_count + offset]
-            for i, queue in enumerate(queues):
-                if cursors[i] == len(queue):
-                    continue
-                vehicle = queue[cursors[i]]
-                movement = vehicle.route[vehicle.progression].movement
-                if vehicle.queued_since > tick + elapsed or not pattern.allows(direction, movement):
-                    continue
-                target = vehicle.next_edge
-                if isinstance(target, FiniteEdge) and target.reserve_lane(vehicle, reservations) is None:
-                    continue
-                cursors[i] += 1
-                yield vehicle
+        return projected_crossings(self, intersection, direction, queues, tick, FiniteEdge)
 
-    def max_pressure_priority(self, intersection, direction, queues, tick, oldest_waiting):
-        upstream = storage_pressure(intersection.inward_edges[direction])
-        downstream_pressures = {}
-        score, count = 0.0, 0
-        oldest_overdue = (float("inf"), float("inf"))
-        for vehicle in self.projected_crossings(intersection, direction, queues, tick):
-            target = vehicle.next_edge
-            if target not in downstream_pressures:
-                downstream_pressures[target] = storage_pressure(target)
-            score += max(0.0, upstream - downstream_pressures[target])
-            count += 1
-            if tick - vehicle.queued_since >= self.starvation_steps:
-                oldest_overdue = min(oldest_overdue, (vehicle.queued_since, vehicle.input_order))
-        # With no projected discharge, use queue age so a short blockage does not choose an empty approach.
-        return oldest_overdue, -score, -count, oldest_waiting, direction
+    def max_pressure_priority(self, intersection, direction, queues, tick):
+        return direction_priority(self, intersection, direction, queues, tick, InfiniteEdge)
 
 
 def storage_pressure(edge):
-    occupancy = sum(len(lane.vehicles) for lane in edge.lanes)
-    if isinstance(edge, InfiniteEdge):
-        # Map an unbounded entry queue to [0, 1). Exit edges have no queue.
-        return occupancy / (occupancy + 1)
-    lane_capacity = sum(ceil(lane.vehicle_capacity) for lane in edge.lanes)
-    pressure = occupancy / lane_capacity if lane_capacity else 1.0
-    road = edge.road_capacity
-    if road is not None:
-        road_pressure = sum(len(lane.vehicles) for lane in road.lanes) / road.limit
-        pressure = max(pressure, road_pressure)
-    return pressure
+    return edge_storage_pressure(edge, InfiniteEdge)
+
 
 
 def movement_between(incoming, outgoing):

@@ -66,9 +66,8 @@ def plan(timeline, settings, policy, seed):
             options.append((d,oldest,score))
         return options
 
-    def advance(t, counts, direction, render=False):
+    def advance(t, counts, direction):
         counts = list(counts)
-        delay = 0
         for light in block:
             grants = []
             lights = ["R"]*4
@@ -79,67 +78,19 @@ def plan(timeline, settings, policy, seed):
                 if light in (permission,"B") and j < goal[k] and times[k][j] <= t:
                     grants.append(lanes[k][j][2])
                     counts[k] += 1
-            delay += sum(bisect_right(row,t) for row in times)-sum(counts)
-            if render:
-                schedule["phases"].append(lights)
-                schedule["grants"].append(grants)
+            schedule["phases"].append(lights)
+            schedule["grants"].append(grants)
             t += 1
             if tuple(counts) == goal or t > 10000:
                 break
-        return t,tuple(counts),delay
+        return t, tuple(counts)
 
     start = (0,)*8
-    if policy != "dp":
-        counts = start
-        t = 1
-        while t <= 10000:
-            direction = POLICIES[policy](choices(t,counts),rng)
-            t,counts,_ = advance(t,counts,direction,True)
-            if counts==goal:
-                return schedule
-        raise ValueError("10000단계 내에 차량 통과를 완료하지 못했습니다.")
-
-    # At a pattern boundary all directions are eligible, including the previous one.
-    costs = {start: 0}
-    history = []
-    stored = 0
-    best = (float("inf"),float("inf"))
-    best_depth = None
-    finish = None
-    for t in range(1,10001,len(block)):
-        following,parents = {},{}
-        for counts,cost in costs.items():
-            if cost > best[0]:
-                continue
-            for direction,_,_ in choices(t,counts):
-                nt,nc,extra = advance(t,counts,direction)
-                state = nc
-                total = cost + extra
-                if nc == goal:
-                    if (total, nt) >= best:
-                        continue
-                    best,best_depth,finish = (total,nt),len(history)+1,state
-                else:
-                    if total > best[0] or total >= following.get(state,float("inf")):
-                        continue
-                    following[state] = total
-                parents[state] = (counts,direction)
-        history.append(parents)
-        stored += len(parents)
-        if stored > 200000:
-            raise ValueError("DP 누적 상태가 20만 개를 넘었습니다.")
-        costs = following
-        if not costs:
-            break
-    if best_depth is None:
-        raise ValueError("10000단계 내에 차량 통과를 완료하지 못했습니다.")
-    path = []
-    state = finish
-    for i in reversed(range(best_depth)):
-        state,direction = history[i][state]
-        path.append(direction)
     counts = start
     t = 1
-    for direction in reversed(path):
-        t,counts,_ = advance(t,counts,direction,True)
-    return schedule
+    while t <= 10000:
+        direction = POLICIES[policy](choices(t,counts),rng)
+        t, counts = advance(t, counts, direction)
+        if counts==goal:
+            return schedule
+    raise ValueError("10000단계 내에 차량 통과를 완료하지 못했습니다.")

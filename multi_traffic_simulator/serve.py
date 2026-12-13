@@ -30,6 +30,7 @@ ASSETS = {
     "/assets/grass.png": ("assets/grass.png", "image/png"),
     "/api/scenario": ("scenario.json", "application/json; charset=utf-8"),
     "/api/corridor": ("corridor.json", "application/json; charset=utf-8"),
+    "/api/max-pressure-example": ("max_pressure_example.json", "application/json; charset=utf-8"),
 }
 
 

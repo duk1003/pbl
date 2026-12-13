@@ -1,0 +1,23 @@
+{
+  "rows": 1,
+  "cols": 2,
+  "time_step": 1,
+  "pedestrians": false,
+  "lane_counts": {"L": 0, "S": 1, "R": 0, "LS": 0},
+  "edge_capacities": {"0,0->0,1": [0, 6, 0]},
+  "control": {"policy": "max_pressure", "pattern": "combined_only", "first": 3},
+  "vehicles": [
+    {"id": "W0-1", "start": "W0", "destination": "E0", "path": ["0,0->0,1"], "spawn_time": 0},
+    {"id": "W0-2", "start": "W0", "destination": "E0", "path": ["0,0->0,1"], "spawn_time": 0},
+    {"id": "W0-3", "start": "W0", "destination": "E0", "path": ["0,0->0,1"], "spawn_time": 0},
+    {"id": "W0-4", "start": "W0", "destination": "E0", "path": ["0,0->0,1"], "spawn_time": 0},
+    {"id": "W0-5", "start": "W0", "destination": "E0", "path": ["0,0->0,1"], "spawn_time": 0},
+    {"id": "W0-6", "start": "W0", "destination": "E0", "path": ["0,0->0,1"], "spawn_time": 0},
+    {"id": "W0-7", "start": "W0", "destination": "E0", "path": ["0,0->0,1"], "spawn_time": 0},
+    {"id": "N0-1", "start": "N0", "destination": "S0", "path": [], "spawn_time": 0},
+    {"id": "N0-2", "start": "N0", "destination": "S0", "path": [], "spawn_time": 0},
+    {"id": "N0-3", "start": "N0", "destination": "S0", "path": [], "spawn_time": 0},
+    {"id": "N1-1", "start": "N1", "destination": "S1", "path": [], "spawn_time": 0},
+    {"id": "N1-2", "start": "N1", "destination": "S1", "path": [], "spawn_time": 0}
+  ]
+}

@@ -28,87 +28,7 @@ def greedy(candidates, rng, delay):
 
 # Each policy selects one (direction, lane, vehicle ID) from the lane heads.
 POLICIES = {"fifo": fifo, "random": random_lane, "greedy": greedy}
-ALGORITHMS = tuple(dict.fromkeys((*POLICIES, *signal_patterns.POLICIES, "dp")))
-DP_STATE_LIMIT = 200_000
-
-
-def optimal_schedule(timeline, cross):
-    # Each direction has a left-turn lane followed by a straight lane.
-    lanes = [[] for _ in range(8)]
-    for step in sorted(timeline):
-        for direction, turn, car in timeline[step]:
-            lanes[2 * direction + (turn == "S")].append(car)
-
-    # Opposing straight lanes can move together. A left turn can run with
-    # straight traffic from its own approach while all other approaches stop.
-    allowed = [(1, 3), (5, 7), (0, 1), (2, 3), (4, 5), (6, 7)] if cross else [(5, 7)]
-    start = (0,) * len(lanes)
-    goal = tuple(map(len, lanes))
-    if goal == start:
-        return {"phases": [["R"] * 4], "grants": [[]]}
-
-    arrived = [0] * len(lanes)
-    costs = {start: 0}
-    parents = []
-    state_count = 0
-    best_cost = float("inf")
-    best_step = None
-    for step in range(1, 10001):
-        for direction, turn, _ in timeline.get(step, ()):
-            arrived[2 * direction + (turn == "S")] += 1
-
-        next_costs, previous = {}, {}
-        for served, cost in costs.items():
-            if cost >= best_cost:
-                continue
-            available = [total > count for total, count in zip(arrived, served)]
-            moves = dict.fromkeys(tuple(lane for lane in phase if available[lane]) for phase in allowed)
-            waiting = sum(arrived) - sum(served)
-            for move in moves:
-                if not move and waiting:
-                    continue  # With no switching cost, serving a waiting vehicle cannot hurt.
-                counts = list(served)
-                for lane in move:
-                    counts[lane] += 1
-                state = tuple(counts)
-                total_cost = cost + waiting - len(move)
-                if total_cost >= best_cost or total_cost >= next_costs.get(state, float("inf")):
-                    continue
-                if state == goal:
-                    best_cost, best_step = total_cost, step
-                else:
-                    next_costs[state] = total_cost
-                previous[state] = (served, move)
-
-        parents.append(previous)
-        state_count += len(previous)
-        if state_count > DP_STATE_LIMIT:
-            raise ValueError("DP 상태 수 한도를 초과했습니다. 진입 기록을 줄여 다시 시도하세요.")
-        costs = next_costs
-        if not costs:
-            break
-
-    if best_step is None:
-        raise ValueError("Schedule exceeds 10000 steps")
-
-    schedule = {"phases": [], "grants": []}
-    state = goal
-    for index in range(best_step - 1, -1, -1):
-        served, move = parents[index][state]
-        lights, grants = ["R"] * 4, []
-        for lane in move:
-            direction = lane // 2
-            if lane % 2 == 0:
-                lights[direction] = "GL"
-            elif lights[direction] == "R":
-                lights[direction] = "G"
-            grants.append(lanes[lane][served[lane]])
-        schedule["phases"].append(lights)
-        schedule["grants"].append(grants)
-        state = served
-    for steps in schedule.values():
-        steps.reverse()
-    return schedule
+ALGORITHMS = tuple(dict.fromkeys((*POLICIES, *signal_patterns.POLICIES)))
 
 
 def destination(position, road_count, vehicle):
@@ -185,14 +105,10 @@ def generate(scenario, algorithm="fifo", seed=None):
         raise ValueError("Expected at least one road")
     use_patterns = "signal_control" in scenario
     if use_patterns:
-        if algorithm != "dp" and algorithm not in signal_patterns.POLICIES:
+        if algorithm not in signal_patterns.POLICIES:
             raise ValueError("패턴 제어에서 사용할 수 없는 알고리즘입니다.")
-    elif algorithm != "dp" and algorithm not in POLICIES:
+    elif algorithm not in POLICIES:
         raise ValueError("이 정책은 패턴 제어에서만 사용 가능합니다.")
-    if algorithm == "dp" and len(roads) != 1:
-        raise ValueError("DP는 신호 지점이 하나일 때만 사용할 수 있습니다.")
-    if algorithm == "dp" and use_patterns and roads[0]["type"] != "cross":
-        raise ValueError("패턴 제어의 DP는 단일 사거리에서 사용할 수 있습니다.")
     arrivals, waiting, schedules = [], [], []
     ids = set()
     for road in roads:
@@ -220,9 +136,6 @@ def generate(scenario, algorithm="fifo", seed=None):
         else:
             schedules = pattern_network(roads, arrivals, settings, algorithm, rng, len(ids))
         return {"algorithm": algorithm, "seed": seed if algorithm == "random" else None, "nodes": schedules}
-    if algorithm == "dp":
-        node = optimal_schedule(arrivals[0], roads[0]["type"] == "cross")
-        return {"algorithm": algorithm, "seed": None, "nodes": [node]}
 
     choose = POLICIES[algorithm]
     remaining = len(ids)

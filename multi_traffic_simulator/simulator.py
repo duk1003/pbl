@@ -16,9 +16,15 @@ from pathlib import Path
 from random import Random
 
 if __package__:
+    from .geo_engine.algorithms.fifo import oldest_waiting
+    from .geo_engine.algorithms.greedy import grid_throughput
+    from .geo_engine.algorithms.round_robin import choose_in_order
     from .geo_engine.pedestrians import PedestrianCrossings
     from .geo_engine.signals import BUCHEON_INPUT_IDS
 else:
+    from geo_engine.algorithms.fifo import oldest_waiting
+    from geo_engine.algorithms.greedy import grid_throughput
+    from geo_engine.algorithms.round_robin import choose_in_order
     from geo_engine.pedestrians import PedestrianCrossings
     from geo_engine.signals import BUCHEON_INPUT_IDS
 
@@ -235,7 +241,7 @@ class DirectionControl:
 
     def choose(self, intersection, block):
         if self.policy == "round_robin":
-            return block % len(self.patterns)
+            return choose_in_order(range(len(self.patterns)), block)
         options = []
         for phase, pattern in enumerate(self.patterns):
             # A blocked head must not keep winning FIFO's age comparison and
@@ -245,27 +251,10 @@ class DirectionControl:
                       for lane in edge.lanes if lane.vehicles and pattern.allows(
                           direction, lane.vehicles[0].route[lane.vehicles[0].progression].movement)
                       and lane.vehicles[0].next_edge.may_put(lane.vehicles[0])]
-            oldest = min(((q[0].queued_since, q[0].input_order) for _, q in queues),
-                         default=(float("inf"), float("inf")))
+            oldest = oldest_waiting(queue for _, queue in queues)
             score = 0
             if self.policy == "greedy":
-                cursors = [0] * len(queues)
-                reservations = defaultdict(int)
-                for _ in range(self.durations[phase]):
-                    for i, (direction, queue) in enumerate(queues):
-                        if cursors[i] == len(queue):
-                            continue
-                        vehicle = queue[cursors[i]]
-                        if not pattern.allows(direction, vehicle.route[vehicle.progression].movement):
-                            continue
-                        target = vehicle.next_edge
-                        if isinstance(target, FiniteEdge):
-                            lane = target.receiving_lane(vehicle, reservations)
-                            if lane is None:
-                                continue
-                            reservations[lane] += 1
-                        cursors[i] += 1
-                        score += 1
+                score = grid_throughput(queues, pattern, self.durations[phase], FiniteEdge)
             options.append((-score, oldest, phase))
         return min(options)[2]
 

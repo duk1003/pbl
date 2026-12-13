@@ -11,7 +11,7 @@ from pathlib import Path
 
 import signal_patterns
 from lane_queues import (DEFAULT_LANE_COUNTS, LANE_TYPES, OUTBOUND, TURNS, assign_shared_lanes,
-                         include_right_grants, lane_number, planning_queues, right_turn_directions)
+                         lane_number, right_turn_directions)
 
 
 def fifo(candidates, delay):
@@ -25,94 +25,11 @@ def greedy(candidates, delay):
 
 # Each policy selects one (direction, lane, vehicle ID) from the lane heads.
 POLICIES = {"fifo": fifo, "greedy": greedy}
-ALGORITHMS = (*POLICIES, signal_patterns.ROUND_ROBIN, "dp", signal_patterns.SHARED_DP)
-DP_STATE_LIMIT = 200_000
+ALGORITHMS = (*POLICIES, signal_patterns.ROUND_ROBIN)
 DEFAULT_PORT = 8765
 TURN_SIGNALS = {
     ("L",): "GL", ("S",): "G", ("L", "S"): "GL",
 }
-
-
-def optimal_schedule(timeline, cross, lane_counts=DEFAULT_LANE_COUNTS, *, independent_right_turns=False):
-    queues, right_grants = planning_queues(timeline, lane_counts, independent_right_turns)
-
-    # Opposing straight lanes or lanes from one approach can move together.
-    allowed = [((2, ("S",)), (3, ("S",)))]
-    if cross:
-        allowed.insert(0, ((0, ("S",)), (1, ("S",))))
-        allowed.extend(((direction, ("L", "S")),) for direction in range(4))
-    goal = queues.goal
-    start = (0,) * len(goal)
-    if goal == start:
-        return include_right_grants({"phases": [["R"] * 4], "grants": [[]]}, right_grants)
-
-    costs = {start: 0}
-    parents = []
-    state_count = 0
-    best_cost = float("inf")
-    best_step = None
-    for step in range(1, 10001):
-        arrived = queues.arrived_at(step)
-        arrival_count = sum(arrived)
-
-        next_costs, previous = {}, {}
-        for served, cost in costs.items():
-            if cost >= best_cost:
-                continue
-            protected = dict.fromkeys(
-                tuple(move for direction, permissions in phase
-                      for move in queues.protected_moves(direction, permissions, served, arrived))
-                for phase in allowed)
-            if any(served[lane] < arrived[lane] for lane in queues.right.values()):
-                protected[()] = None  # An all-red phase still allows unopposed right turns.
-            waiting = arrival_count - sum(served)
-            for candidate in protected:
-                moves = list(candidate)
-                queues.add_right_turns(moves, served, arrived)
-                if not moves and waiting:
-                    continue  # With no switching cost, serving a waiting vehicle cannot hurt.
-                counts = list(served)
-                for lane, end in moves:
-                    counts[lane] = end
-                state = tuple(counts)
-                total_cost = cost + arrival_count - sum(counts)
-                if total_cost >= best_cost or total_cost >= next_costs.get(state, float("inf")):
-                    continue
-                if state == goal:
-                    best_cost, best_step = total_cost, step
-                else:
-                    next_costs[state] = total_cost
-                previous[state] = (served, moves)
-
-        parents.append(previous)
-        state_count += len(previous)
-        if state_count > DP_STATE_LIMIT:
-            raise ValueError("DP 상태 수 한도를 초과했습니다. 진입 기록을 줄여 다시 시도하세요.")
-        costs = next_costs
-        if not costs:
-            break
-
-    if best_step is None:
-        raise ValueError("Schedule exceeds 10000 steps")
-
-    schedule = {"phases": [], "grants": []}
-    state = goal
-    for index in range(best_step - 1, -1, -1):
-        served, moves = parents[index][state]
-        lights = ["R"] * 4
-        moves_by_direction = defaultdict(set)
-        for lane, _ in moves:
-            turn = queues.entries[lane][served[lane]][2]
-            if turn != "R":
-                moves_by_direction[queues.directions[lane]].add(turn)
-        for direction, turns in moves_by_direction.items():
-            lights[direction] = TURN_SIGNALS[tuple(sorted(turns))]
-        schedule["phases"].append(lights)
-        schedule["grants"].append(queues.grant_ids(moves, served))
-        state = served
-    for steps in schedule.values():
-        steps.reverse()
-    return include_right_grants(schedule, right_grants)
 
 
 def destination(position, road_count, vehicle):
@@ -141,23 +58,18 @@ def generate(scenario, algorithm="fifo", seed=None):
     roads = scenario["nodes"]
     if not isinstance(roads, list) or not roads:
         raise ValueError("Expected at least one road")
-    shared_dp = algorithm == signal_patterns.SHARED_DP
-    lane_counts = lane_counts_for(scenario, roads, (1, 1, 1, 1) if shared_dp else DEFAULT_LANE_COUNTS)
+    lane_counts = lane_counts_for(scenario, roads)
     settings = scenario.get("signal_control", {})
     if not isinstance(settings, dict):
         raise ValueError("신호 제어 설정은 JSON 객체여야 합니다.")
-    use_patterns = settings.get("mode") != "legacy" and ("signal_control" in scenario or shared_dp)
+    use_patterns = "signal_control" in scenario and settings.get("mode") != "legacy"
     single_cross = len(roads) == 1 and roads[0]["type"] == "cross"
-    if shared_dp and not single_cross:
-        raise ValueError("공용 차로 DP는 단일 사거리에서 사용할 수 있습니다.")
     if use_patterns and not single_cross:
         raise ValueError("패턴 제어는 단일 사거리를 사용하세요.")
     right_turns = settings.get("right_turns", "yield")
     if right_turns not in ("yield", "independent"):
         raise ValueError("우회전 방식은 yield 또는 independent로 입력하세요.")
-    independent_right_turns = shared_dp or right_turns == "independent"
-    if algorithm == "dp" and len(roads) != 1:
-        raise ValueError("DP는 신호 지점이 하나일 때만 사용할 수 있습니다.")
+    independent_right_turns = right_turns == "independent"
     arrivals, waiting, schedules, assignments = [], [], [], []
     ids = set()
     for road in roads:
@@ -191,11 +103,6 @@ def generate(scenario, algorithm="fifo", seed=None):
 
     if use_patterns:
         node = signal_patterns.plan(arrivals[0], settings, algorithm, lane_counts=lane_counts)
-        node.update(assignments[0])
-        return {"algorithm": algorithm, "seed": None, "nodes": [node]}
-    if algorithm == "dp" or shared_dp:
-        node = optimal_schedule(arrivals[0], roads[0]["type"] == "cross", lane_counts,
-                                independent_right_turns=independent_right_turns)
         node.update(assignments[0])
         return {"algorithm": algorithm, "seed": None, "nodes": [node]}
 

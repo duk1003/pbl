@@ -23,36 +23,29 @@
 <label>두 번째 구간 길이 (단계) <input id="second" type="number" min="1" max="60" value="1" required></label>
 <label>Random 시드 <input id="seed" type="number" step="1" value="42"></label>
 </div>
-<label>신호 생성 방식 <select id="mode"><option value="fifo">FIFO</option><option value="random">Random</option><option value="greedy">Greedy</option><option id="dp-option" value="dp">DP (단일 지점)</option></select></label>
+<label>신호 생성 방식 <select id="mode"><option value="fifo">FIFO</option><option value="random">Random</option><option value="greedy">Greedy</option></select></label>
 <small id="algorithm-hint"></small>
 <div id="editor"></div><div class="tools"><button id="add">+ 지점 추가</button><button id="apply">설정 적용</button></div>
 <small id="file-help" style="display:none">실행 중인 서버에 접속하세요. <a href="http://127.0.0.1:8766/">다중 신호등 시뮬레이터 열기</a></small>
 <p id="error" role="alert"></p></section><section class="card"><h2>이동 기록</h2><div id="log"></div></section></aside></div></main>
 <script>
 const $=id=>document.getElementById(id),names=['N','S','E','W'];
-const algorithms={fifo:'FIFO',random:'Random',greedy:'Greedy',dp:'DP'};
+const algorithms={fifo:'FIFO',random:'Random',greedy:'Greedy'};
 const demoArrivals=[
  '1 W S V1\n1 W S V2\n2 N L V3\n4 N S V4',
  '1 N S V5\n1 N L V6\n3 E S V7',
  '1 E S V8\n2 E S V9\n4 S L V10'
 ];
 let nodes=[],simulation,timer=null,horizon=0,nextId=1;
-function supportsDP(roads,usePatterns){
- return roads.length===1&&(!usePatterns||roads[0].cross);
-}
 function updateControls(){
- const types=Array.from($('editor').children,row=>({cross:row.querySelector('select').value==='cross'}));
  const usePatterns=$('control').value==='pattern';
- const dpAvailable=supportsDP(types,usePatterns);
  $('pattern-settings').hidden=!usePatterns;
  $('control-hint').textContent=usePatterns
   ?'각 지점은 같은 패턴을 사용하고, 다음 신호를 줄 방향은 지점마다 따로 고릅니다. 지점은 서쪽부터 동쪽 순서로 배치합니다.'
   :'지점마다 매 단계 대기열을 확인합니다. 지점은 서쪽부터 동쪽 순서로 배치합니다.';
  $('algorithm-hint').textContent=usePatterns
-  ?'FIFO는 가장 오래 기다린 차량의 방향을, Greedy는 현재 대기열에서 한 패턴에 가장 많은 차량을 보낼 수 있는 방향을 고릅니다. Random은 빈 방향도 고릅니다. DP는 단일 사거리에서 사용할 수 있습니다.'
-  :'FIFO는 먼저 도착한 차량을, Random은 무작위 대기 차로의 선두 차량을, Greedy는 다음 지점의 예상 대기가 가장 적은 차량을 보냅니다. DP는 단일 지점에서 동시 통과를 고려합니다.';
- $('dp-option').disabled=!dpAvailable;
- if(!dpAvailable&&$('mode').value==='dp')$('mode').value='fifo';
+  ?'FIFO는 가장 오래 기다린 차량의 방향을, Greedy는 현재 대기열에서 한 패턴에 가장 많은 차량을 보낼 수 있는 방향을 고릅니다. Random은 빈 방향도 고릅니다.'
+  :'FIFO는 먼저 도착한 차량을, Random은 무작위 대기 차로의 선두 차량을, Greedy는 다음 지점의 예상 대기가 가장 적은 차량을 보냅니다.';
 }
 function addNode(arrivals='',kind='cross',expanded=true){
  const id=nextId++,row=document.createElement('details');
@@ -104,7 +97,7 @@ async function apply(){
  if(seedInput.value)seed=seedInput.valueAsNumber;
  controlLabel=pattern.selectedOptions[0].text+' ('+first.valueAsNumber+' / '+second.valueAsNumber+' / 1단계)';
  }
- const keys=Object.keys(algorithms).filter(algorithm=>algorithm!=='dp'||supportsDP(model,usePatterns));
+ const keys=Object.keys(algorithms);
  const results=await Promise.allSettled(keys.map(algorithm=>fetchSchedule(scenario,algorithm,seed)));
  const comparisons=results.filter(result=>result.status==='fulfilled').map(result=>evaluate(model,result.value));
  const messages=results.flatMap((result,i)=>result.status==='rejected'?[algorithms[keys[i]]+' · '+result.reason.message]:[]);
@@ -296,7 +289,6 @@ function drawComparison(results,messages,usePatterns){
  const seedNote=random?' Random은 1회 실행했으며 시드는 '+random.seed+'입니다.':'';
  let capacityNote='';
  if(usePatterns)capacityNote=' 모든 알고리즘에 같은 신호 패턴과 구간 길이를 적용했습니다.';
- else if(results.some(result=>result.algorithm==='dp'))capacityNote=' DP는 동시에 통과할 수 있는 차로를 함께 처리합니다. FIFO·Random·Greedy는 지점당 한 단계에 한 대를 처리합니다.';
  panel.insertAdjacentHTML('beforeend','<small>같은 차량 진입 기록으로 각 알고리즘을 종료까지 실행한 결과입니다.'+seedNote+capacityNote+'</small><table aria-label="전체 성능 비교"><thead><tr><th scope="col" style="width:40%">지표</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table>');
 }
 function drawMetrics(){

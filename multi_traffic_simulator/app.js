@@ -616,14 +616,17 @@ function syncSettings(scenario, data) {
   $('bucheon-start').value = control.start_time ?? '08:00';
   const pattern = control.pattern ?? (geographic ? 'none' : 'straight_first');
   $('adaptive-pattern').value = pattern;
+  syncPatternTiming(control, pattern, geographic);
+  showPatternSettings(scenario);
+  for (const lane of laneKeys) $('lanes-' + lane).value = scenario.lane_counts?.[lane] ?? (lane === 'LS' ? 0 : 1);
+  updatePorts(scenario, data);
+}
+
+function syncPatternTiming(control, pattern, geographic) {
   $('adaptive-first').value = geographic ? (pattern === 'none' ? control.green_seconds ?? 12 : control.first_seconds ?? control.first ?? 10)
     : control.first ?? 1;
   $('adaptive-second').value = geographic ? control.second_seconds ?? control.second ?? 6 : control.second ?? 1;
   $('adaptive-clearance').value = control.all_red_seconds ?? 2;
-  $('adaptive-wait').value = geographic ? control.starvation_seconds ?? control.starvation_steps ?? 10 : control.starvation_steps ?? 10;
-  showPatternSettings(scenario);
-  for (const lane of laneKeys) $('lanes-' + lane).value = scenario.lane_counts?.[lane] ?? (lane === 'LS' ? 0 : 1);
-  updatePorts(scenario, data);
 }
 
 function showVehicleCount() {
@@ -635,15 +638,15 @@ function showPatternSettings(scenario) {
   const bucheon = selected === 'bucheon_tod';
   $('bucheon-settings').hidden = !bucheon;
   const modern = usesCurrentEngine(scenario) || selected === 'max_pressure' || bucheon;
-  const pattern = $('adaptive-pattern').value, split = !['none', 'combined_only'].includes(pattern);
+  const pattern = $('adaptive-pattern').value;
+  const algorithmOnly = pattern === 'algorithm_only';
+  const split = !algorithmOnly && !['none', 'combined_only'].includes(pattern);
   $('pattern-settings').hidden = selected === 'preset' || modern;
   $('adaptive-settings').hidden = selected === 'preset' || bucheon || !modern;
-  $('first-phase-label').hidden = !geographic && pattern === 'none';
+  $('first-phase-label').hidden = algorithmOnly || (!geographic && pattern === 'none');
   $('second-phase-label').hidden = !split;
-  $('clearance-label').hidden = !geographic;
-  $('waiting-limit-label').hidden = selected !== 'max_pressure';
+  $('clearance-label').hidden = algorithmOnly || !geographic;
   $('first-phase-name').textContent = geographic ? '첫 현시(초)' : '첫 현시(step)';
-  $('waiting-limit-name').textContent = geographic ? '장기 대기 기준(초)' : '장기 대기 기준(step)';
   const durations = phaseLabels.map((_, phase) => $('phase-' + phase).valueAsNumber);
   const total = durations.reduce((sum, value) => sum + value, 0);
   $('duration').value = total;
@@ -684,15 +687,20 @@ function updateSettings() {
       const pattern = $('adaptive-pattern').value;
       const control = {...scenario.control, policy: selected, pattern};
       delete control.durations;
-      if (scenario.geographic) {
-        control[pattern === 'none' ? 'green_seconds' : 'first_seconds'] = $('adaptive-first').valueAsNumber;
-        control.second_seconds = $('adaptive-second').valueAsNumber;
-        control.all_red_seconds = $('adaptive-clearance').valueAsNumber;
-        control.starvation_seconds = $('adaptive-wait').valueAsNumber;
-      } else {
-        control.first = $('adaptive-first').valueAsNumber;
-        control.second = $('adaptive-second').valueAsNumber;
-        control.starvation_steps = $('adaptive-wait').valueAsNumber;
+      delete control.starvation_seconds;
+      delete control.starvation_steps;
+      if (pattern !== 'algorithm_only') {
+        if (scenario.control?.pattern === 'algorithm_only') {
+          syncPatternTiming(control, pattern, Boolean(scenario.geographic));
+        }
+        if (scenario.geographic) {
+          control[pattern === 'none' ? 'green_seconds' : 'first_seconds'] = $('adaptive-first').valueAsNumber;
+          control.second_seconds = $('adaptive-second').valueAsNumber;
+          control.all_red_seconds = $('adaptive-clearance').valueAsNumber;
+        } else {
+          control.first = $('adaptive-first').valueAsNumber;
+          control.second = $('adaptive-second').valueAsNumber;
+        }
       }
       scenario.control = control;
     }
@@ -798,7 +806,7 @@ async function apply() {
 
 async function applyScenario() {
   stop();
-  for (const button of ['apply', 'example', 'corridor', 'demo', 'compare']) $(button).disabled = true;
+  for (const button of ['apply', 'example', 'corridor', 'max-pressure-example', 'demo', 'compare']) $(button).disabled = true;
   $('error').textContent = '';
   try {
     const scenario = readScenario();
@@ -856,7 +864,7 @@ async function applyScenario() {
   } catch (error) {
     $('error').textContent = error.message;
   } finally {
-    for (const button of ['apply', 'example', 'corridor', 'demo']) $(button).disabled = false;
+    for (const button of ['apply', 'example', 'corridor', 'max-pressure-example', 'demo']) $(button).disabled = false;
     $('compare').disabled = !model;
   }
 }
@@ -1014,6 +1022,7 @@ $('pedestrians').onchange = () => {
 };
 $('example').onclick = () => loadExample('scenario');
 $('corridor').onclick = () => loadExample('corridor');
+$('max-pressure-example').onclick = () => loadSavedScenario('max-pressure-example');
 $('refresh-networks').onclick = refreshNetworks;
 $('saved-network').onchange = syncNetworkButtons;
 $('load-network').onclick = () => loadNetworkPreset('example');
@@ -1099,7 +1108,7 @@ $('road-capacity').onchange = () => withProgress('도로 수용량 적용', asyn
     $('error').textContent = error.message;
   }
 }, ['simulate', 'prepare']);
-for (const id of ['policy', 'bucheon-start', 'adaptive-pattern', 'adaptive-first', 'adaptive-second', 'adaptive-clearance', 'adaptive-wait',
+for (const id of ['policy', 'bucheon-start', 'adaptive-pattern', 'adaptive-first', 'adaptive-second', 'adaptive-clearance',
   ...laneKeys.map(lane => 'lanes-' + lane)]) {
   $(id).onchange = updateSettings;
 }
@@ -1165,7 +1174,7 @@ async function start() {
   bindGeographicMap();
   if (location.protocol === 'file:') {
     $('file-help').hidden = false;
-    for (const id of ['apply', 'example', 'corridor', 'demo', 'resize-grid', 'add-vehicle', 'refresh-networks',
+    for (const id of ['apply', 'example', 'corridor', 'max-pressure-example', 'demo', 'resize-grid', 'add-vehicle', 'refresh-networks',
       'saved-network', 'load-network', 'load-congestion', 'pedestrians']) $(id).disabled = true;
     return;
   }

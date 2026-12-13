@@ -33,14 +33,14 @@
 <label>첫 구간 길이 (단계) <input id="first" type="number" min="1" max="60" value="1" required></label>
 <label>두 번째 구간 길이 (단계) <input id="second" type="number" min="1" max="60" value="1" required></label>
 </div>
-<label>신호 생성 방식 <select id="mode"><option value="fifo">FIFO</option><option value="greedy">Greedy</option><option value="round_robin">고정 순환 (동·서·남·북)</option><option id="dp-option" value="dp">DP (단일 지점)</option><option id="shared-dp-option" value="dp_shared">공용 차로 DP</option></select></label>
+<label>신호 생성 방식 <select id="mode"><option value="fifo">FIFO</option><option value="greedy">Greedy</option><option value="round_robin">고정 순환 (동·서·남·북)</option></select></label>
 <small id="algorithm-hint"></small>
 <div id="editor"></div><div class="tools"><button id="add">+ 지점 추가</button><button id="apply">설정 적용</button></div>
 <small id="file-help" style="display:none">실행 중인 서버에 접속하세요. <a href="http://127.0.0.1:8765/">단일 신호등 시뮬레이터 열기</a></small>
 <p id="error" role="alert"></p></section><section class="card"><h2>이동 기록</h2><div id="log"></div></section></aside></div></main>
 <script>
 const $=id=>document.getElementById(id),names=['N','S','E','W'];
-const algorithms={fifo:'FIFO',greedy:'Greedy',round_robin:'고정 순환',dp:'DP',dp_shared:'공용 차로 DP'};
+const algorithms={fifo:'FIFO',greedy:'Greedy',round_robin:'고정 순환'};
 const turns=['L','S','R'],turnLabels=['좌회전','직진','우회전'];
 const laneTypes=[...turns,'LS'],laneLabels=[...turnLabels,'직진·좌회전 공용'];
 const exitDirections=[[2,3,1,0],[1,0,3,2],[3,2,0,1]];
@@ -59,15 +59,9 @@ function updateControls(){
   :patternAvailable?'v1.1 패턴 제어는 단일 사거리에서 사용할 수 있습니다.'
   :'지점을 서쪽에서 동쪽 순서로 배치하세요. v1.1 패턴 제어는 단일 사거리에서 사용할 수 있습니다.';
  $('algorithm-hint').textContent=usePatterns
-  ?'FIFO는 가장 오래 기다린 차량을 우선하고, Greedy는 한 패턴에서 가장 많은 대기 차량을 보낼 수 있는 방향을 고릅니다. 고정 순환은 빈 방향도 건너뛰지 않고 동·서·남·북에 같은 길이의 패턴을 줍니다. DP는 전체 대기를 최소화합니다.'
-  :'FIFO는 가장 먼저 도착한 차량을 우선합니다. Greedy는 다음 지점의 예상 대기를 고려합니다. 고정 순환은 동·서·남·북을 한 단계씩, 직선 신호는 동·서를 한 단계씩 반복합니다. DP는 동시 통과를 고려합니다.';
- $('dp-option').disabled=!single;
- $('shared-dp-option').disabled=!patternAvailable;
- const mode=$('mode');
- if((!single&&mode.value==='dp')||(!patternAvailable&&mode.value==='dp_shared'))mode.value='fifo';
- $('right-turn-hint').textContent=mode.value==='dp_shared'
-  ?'공용 차로 DP에서는 우회전이 신호와 독립적으로 통과하며, 우회전 대기는 별도로 계산합니다.'
-  :'우회전은 신호와 관계없이 가능합니다. 같은 단계에 같은 출구 차선으로 들어오는 직진·좌회전 차량이 있으면 양보합니다.';
+  ?'FIFO는 가장 오래 기다린 차량을 우선하고, Greedy는 한 패턴에서 가장 많은 대기 차량을 보낼 수 있는 방향을 고릅니다. 고정 순환은 빈 방향도 건너뛰지 않고 동·서·남·북에 같은 길이의 패턴을 줍니다.'
+  :'FIFO는 가장 먼저 도착한 차량을 우선합니다. Greedy는 다음 지점의 예상 대기를 고려합니다. 고정 순환은 동·서·남·북을 한 단계씩, 직선 신호는 동·서를 한 단계씩 반복합니다.';
+ $('right-turn-hint').textContent='우회전은 신호와 관계없이 가능합니다. 같은 단계에 같은 출구 차선으로 들어오는 직진·좌회전 차량이 있으면 양보합니다.';
 }
 function addNode(first=false){
  const id=nextId++,row=document.createElement('details');
@@ -120,28 +114,20 @@ async function apply(){
  const scenario={nodes:model.map(n=>({type:n.cross?'cross':'line',arrivals:Array.from(n.arrivals).flatMap(([step,entries])=>entries.map(([i,turn,id,lane])=>({step,direction:names[i],turn:turns[turn],id,...(lane?{lane}:{})})))}))};
  if(useLaneRule)scenario.lane_counts=Object.fromEntries(laneTypes.map((lane,i)=>[lane,laneCounts[i]]));
  const usePatterns=$('control').value==='pattern';
- const independentRightTurns=mode==='dp_shared';
  let controlLabel='기존 제어';
  if(usePatterns){
  const pattern=$('pattern'),first=$('first'),second=$('second');
  if(!first.validity.valid||!second.validity.valid)throw Error('신호 구간 길이는 1~60단계의 정수로 입력하세요.');
  scenario.signal_control={pattern:pattern.value,first:first.valueAsNumber,second:second.valueAsNumber};
- if(independentRightTurns)scenario.signal_control.right_turns='independent';
  controlLabel=pattern.selectedOptions[0].text+' ('+first.valueAsNumber+' / '+second.valueAsNumber+' / 1단계)';
- }else if(independentRightTurns){
- scenario.signal_control={mode:'legacy',right_turns:'independent'};
  }
- const keys=Object.keys(algorithms).filter(algorithm=>{
- if(algorithm==='dp_shared')return independentRightTurns;
- if(algorithm==='dp')return model.length===1&&!independentRightTurns;
- return true;
- });
+ const keys=Object.keys(algorithms);
  const results=await Promise.allSettled(keys.map(algorithm=>fetchSchedule(scenario,algorithm)));
  const comparisons=results.filter(result=>result.status==='fulfilled').map(result=>evaluate(model,result.value));
  const messages=results.flatMap((result,i)=>result.status==='rejected'?[algorithms[keys[i]]+' · '+result.reason.message]:[]);
  const selected=results[keys.indexOf(mode)];
  if(selected.status==='rejected'){
- drawComparison(comparisons,messages,usePatterns,independentRightTurns);
+ drawComparison(comparisons,messages,usePatterns);
  throw Error(algorithms[mode]+' 신호 생성 실패. 교통 성능 평가에서 오류를 확인하세요.');
  }
  model.forEach((n,k)=>Object.assign(n,selected.value.nodes[k]));
@@ -156,7 +142,7 @@ async function apply(){
  n.canvas=tile.querySelector('canvas');n.legend=tile.lastChild;$('roads').append(tile);
  }
  $('live-metrics').querySelector('summary').textContent='지도 재생 중 성능 · '+algorithms[mode];
- drawComparison(comparisons,messages,usePatterns,independentRightTurns);
+ drawComparison(comparisons,messages,usePatterns);
  $('error').textContent='';restart()
  }catch(e){$('error').textContent=e.message}finally{button.disabled=false}}
 function startSimulation(roads){
@@ -348,7 +334,7 @@ function summarize({stats,t}){
  const values=[['평균 지체',mean('delay')],['평균 정지 대기',mean('wait')],['대기 P95 / 최대',count?waits[Math.ceil(.95*count)-1]+' / '+waits[count-1]:'—'],['평균 정지 횟수',mean('stops')],['누적 교차로 통과',stats.passes+'회'],['단계당 처리량',t?(stats.passes/t).toFixed(2):'—']];
  return {t,count,values}
 }
-function drawComparison(results,messages,usePatterns,independentRightTurns){
+function drawComparison(results,messages,usePatterns){
  const panel=$('comparison');
  $('live-metrics').open=!results.length;
  panel.replaceChildren();
@@ -359,8 +345,6 @@ function drawComparison(results,messages,usePatterns,independentRightTurns){
  const rows=values.map(([label,...cells])=>'<tr><th scope="row">'+label+'</th>'+cells.map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('');
  let capacityNote='';
  if(usePatterns)capacityNote=' 모든 알고리즘에 같은 신호 패턴과 구간 길이를 적용했습니다.';
- else if(results.some(result=>result.algorithm==='dp'||result.algorithm==='dp_shared'))capacityNote=' 고정 순환과 DP는 직진·좌회전 차로를 함께 처리할 수 있습니다. FIFO·Greedy는 단계마다 직진 또는 좌회전 이동 하나를 선택합니다.';
- if(independentRightTurns)capacityNote+=' 우회전은 모든 방식에서 신호와 독립적으로 통과합니다.';
  panel.insertAdjacentHTML('beforeend','<small>같은 차량 진입 기록으로 각 알고리즘을 종료까지 실행한 결과입니다.'+capacityNote+'</small><table aria-label="전체 성능 비교"><thead><tr><th scope="col" style="width:40%">지표</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table>');
 }
 function drawMetrics(){
