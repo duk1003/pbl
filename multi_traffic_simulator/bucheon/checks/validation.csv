@@ -1,0 +1,8 @@
+﻿file,verified_vehicles,boundary_totals,path_continuity,minimal_hops
+cases/mon_04_24.csv,91758,PASS,PASS,PASS
+cases/mon_am.csv,10813,PASS,PASS,PASS
+cases/mon_night.csv,2866,PASS,PASS,PASS
+cases/mon_noon.csv,7027,PASS,PASS,PASS
+cases/mon_pm.csv,10292,PASS,PASS,PASS
+cases/sun_24h.csv,64447,PASS,PASS,PASS
+cases/sun_am.csv,3115,PASS,PASS,PASS

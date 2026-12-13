@@ -1,0 +1,9 @@
+﻿item,url,file,description
+교차로별 30분 회전량·속도,http://data.bcits.go.kr/category/category1,turn_counts_30min.csv,원필드와 값 유지. 전체와 차종 상세 행 포함
+차로별 신호주기 대기 대수,http://data.bcits.go.kr/category/category4,queue_cycle_samples.csv,각 시나리오 HH:10:00~HH:13:00 시의 조회 응답. PM은 4곳
+부천시 교차로 위치·명칭,http://data.bcits.go.kr/category/crsrd,selected_site_rows.csv,시 조회 목록 중 선택한 6개 원소
+부천시 조회 이력,http://data.bcits.go.kr/category/category1,queries.csv / city_responses.zip,POST 인자·행 수·SHA-256 및 원본 응답 60개
+전국 표준노드링크,https://its.go.kr/nodelink/intro,spatial_sources.zip,국가표준 도로망 기준. 제공 피처 레이어는 다음 행
+Esri Korea 표준링크 피처,https://portal.esrikr.com/arcgis/rest/services/Hosted/ITS_LINK_Data/FeatureServer/0,spatial_sources.zip,"도로명, 방향별 표준링크 ID, 길이, 차로 수, 제한속도"
+OpenStreetMap 도로 형상 및 접속점,https://www.openstreetmap.org/#map=16/37.5102/126.7594,spatial_sources.zip,"© OpenStreetMap contributors, ODbL. 지도 및 중간 생활도로 교차검증"
+OpenStreetMap 데이터 라이선스,https://www.openstreetmap.org/copyright,spatial_sources.zip,OSM 추출물에 적용
