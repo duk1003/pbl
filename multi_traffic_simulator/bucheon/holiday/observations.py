@@ -34,7 +34,19 @@ def site_of(row):
 
 
 def arm_of(row):
-    match = re.search(r"([북동남서])\s*\(", row["acsrNm"])
-    if not match:
+    # The API example and the original city previews place the approach in
+    # different fields. Reject missing or contradictory compass directions.
+    arms = {m[1] for key in ("acsrNm", "crsrdNm")
+            if (m := re.search(r"([북동남서])\s*(?:\(|측\s*접근로)", row.get(key, "")))}
+    if len(arms) != 1:
         raise ValueError(f"Unknown approach: {row['acsrNm']}")
-    return "NESW"["북동남서".index(match[1])]
+    return "NESW"["북동남서".index(arms.pop())]
+
+
+def save(path, rows):
+    rows = list(rows)
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)

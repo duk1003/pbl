@@ -14,8 +14,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
-from .observations import JUNCTIONS, site_of
-from .signals import HOLIDAY, save
+from .observations import JUNCTIONS, save, site_of
+from .signals import HOLIDAY
 
 END = HOLIDAY + timedelta(minutes=90) - timedelta(seconds=1)
 KINDS = {1: "intersection", 3: "queue/prst", 4: "queue/cycl"}

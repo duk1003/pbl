@@ -6,8 +6,7 @@ from pathlib import Path
 from statistics import mean
 from zipfile import ZipFile
 
-from .observations import ROOT, read
-from .signals import save
+from .observations import ROOT, read, save
 
 HERE = Path(__file__).resolve().parent
 LINKS = {r["standard_link_ids"]: r for r in read(ROOT / "map/links.csv")}

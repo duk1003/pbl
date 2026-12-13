@@ -74,3 +74,26 @@ class SourceTests(unittest.TestCase):
         from .congestion import window
         self.assertIsNone(window({i: {} for i in range(0, 60, 5)}, 0))
         self.assertIsNone(window({i: {} for i in [0, 30, 60, 65]}, 0))
+
+
+class ScenarioTests(unittest.TestCase):
+    def test_proxy_keeps_traffic_and_signal_plan(self):
+        from .stress import scenario
+        cars = ROOT / "holiday/control/cases/mon_1700.csv"
+        control = scenario(cars, {})
+        proxy = scenario(cars, {"AD": 45, "BE": 45})
+        self.assertEqual(control["vehicles"], proxy["vehicles"])
+        self.assertEqual(len(control["vehicles"]), 10763)
+        self.assertEqual(control["control"], proxy["control"])
+        self.assertEqual(proxy["control"]["start_time"], "17:00")
+        self.assertFalse(proxy["experiment"]["holiday_turns_observed"])
+        for a, b in zip(control["geographic"]["roads"], proxy["geographic"]["roads"]):
+            self.assertEqual(a["estimated_speed_kph"]["backward"], b["estimated_speed_kph"]["backward"])
+            self.assertEqual(a != b, a["id"] in ("A-D", "B-E"))
+
+    def test_approach_label_variants(self):
+        from .observations import arm_of
+        self.assertEqual(arm_of({"acsrNm": "북측 접근로"}), "N")
+        self.assertEqual(arm_of({"acsrNm": "굴포로사거리", "crsrdNm": "굴포로4R-남(북향)"}), "S")
+        with self.assertRaises(ValueError):
+            arm_of({"acsrNm": "북측 접근로", "crsrdNm": "굴포로4R-남(북향)"})

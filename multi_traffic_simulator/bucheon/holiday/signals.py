@@ -1,14 +1,13 @@
 """Compare BCITS observations in matching clock windows. Never fill in unknown timings."""
 import argparse
 from collections import defaultdict
-import csv
 from datetime import datetime, timedelta
 import json
 from pathlib import Path
 from statistics import median
 from zipfile import ZipFile
 
-from .observations import ROOT, SITES, arm_of, read, site_of
+from .observations import ROOT, SITES, arm_of, read, save, site_of
 
 HALF = timedelta(minutes=30)
 MON = datetime(2026, 11, 30, 17)
@@ -91,15 +90,6 @@ def compare(cycles=(), phases=()):
                         row[prefix+"_minus_mon_s"] = difference
                         row[prefix+"_status"] = status
                     yield row
-
-
-def save(path, rows):
-    rows = list(rows)
-    path.parent.mkdir(exist_ok=True, parents=True)
-    with path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
 
 
 if __name__ == "__main__":

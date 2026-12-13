@@ -3,7 +3,6 @@ import argparse
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from bucheon import generate
 from .observations import ROOT, SITES, read, site_of, arm_of
 
 DIRECTIONS = "NESW"
@@ -19,8 +18,10 @@ def totals(rows, start, interval, n):
     result = {}
     for r in rows:
         t = datetime.fromisoformat(r["totDtm"])
-        if r["vhclTyp"] != "전체" or t not in times:
+        if r["vhclTyp"] != "전체" or not start <= t < start + n * interval:
             continue
+        if t not in times:
+            raise ValueError(f"Unexpected aggregation interval: {t}")
         key = t, site_of(r), arm_of(r)
         if key in result:
             raise ValueError(f"Duplicate approach {key}")
@@ -51,19 +52,24 @@ def control_counts():
 
 def movement_rows(counts, start, case):
     for (t, site, arm), values in sorted(counts.items()):
-        heading = generate.OPP[arm]
+        heading = DIRECTIONS[(DIRECTIONS.index(arm) + 2) % 4]
         for turn, count in zip((-1, 0, 1), values):
             out = DIRECTIONS[(DIRECTIONS.index(heading) + turn) % 4]
             yield (case, int((t - start).total_seconds()), 1800, site, heading, out, count)
 
 
 def build(out, inputs=(), seed=20261130):
+    from bucheon import generate
+
     if inputs:
-        start, case = TARGET, "chuseok_eve_observed_turns"
+        start, case = TARGET, "sep23_bcits_turns"
         counts = totals(read(*inputs), start, HALF, 3)
     else:
         start, case = MONDAY, "mon_1700"
         counts = control_counts()
+    if out.resolve() == ROOT or (out / "cases").is_dir() and any(
+            p.stem != case for p in (out / "cases").glob("*.csv")):
+        raise ValueError("Use a separate directory for each case")
     out.mkdir(parents=True, exist_ok=True)
     movements = out / "movements.csv"
     generate.write(movements, "case start_s bin_seconds junction in_heading out_heading observed",
