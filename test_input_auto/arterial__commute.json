@@ -1,0 +1,1612 @@
+{
+  "rows": 1,
+  "cols": 3,
+  "layout": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "time_step": 1,
+  "lane_counts": {
+    "L": 1,
+    "S": 1,
+    "R": 1,
+    "LS": 0
+  },
+  "lane_capacity": [
+    5,
+    7,
+    4
+  ],
+  "pedestrians": false,
+  "vehicles": [
+    {
+      "id": "V0001",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 0
+    },
+    {
+      "id": "V0002",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 1
+    },
+    {
+      "id": "V0003",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 1
+    },
+    {
+      "id": "V0004",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 3
+    },
+    {
+      "id": "V0005",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 4
+    },
+    {
+      "id": "V0006",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 5
+    },
+    {
+      "id": "V0007",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 5
+    },
+    {
+      "id": "V0008",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 9
+    },
+    {
+      "id": "V0009",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 10
+    },
+    {
+      "id": "V0010",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 10
+    },
+    {
+      "id": "V0011",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 10
+    },
+    {
+      "id": "V0012",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 10
+    },
+    {
+      "id": "V0013",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 12
+    },
+    {
+      "id": "V0014",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 13
+    },
+    {
+      "id": "V0015",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 15
+    },
+    {
+      "id": "V0016",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 16
+    },
+    {
+      "id": "V0017",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 16
+    },
+    {
+      "id": "V0018",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 17
+    },
+    {
+      "id": "V0019",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 17
+    },
+    {
+      "id": "V0020",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 17
+    },
+    {
+      "id": "V0021",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 19
+    },
+    {
+      "id": "V0022",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 19
+    },
+    {
+      "id": "V0023",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 19
+    },
+    {
+      "id": "V0024",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 21
+    },
+    {
+      "id": "V0025",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 21
+    },
+    {
+      "id": "V0026",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 21
+    },
+    {
+      "id": "V0027",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 22
+    },
+    {
+      "id": "V0028",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 22
+    },
+    {
+      "id": "V0029",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 22
+    },
+    {
+      "id": "V0030",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 23
+    },
+    {
+      "id": "V0031",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 24
+    },
+    {
+      "id": "V0032",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 25
+    },
+    {
+      "id": "V0033",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 26
+    },
+    {
+      "id": "V0034",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 28
+    },
+    {
+      "id": "V0035",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 28
+    },
+    {
+      "id": "V0036",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 29
+    },
+    {
+      "id": "V0037",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 30
+    },
+    {
+      "id": "V0038",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 30
+    },
+    {
+      "id": "V0039",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 30
+    },
+    {
+      "id": "V0040",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 32
+    },
+    {
+      "id": "V0041",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 33
+    },
+    {
+      "id": "V0042",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 34
+    },
+    {
+      "id": "V0043",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 34
+    },
+    {
+      "id": "V0044",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 34
+    },
+    {
+      "id": "V0045",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 35
+    },
+    {
+      "id": "V0046",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 36
+    },
+    {
+      "id": "V0047",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 36
+    },
+    {
+      "id": "V0048",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 37
+    },
+    {
+      "id": "V0049",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 38
+    },
+    {
+      "id": "V0050",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 38
+    },
+    {
+      "id": "V0051",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 39
+    },
+    {
+      "id": "V0052",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 39
+    },
+    {
+      "id": "V0053",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 40
+    },
+    {
+      "id": "V0054",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 41
+    },
+    {
+      "id": "V0055",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 41
+    },
+    {
+      "id": "V0056",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 41
+    },
+    {
+      "id": "V0057",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 42
+    },
+    {
+      "id": "V0058",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 42
+    },
+    {
+      "id": "V0059",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 42
+    },
+    {
+      "id": "V0060",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 44
+    },
+    {
+      "id": "V0061",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 45
+    },
+    {
+      "id": "V0062",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 46
+    },
+    {
+      "id": "V0063",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 46
+    },
+    {
+      "id": "V0064",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 49
+    },
+    {
+      "id": "V0065",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 49
+    },
+    {
+      "id": "V0066",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 50
+    },
+    {
+      "id": "V0067",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 50
+    },
+    {
+      "id": "V0068",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 51
+    },
+    {
+      "id": "V0069",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 51
+    },
+    {
+      "id": "V0070",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 51
+    },
+    {
+      "id": "V0071",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 52
+    },
+    {
+      "id": "V0072",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 52
+    },
+    {
+      "id": "V0073",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 53
+    },
+    {
+      "id": "V0074",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 53
+    },
+    {
+      "id": "V0075",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 55
+    },
+    {
+      "id": "V0076",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 56
+    },
+    {
+      "id": "V0077",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 56
+    },
+    {
+      "id": "V0078",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 58
+    },
+    {
+      "id": "V0079",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 59
+    },
+    {
+      "id": "V0080",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 60
+    },
+    {
+      "id": "V0081",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 61
+    },
+    {
+      "id": "V0082",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 61
+    },
+    {
+      "id": "V0083",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 62
+    },
+    {
+      "id": "V0084",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 62
+    },
+    {
+      "id": "V0085",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 63
+    },
+    {
+      "id": "V0086",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 64
+    },
+    {
+      "id": "V0087",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 64
+    },
+    {
+      "id": "V0088",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 65
+    },
+    {
+      "id": "V0089",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 67
+    },
+    {
+      "id": "V0090",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 67
+    },
+    {
+      "id": "V0091",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 71
+    },
+    {
+      "id": "V0092",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 71
+    },
+    {
+      "id": "V0093",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 71
+    },
+    {
+      "id": "V0094",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 71
+    },
+    {
+      "id": "V0095",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 72
+    },
+    {
+      "id": "V0096",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 73
+    },
+    {
+      "id": "V0097",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 74
+    },
+    {
+      "id": "V0098",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 76
+    },
+    {
+      "id": "V0099",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 76
+    },
+    {
+      "id": "V0100",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 76
+    },
+    {
+      "id": "V0101",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 77
+    },
+    {
+      "id": "V0102",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 77
+    },
+    {
+      "id": "V0103",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 77
+    },
+    {
+      "id": "V0104",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 78
+    },
+    {
+      "id": "V0105",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 79
+    },
+    {
+      "id": "V0106",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 79
+    },
+    {
+      "id": "V0107",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 80
+    },
+    {
+      "id": "V0108",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 81
+    },
+    {
+      "id": "V0109",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 82
+    },
+    {
+      "id": "V0110",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 82
+    },
+    {
+      "id": "V0111",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 83
+    },
+    {
+      "id": "V0112",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 83
+    },
+    {
+      "id": "V0113",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 84
+    },
+    {
+      "id": "V0114",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 84
+    },
+    {
+      "id": "V0115",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 84
+    },
+    {
+      "id": "V0116",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 86
+    },
+    {
+      "id": "V0117",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 86
+    },
+    {
+      "id": "V0118",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 86
+    },
+    {
+      "id": "V0119",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 87
+    },
+    {
+      "id": "V0120",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 88
+    },
+    {
+      "id": "V0121",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 89
+    },
+    {
+      "id": "V0122",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 89
+    },
+    {
+      "id": "V0123",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 89
+    },
+    {
+      "id": "V0124",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 90
+    },
+    {
+      "id": "V0125",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 91
+    },
+    {
+      "id": "V0126",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 91
+    },
+    {
+      "id": "V0127",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 91
+    },
+    {
+      "id": "V0128",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 92
+    },
+    {
+      "id": "V0129",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 92
+    },
+    {
+      "id": "V0130",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 92
+    },
+    {
+      "id": "V0131",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 92
+    },
+    {
+      "id": "V0132",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 92
+    },
+    {
+      "id": "V0133",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 92
+    },
+    {
+      "id": "V0134",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 93
+    },
+    {
+      "id": "V0135",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 93
+    },
+    {
+      "id": "V0136",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 93
+    },
+    {
+      "id": "V0137",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 94
+    },
+    {
+      "id": "V0138",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 94
+    },
+    {
+      "id": "V0139",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 94
+    },
+    {
+      "id": "V0140",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 95
+    },
+    {
+      "id": "V0141",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 96
+    },
+    {
+      "id": "V0142",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 97
+    },
+    {
+      "id": "V0143",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 98
+    },
+    {
+      "id": "V0144",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 98
+    },
+    {
+      "id": "V0145",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 102
+    },
+    {
+      "id": "V0146",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 104
+    },
+    {
+      "id": "V0147",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 106
+    },
+    {
+      "id": "V0148",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 106
+    },
+    {
+      "id": "V0149",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 106
+    },
+    {
+      "id": "V0150",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 110
+    },
+    {
+      "id": "V0151",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 110
+    },
+    {
+      "id": "V0152",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 110
+    },
+    {
+      "id": "V0153",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 113
+    },
+    {
+      "id": "V0154",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 113
+    },
+    {
+      "id": "V0155",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 114
+    },
+    {
+      "id": "V0156",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 114
+    },
+    {
+      "id": "V0157",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 115
+    },
+    {
+      "id": "V0158",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 116
+    },
+    {
+      "id": "V0159",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 118
+    },
+    {
+      "id": "V0160",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 119
+    }
+  ],
+  "test_case": {
+    "id": "arterial__commute",
+    "situation": "출근 방향 쏠림입니다. 같은 유입 창에서 약 80%가 동쪽으로 향하는 간선·합류 차량이고 나머지는 역방향과 남북 차량입니다.",
+    "source": "synthetic",
+    "seed": 20261316,
+    "recommended_max_steps": 420,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 128,
+        "streams": [
+          "main",
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 32,
+        "streams": [
+          "reverse",
+          "cross"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 160,
+    "last_spawn_s": 119
+  },
+  "control": {
+    "policy": "max_pressure",
+    "pattern": "combined_only",
+    "first": 3
+  }
+}

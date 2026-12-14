@@ -1,0 +1,176 @@
+{
+  "rows": 1,
+  "cols": 3,
+  "layout": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "time_step": 1,
+  "lane_counts": {
+    "L": 1,
+    "S": 1,
+    "R": 1,
+    "LS": 0
+  },
+  "lane_capacity": [
+    5,
+    7,
+    4
+  ],
+  "pedestrians": false,
+  "vehicles": [
+    {
+      "id": "V0001",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 7
+    },
+    {
+      "id": "V0002",
+      "start": "N1",
+      "destination": "E0",
+      "path": [
+        "0,1->0,2"
+      ],
+      "spawn_time": 27
+    },
+    {
+      "id": "V0003",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 32
+    },
+    {
+      "id": "V0004",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 37
+    },
+    {
+      "id": "V0005",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 54
+    },
+    {
+      "id": "V0006",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 56
+    },
+    {
+      "id": "V0007",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 60
+    },
+    {
+      "id": "V0008",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 64
+    },
+    {
+      "id": "V0009",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 65
+    },
+    {
+      "id": "V0010",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 85
+    },
+    {
+      "id": "V0011",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 94
+    },
+    {
+      "id": "V0012",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 114
+    }
+  ],
+  "test_case": {
+    "id": "arterial__sparse",
+    "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
+    "source": "synthetic",
+    "seed": 20261314,
+    "recommended_max_steps": 240,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 12,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 12,
+    "last_spawn_s": 114
+  },
+  "control": {
+    "policy": "max_pressure",
+    "pattern": "combined_only",
+    "first": 3
+  }
+}

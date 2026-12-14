@@ -1,0 +1,1151 @@
+[
+  {
+    "id": "bucheon_2x3__minimal",
+    "situation": "차량 두 대만 있는 기능 확인용입니다. 첫 차량은 간선으로, 두 번째는 3초에 측면도로로 들어옵니다. 정확한 DP의 작은 입력으로 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261213,
+    "recommended_max_steps": 48,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 1,
+        "vehicles": 1,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 3,
+        "end_s_exclusive": 4,
+        "vehicles": 1,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 2,
+    "last_spawn_s": 3,
+    "file": "bucheon_2x3__minimal.json"
+  },
+  {
+    "id": "bucheon_2x3__sparse",
+    "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
+    "source": "synthetic",
+    "seed": 20261214,
+    "recommended_max_steps": 240,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 18,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 18,
+    "last_spawn_s": 117,
+    "file": "bucheon_2x3__sparse.json"
+  },
+  {
+    "id": "bucheon_2x3__balanced",
+    "situation": "낮 시간의 배경 교통을 가정합니다. 동서 양방향, 남북 통과, 좌회전, 합류 수요가 2분 동안 비슷한 빈도로 발생합니다.",
+    "source": "synthetic",
+    "seed": 20261215,
+    "recommended_max_steps": 320,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 108,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 108,
+    "last_spawn_s": 118,
+    "file": "bucheon_2x3__balanced.json"
+  },
+  {
+    "id": "bucheon_2x3__commute",
+    "situation": "출근 방향 쏠림입니다. 같은 유입 창에서 약 80%가 동쪽으로 향하는 간선·합류 차량이고 나머지는 역방향과 남북 차량입니다.",
+    "source": "synthetic",
+    "seed": 20261216,
+    "recommended_max_steps": 420,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 192,
+        "streams": [
+          "main",
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 48,
+        "streams": [
+          "reverse",
+          "cross"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 240,
+    "last_spawn_s": 119,
+    "file": "bucheon_2x3__commute.json"
+  },
+  {
+    "id": "bucheon_2x3__changing_flow",
+    "situation": "시차를 둔 교대 피크입니다. 처음 45초는 동쪽, 다음 45초는 서쪽, 마지막 45초는 남북 방향이 우세합니다.",
+    "source": "synthetic",
+    "seed": 20261217,
+    "recommended_max_steps": 420,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 45,
+        "vehicles": 75,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 45,
+        "end_s_exclusive": 90,
+        "vehicles": 75,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 90,
+        "end_s_exclusive": 135,
+        "vehicles": 75,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 225,
+    "last_spawn_s": 134,
+    "file": "bucheon_2x3__changing_flow.json"
+  },
+  {
+    "id": "bucheon_2x3__platoons",
+    "situation": "상류 신호에서 풀린 차량 무리를 가정합니다. 20초 간격의 다섯 번의 3초 유입에 동서 차량이 번갈아 몰립니다.",
+    "source": "synthetic",
+    "seed": 20261218,
+    "recommended_max_steps": 360,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 3,
+        "vehicles": 40,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 20,
+        "end_s_exclusive": 23,
+        "vehicles": 40,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 40,
+        "end_s_exclusive": 43,
+        "vehicles": 40,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 60,
+        "end_s_exclusive": 63,
+        "vehicles": 40,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 80,
+        "end_s_exclusive": 83,
+        "vehicles": 40,
+        "streams": [
+          "main"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 200,
+    "last_spawn_s": 82,
+    "file": "bucheon_2x3__platoons.json"
+  },
+  {
+    "id": "bucheon_2x3__left_turn",
+    "situation": "주차장이나 진입로 주변처럼 좌회전 수요가 많습니다. 차량의 약 80%는 첫째 또는 중간 교차로에서 보호 좌회전이 필요한 경로를 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261219,
+    "recommended_max_steps": 340,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 96,
+        "vehicles": 120,
+        "streams": [
+          "left"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 96,
+        "vehicles": 30,
+        "streams": [
+          "main",
+          "reverse",
+          "cross"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 150,
+    "last_spawn_s": 95,
+    "file": "bucheon_2x3__left_turn.json"
+  },
+  {
+    "id": "bucheon_2x3__pedestrians",
+    "situation": "학교 주변 하교 시간대를 가정합니다. 남북 통과와 좌회전 차량이 늘고, 양보에 따른 용량 변화를 볼 수 있도록 시뮬레이터의 가상 보행자를 켭니다.",
+    "source": "synthetic",
+    "seed": 20261220,
+    "recommended_max_steps": 360,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 76,
+        "streams": [
+          "cross",
+          "left"
+        ]
+      },
+      {
+        "start_s": 30,
+        "end_s_exclusive": 105,
+        "vehicles": 50,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 126,
+    "last_spawn_s": 118,
+    "file": "bucheon_2x3__pedestrians.json"
+  },
+  {
+    "id": "bucheon_2x3__bottleneck",
+    "situation": "공사로 하류 연결로 한 곳의 직진 차로 저장 용량이 1대로 줄어든 경우입니다. 동쪽으로 향하는 간선과 합류 차량을 집중시켜 상류 대기열 전파를 관찰합니다.",
+    "source": "synthetic",
+    "seed": 20261221,
+    "recommended_max_steps": 480,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 240,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 60,
+        "streams": [
+          "cross",
+          "reverse"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 300,
+    "last_spawn_s": 119,
+    "file": "bucheon_2x3__bottleneck.json"
+  },
+  {
+    "id": "bucheon_2x3__pulse_recovery",
+    "situation": "행사 종료 직후 15초 동안 전체 차량의 약 80%가 몰립니다. 이후 유입을 줄여 교통이 정상 수준으로 돌아오는 시간을 비교합니다.",
+    "source": "synthetic",
+    "seed": 20261222,
+    "recommended_max_steps": 480,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 20,
+        "vehicles": 26,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      },
+      {
+        "start_s": 20,
+        "end_s_exclusive": 35,
+        "vehicles": 208,
+        "streams": [
+          "main",
+          "merge",
+          "detour"
+        ]
+      },
+      {
+        "start_s": 35,
+        "end_s_exclusive": 115,
+        "vehicles": 26,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 260,
+    "last_spawn_s": 113,
+    "file": "bucheon_2x3__pulse_recovery.json"
+  },
+  {
+    "id": "bucheon_2x3__extreme",
+    "situation": "6개 교통 흐름에서 90초 동안 매우 많은 차량이 동시에 유입됩니다. 연결로 두 곳의 직진 저장 용량을 1대로 줄여 포화, 잔류 차량, 교착 여부를 관찰합니다.",
+    "source": "synthetic",
+    "seed": 20261223,
+    "recommended_max_steps": 600,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 90,
+        "vehicles": 660,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 660,
+    "last_spawn_s": 89,
+    "file": "bucheon_2x3__extreme.json"
+  },
+  {
+    "id": "arterial__minimal",
+    "situation": "차량 두 대만 있는 기능 확인용입니다. 첫 차량은 간선으로, 두 번째는 3초에 측면도로로 들어옵니다. 정확한 DP의 작은 입력으로 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261313,
+    "recommended_max_steps": 48,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 1,
+        "vehicles": 1,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 3,
+        "end_s_exclusive": 4,
+        "vehicles": 1,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 2,
+    "last_spawn_s": 3,
+    "file": "arterial__minimal.json"
+  },
+  {
+    "id": "arterial__sparse",
+    "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
+    "source": "synthetic",
+    "seed": 20261314,
+    "recommended_max_steps": 240,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 12,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 12,
+    "last_spawn_s": 114,
+    "file": "arterial__sparse.json"
+  },
+  {
+    "id": "arterial__balanced",
+    "situation": "낮 시간의 배경 교통을 가정합니다. 동서 양방향, 남북 통과, 좌회전, 합류 수요가 2분 동안 비슷한 빈도로 발생합니다.",
+    "source": "synthetic",
+    "seed": 20261315,
+    "recommended_max_steps": 320,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 72,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 72,
+    "last_spawn_s": 118,
+    "file": "arterial__balanced.json"
+  },
+  {
+    "id": "arterial__commute",
+    "situation": "출근 방향 쏠림입니다. 같은 유입 창에서 약 80%가 동쪽으로 향하는 간선·합류 차량이고 나머지는 역방향과 남북 차량입니다.",
+    "source": "synthetic",
+    "seed": 20261316,
+    "recommended_max_steps": 420,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 128,
+        "streams": [
+          "main",
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 32,
+        "streams": [
+          "reverse",
+          "cross"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 160,
+    "last_spawn_s": 119,
+    "file": "arterial__commute.json"
+  },
+  {
+    "id": "arterial__changing_flow",
+    "situation": "시차를 둔 교대 피크입니다. 처음 45초는 동쪽, 다음 45초는 서쪽, 마지막 45초는 남북 방향이 우세합니다.",
+    "source": "synthetic",
+    "seed": 20261317,
+    "recommended_max_steps": 420,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 45,
+        "vehicles": 50,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 45,
+        "end_s_exclusive": 90,
+        "vehicles": 50,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 90,
+        "end_s_exclusive": 135,
+        "vehicles": 50,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 150,
+    "last_spawn_s": 134,
+    "file": "arterial__changing_flow.json"
+  },
+  {
+    "id": "arterial__platoons",
+    "situation": "상류 신호에서 풀린 차량 무리를 가정합니다. 20초 간격의 다섯 번의 3초 유입에 동서 차량이 번갈아 몰립니다.",
+    "source": "synthetic",
+    "seed": 20261318,
+    "recommended_max_steps": 360,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 3,
+        "vehicles": 28,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 20,
+        "end_s_exclusive": 23,
+        "vehicles": 28,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 40,
+        "end_s_exclusive": 43,
+        "vehicles": 28,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 60,
+        "end_s_exclusive": 63,
+        "vehicles": 28,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 80,
+        "end_s_exclusive": 83,
+        "vehicles": 28,
+        "streams": [
+          "main"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 140,
+    "last_spawn_s": 82,
+    "file": "arterial__platoons.json"
+  },
+  {
+    "id": "arterial__left_turn",
+    "situation": "주차장이나 진입로 주변처럼 좌회전 수요가 많습니다. 차량의 약 80%는 첫째 또는 중간 교차로에서 보호 좌회전이 필요한 경로를 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261319,
+    "recommended_max_steps": 340,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 96,
+        "vehicles": 80,
+        "streams": [
+          "left"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 96,
+        "vehicles": 20,
+        "streams": [
+          "main",
+          "reverse",
+          "cross"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 100,
+    "last_spawn_s": 95,
+    "file": "arterial__left_turn.json"
+  },
+  {
+    "id": "arterial__pedestrians",
+    "situation": "학교 주변 하교 시간대를 가정합니다. 남북 통과와 좌회전 차량이 늘고, 양보에 따른 용량 변화를 볼 수 있도록 시뮬레이터의 가상 보행자를 켭니다.",
+    "source": "synthetic",
+    "seed": 20261320,
+    "recommended_max_steps": 360,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 50,
+        "streams": [
+          "cross",
+          "left"
+        ]
+      },
+      {
+        "start_s": 30,
+        "end_s_exclusive": 105,
+        "vehicles": 34,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 84,
+    "last_spawn_s": 119,
+    "file": "arterial__pedestrians.json"
+  },
+  {
+    "id": "arterial__bottleneck",
+    "situation": "공사로 하류 연결로 한 곳의 직진 차로 저장 용량이 1대로 줄어든 경우입니다. 동쪽으로 향하는 간선과 합류 차량을 집중시켜 상류 대기열 전파를 관찰합니다.",
+    "source": "synthetic",
+    "seed": 20261321,
+    "recommended_max_steps": 480,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 168,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 42,
+        "streams": [
+          "cross",
+          "reverse"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 210,
+    "last_spawn_s": 118,
+    "file": "arterial__bottleneck.json"
+  },
+  {
+    "id": "arterial__pulse_recovery",
+    "situation": "행사 종료 직후 15초 동안 전체 차량의 약 80%가 몰립니다. 이후 유입을 줄여 교통이 정상 수준으로 돌아오는 시간을 비교합니다.",
+    "source": "synthetic",
+    "seed": 20261322,
+    "recommended_max_steps": 480,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 20,
+        "vehicles": 18,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      },
+      {
+        "start_s": 20,
+        "end_s_exclusive": 35,
+        "vehicles": 140,
+        "streams": [
+          "main",
+          "merge",
+          "detour"
+        ]
+      },
+      {
+        "start_s": 35,
+        "end_s_exclusive": 115,
+        "vehicles": 17,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 175,
+    "last_spawn_s": 110,
+    "file": "arterial__pulse_recovery.json"
+  },
+  {
+    "id": "arterial__extreme",
+    "situation": "6개 교통 흐름에서 90초 동안 매우 많은 차량이 동시에 유입됩니다. 연결로 두 곳의 직진 저장 용량을 1대로 줄여 포화, 잔류 차량, 교착 여부를 관찰합니다.",
+    "source": "synthetic",
+    "seed": 20261323,
+    "recommended_max_steps": 600,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 90,
+        "vehicles": 450,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 450,
+    "last_spawn_s": 89,
+    "file": "arterial__extreme.json"
+  },
+  {
+    "id": "complex__minimal",
+    "situation": "차량 두 대만 있는 기능 확인용입니다. 첫 차량은 간선으로, 두 번째는 3초에 측면도로로 들어옵니다. 정확한 DP의 작은 입력으로 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261413,
+    "recommended_max_steps": 48,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 1,
+        "vehicles": 1,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 3,
+        "end_s_exclusive": 4,
+        "vehicles": 1,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 2,
+    "last_spawn_s": 3,
+    "file": "complex__minimal.json"
+  },
+  {
+    "id": "complex__sparse",
+    "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
+    "source": "synthetic",
+    "seed": 20261414,
+    "recommended_max_steps": 240,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 20,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 20,
+    "last_spawn_s": 111,
+    "file": "complex__sparse.json"
+  },
+  {
+    "id": "complex__balanced",
+    "situation": "낮 시간의 배경 교통을 가정합니다. 동서 양방향, 남북 통과, 좌회전, 합류 수요가 2분 동안 비슷한 빈도로 발생합니다.",
+    "source": "synthetic",
+    "seed": 20261415,
+    "recommended_max_steps": 320,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 120,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 120,
+    "last_spawn_s": 119,
+    "file": "complex__balanced.json"
+  },
+  {
+    "id": "complex__commute",
+    "situation": "출근 방향 쏠림입니다. 같은 유입 창에서 약 80%가 동쪽으로 향하는 간선·합류 차량이고 나머지는 역방향과 남북 차량입니다.",
+    "source": "synthetic",
+    "seed": 20261416,
+    "recommended_max_steps": 420,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 208,
+        "streams": [
+          "main",
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 52,
+        "streams": [
+          "reverse",
+          "cross"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 260,
+    "last_spawn_s": 119,
+    "file": "complex__commute.json"
+  },
+  {
+    "id": "complex__changing_flow",
+    "situation": "시차를 둔 교대 피크입니다. 처음 45초는 동쪽, 다음 45초는 서쪽, 마지막 45초는 남북 방향이 우세합니다.",
+    "source": "synthetic",
+    "seed": 20261417,
+    "recommended_max_steps": 420,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 45,
+        "vehicles": 82,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 45,
+        "end_s_exclusive": 90,
+        "vehicles": 82,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 90,
+        "end_s_exclusive": 135,
+        "vehicles": 81,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 245,
+    "last_spawn_s": 134,
+    "file": "complex__changing_flow.json"
+  },
+  {
+    "id": "complex__platoons",
+    "situation": "상류 신호에서 풀린 차량 무리를 가정합니다. 20초 간격의 다섯 번의 3초 유입에 동서 차량이 번갈아 몰립니다.",
+    "source": "synthetic",
+    "seed": 20261418,
+    "recommended_max_steps": 360,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 3,
+        "vehicles": 44,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 20,
+        "end_s_exclusive": 23,
+        "vehicles": 44,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 40,
+        "end_s_exclusive": 43,
+        "vehicles": 44,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 60,
+        "end_s_exclusive": 63,
+        "vehicles": 44,
+        "streams": [
+          "reverse"
+        ]
+      },
+      {
+        "start_s": 80,
+        "end_s_exclusive": 83,
+        "vehicles": 44,
+        "streams": [
+          "main"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 220,
+    "last_spawn_s": 82,
+    "file": "complex__platoons.json"
+  },
+  {
+    "id": "complex__left_turn",
+    "situation": "주차장이나 진입로 주변처럼 좌회전 수요가 많습니다. 차량의 약 80%는 첫째 또는 중간 교차로에서 보호 좌회전이 필요한 경로를 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261419,
+    "recommended_max_steps": 340,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 96,
+        "vehicles": 132,
+        "streams": [
+          "left"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 96,
+        "vehicles": 33,
+        "streams": [
+          "main",
+          "reverse",
+          "cross"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 165,
+    "last_spawn_s": 95,
+    "file": "complex__left_turn.json"
+  },
+  {
+    "id": "complex__pedestrians",
+    "situation": "학교 주변 하교 시간대를 가정합니다. 남북 통과와 좌회전 차량이 늘고, 양보에 따른 용량 변화를 볼 수 있도록 시뮬레이터의 가상 보행자를 켭니다.",
+    "source": "synthetic",
+    "seed": 20261420,
+    "recommended_max_steps": 360,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 86,
+        "streams": [
+          "cross",
+          "left"
+        ]
+      },
+      {
+        "start_s": 30,
+        "end_s_exclusive": 105,
+        "vehicles": 58,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 144,
+    "last_spawn_s": 118,
+    "file": "complex__pedestrians.json"
+  },
+  {
+    "id": "complex__bottleneck",
+    "situation": "공사로 하류 연결로 한 곳의 직진 차로 저장 용량이 1대로 줄어든 경우입니다. 동쪽으로 향하는 간선과 합류 차량을 집중시켜 상류 대기열 전파를 관찰합니다.",
+    "source": "synthetic",
+    "seed": 20261421,
+    "recommended_max_steps": 480,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 264,
+        "streams": [
+          "main",
+          "merge"
+        ]
+      },
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 66,
+        "streams": [
+          "cross",
+          "reverse"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 330,
+    "last_spawn_s": 119,
+    "file": "complex__bottleneck.json"
+  },
+  {
+    "id": "complex__pulse_recovery",
+    "situation": "행사 종료 직후 15초 동안 전체 차량의 약 80%가 몰립니다. 이후 유입을 줄여 교통이 정상 수준으로 돌아오는 시간을 비교합니다.",
+    "source": "synthetic",
+    "seed": 20261422,
+    "recommended_max_steps": 480,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 20,
+        "vehicles": 30,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      },
+      {
+        "start_s": 20,
+        "end_s_exclusive": 35,
+        "vehicles": 240,
+        "streams": [
+          "main",
+          "merge",
+          "detour"
+        ]
+      },
+      {
+        "start_s": 35,
+        "end_s_exclusive": 115,
+        "vehicles": 30,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 300,
+    "last_spawn_s": 114,
+    "file": "complex__pulse_recovery.json"
+  },
+  {
+    "id": "complex__extreme",
+    "situation": "6개 교통 흐름에서 90초 동안 매우 많은 차량이 동시에 유입됩니다. 연결로 두 곳의 직진 저장 용량을 1대로 줄여 포화, 잔류 차량, 교착 여부를 관찰합니다.",
+    "source": "synthetic",
+    "seed": 20261423,
+    "recommended_max_steps": 600,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 90,
+        "vehicles": 780,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 780,
+    "last_spawn_s": 89,
+    "file": "complex__extreme.json"
+  },
+  {
+    "id": "bucheon_2x3__sample_mon_night",
+    "situation": "월요일 야간 합성 입력의 처음 120초입니다. 밤 시간 수요의 실제 자료 기반 경로 비중을 비교합니다.",
+    "source": "multi_traffic_simulator/bucheon/cases/mon_night.csv",
+    "bucheon_start_time": "22:00",
+    "recommended_max_steps": 480,
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 80,
+    "last_spawn_s": 118,
+    "file": "bucheon_2x3__sample_mon_night.json"
+  },
+  {
+    "id": "bucheon_2x3__sample_mon_am",
+    "situation": "월요일 오전 합성 입력의 처음 120초입니다. 출근 시간에 추정한 교차로별 회전 비중과 유입 시각을 사용합니다.",
+    "source": "multi_traffic_simulator/bucheon/cases/mon_am.csv",
+    "bucheon_start_time": "08:00",
+    "recommended_max_steps": 480,
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 223,
+    "last_spawn_s": 119,
+    "file": "bucheon_2x3__sample_mon_am.json"
+  },
+  {
+    "id": "bucheon_2x3__sample_mon_pm",
+    "situation": "월요일 오후 합성 입력의 처음 120초입니다. 오전과 다른 출입구별 수요 및 회전 패턴을 비교합니다.",
+    "source": "multi_traffic_simulator/bucheon/cases/mon_pm.csv",
+    "bucheon_start_time": "18:00",
+    "recommended_max_steps": 480,
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 229,
+    "last_spawn_s": 119,
+    "file": "bucheon_2x3__sample_mon_pm.json"
+  }
+]

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="traffic-simulator" content="simulator-final">
+  <title>교통 신호 시뮬레이터</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="geographic.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="simulator">
+    <section class="map-viewport" aria-label="교차로 지도">
+      <canvas id="map" aria-label="교차로 지도. 좌클릭 드래그로 이동, 마우스 휠로 확대 또는 축소" tabindex="0"></canvas>
+    </section>
+    <div id="geographic-tools" class="map-tools" aria-label="실제 지도 조작" hidden>
+      <div class="controls">
+        <button id="geo-zoom-in" type="button" aria-label="지도 확대">+</button>
+        <button id="geo-zoom-out" type="button" aria-label="지도 축소">−</button>
+        <button id="geo-fit" type="button">전체</button>
+      </div>
+      <p><span class="moving-key">●</span> 이동 <span class="waiting-key">●</span> 대기 <span id="geo-estimated-lanes">· 노란 점선은 추정 차로</span></p>
+      <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+    </div>
+    <p id="file-help" class="panel" hidden>실행 중인 서버에 접속하세요. <a href="http://127.0.0.1:8770/">교통 신호 시뮬레이터 열기</a></p>
+
+      <section class="panel playback-panel" aria-label="재생 조작 패널">
+        <div class="controls" aria-label="재생 조작">
+          <button id="play" class="primary playback-button" aria-label="자동 재생" title="자동 재생" aria-pressed="false" data-playing="false" disabled>
+            <svg class="play-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z" fill="currentColor"/></svg>
+            <svg class="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3H9V17H5ZM12 3H16V17H12Z" fill="currentColor"/></svg>
+          </button>
+          <label for="playback-speed">재생 속도</label>
+          <input id="playback-speed" type="range" min="1" max="100" step="1" value="1">
+          <output id="playback-speed-value" for="playback-speed">1배속</output>
+        </div>
+        <div class="timeline">
+          <input id="seek" type="range" aria-label="재생 위치" min="0" max="0" value="0" disabled>
+          <span id="step-label">0 / 0 steps</span>
+        </div>
+        <p id="road-blocked" role="status" hidden>도로가 막혔습니다</p>
+        <p id="pedestrian-status" class="help" hidden></p>
+        <button id="peak-queue" type="button" hidden>최대 대기 시점</button>
+      </section>
+      <details class="panel comparison-panel">
+        <summary>교통 성능 평가</summary>
+        <div class="heading-row">
+          <button id="compare" type="button" disabled>알고리즘 비교</button>
+        </div>
+        <fieldset>
+          <legend>비교할 신호 정책</legend>
+          <div class="controls comparison-actions">
+            <button id="compare-quick" type="button">기본 정책 선택</button>
+            <button id="compare-all" type="button">모두 선택</button>
+          </div>
+          <div id="comparison-policies" class="comparison-policies"></div>
+        </fieldset>
+        <div id="comparison"><p class="help">선택한 정책에 같은 도로와 차량 입력을 적용합니다.</p></div>
+      </details>
+
+        <section class="panel statistics" aria-label="차량 통계">
+          <p>안나온 차량: <span id="pending">—</span></p>
+          <p><span id="queued-label">이동중 차량</span>: <span id="queued">—</span></p>
+          <p id="moving-row" hidden>이동 중 차량: <span id="moving">—</span></p>
+          <p>도착한 차량: <span id="arrived">—</span></p>
+          <p>평균 도착 소요 시간: <span id="arrival-duration">—</span>초/자동차</p>
+        </section>
+        <details class="panel settings-panel" open>
+          <summary id="scenario-heading">도로망 · 신호 설정</summary>
+          <form id="scenario-form">
+            <fieldset id="test-inputs" class="test-inputs">
+              <legend>테스트 입력</legend>
+              <label for="test-network">도로망</label>
+              <select id="test-network">
+                <option value="bucheon_2x3">부천 2×3 격자</option>
+                <option value="arterial">일반 간선도로</option>
+                <option value="complex">순환로·분기 복합 도로</option>
+              </select>
+              <label for="test-case">교통 상황</label>
+              <select id="test-case" aria-describedby="test-detail"></select>
+              <p id="test-detail" class="help" aria-live="polite"></p>
+              <button id="test-load" type="button" disabled>입력 불러와 실행</button>
+              <p id="test-active" class="help" role="status" hidden></p>
+            </fieldset>
+            <div class="controls presets">
+              <button id="example" type="button">격자 예제</button>
+              <button id="corridor" type="button">직선 연결 예제</button>
+              <button id="max-pressure-example" type="button">Max Pressure 예제</button>
+            </div>
+            <label for="saved-network">저장된 도로망</label>
+            <select id="saved-network"></select>
+            <div class="controls">
+              <button id="load-network" type="button" disabled>예제</button>
+              <button id="load-congestion" type="button" disabled>혼잡 예제</button>
+              <button id="refresh-networks" type="button">목록 새로고침</button>
+            </div>
+            <div id="grid-dimensions">
+            <div class="field-grid">
+              <label>행 <input id="grid-rows" type="number" min="1" step="1" value="2"></label>
+              <label>열 <input id="grid-cols" type="number" min="1" step="1" value="3"></label>
+              <button id="resize-grid" type="button">크기 적용</button>
+            </div>
+            <p>크기를 변경하면 지도가 바로 갱신되고 기존 차량 목록은 초기화됩니다. 새 지도에서 랜덤 차량을 생성하거나 차량을 추가하세요.</p>
+            </div>
+            <label for="step-seconds">1 step 시간 (초)</label>
+            <input id="step-seconds" type="number" min="0.1" step="0.1" value="1">
+            <label id="travel-steps-label" for="travel-steps">격자 연결도로 주행시간 (추가 step)</label>
+            <input id="travel-steps" type="number" min="0" max="10000" value="0">
+            <div id="grid-capacity" class="road-capacity-setting">
+              <label for="road-capacity">도로 길이 (차로당 수용량) <output id="road-capacity-value" for="road-capacity">5대</output></label>
+              <input id="road-capacity" type="range" min="1" max="100" step="1" value="5">
+              <p class="help">슬라이더를 놓으면 모든 내부 도로의 차로당 수용량을 적용하고 다시 계산합니다. 도로도 차량이 들어갈 길이로 늘어납니다.</p>
+            </div>
+            <label for="policy">신호 생성 방식</label>
+            <select id="policy">
+              <option value="fifo">FIFO</option>
+              <option value="greedy">Greedy (시간당 예상 통과량)</option>
+              <option value="round_robin">고정 순환 (4현시)</option>
+              <option value="max_pressure">Max Pressure (용량 고려)</option>
+              <option value="dp_approx">근사 DP</option>
+              <option value="dp_exact">정확한 DP</option>
+              <option value="dp_greedy">DP(2) + Greedy</option>
+              <option value="bucheon_tod">부천 시간대별 신호</option>
+              <option value="webster">Webster 고정 시간제</option>
+              <option value="mpc_greedy">MPC · Greedy 후보</option>
+              <option value="preset">시나리오 지정 신호</option>
+            </select>
+            <label id="signal-mode-label" for="signal-mode">격자 신호 체계</label>
+            <select id="signal-mode">
+              <option value="four_phase">양방향 4현시</option>
+              <option value="direction">진입 방향별 패턴</option>
+            </select>
+            <label for="step-limit">실행 한도 (step)</label>
+            <input id="step-limit" type="number" min="1" max="10000" step="1" value="10000">
+            <p class="help">모든 정책에 4 step마다 공통 전적색 1 step을 적용합니다.</p>
+            <div id="bucheon-settings" hidden>
+              <label for="bucheon-start">부천 신호 시작 시각 (한국 시간)</label>
+              <input id="bucheon-start" type="time" value="08:00">
+            </div>
+            <fieldset id="advanced-settings" hidden>
+              <legend>신호 계획</legend>
+              <label for="planned-green">기본 녹색 (step)</label>
+              <input id="planned-green" type="number" min="1" max="60" step="1" value="3">
+              <label id="mpc-horizon-label">MPC 예측 블록 <input id="mpc-horizon" type="number" min="1" max="4" value="2"></label>
+              <div id="webster-timing" hidden>
+                <label>설계 수요 구간 (초) <input id="webster-design" type="number" min="1" placeholder="입력 유입 시간 기준"></label>
+                <label>최대 주기 (초) <input id="webster-cycle" type="number" min="1" value="60"></label>
+              </div>
+            </fieldset>
+            <label id="dp-deadline-label" hidden>정확한 DP 마감 (step)
+              <input id="dp-deadline" type="number" min="1" max="10000" placeholder="실행 한도 사용">
+            </label>
+            <label><input id="pedestrians" type="checkbox" aria-describedby="pedestrian-help"> 보행자 고려</label>
+            <p id="pedestrian-help" class="help">예제 보행자가 횡단하는 동안 차량이 양보합니다.</p>
+            <div id="pattern-settings">
+              <div id="pattern-timing">
+                <label for="duration">4현시 총 step 수 <output id="duration-value" for="duration">4 step</output></label>
+                <input id="duration" type="range" min="4" max="100" step="1" value="4">
+                <div class="phase-grid">
+                  <div class="phase-card">
+                    <svg viewBox="0 0 100 100" role="img" aria-label="남북 양방향 직진"><path class="phase-road" d="M32 0H68V32H100V68H68V100H32V68H0V32H32Z"/><path class="phase-flow" d="M43 8V88M57 92V12"/><path class="phase-arrow" d="M37 80L43 92L49 80ZM51 20L57 8L63 20Z"/></svg>
+                    <label for="phase-0">1. 남북 직진 <output id="phase-value-0" for="phase-0">1</output></label>
+                    <input id="phase-0" type="range" min="1" max="97" step="1" value="1">
+                  </div>
+                  <div class="phase-card">
+                    <svg viewBox="0 0 100 100" role="img" aria-label="동서 양방향 직진"><path class="phase-road" d="M32 0H68V32H100V68H68V100H32V68H0V32H32Z"/><path class="phase-flow" d="M8 57H88M92 43H12"/><path class="phase-arrow" d="M80 51L92 57L80 63ZM20 37L8 43L20 49Z"/></svg>
+                    <label for="phase-1">2. 동서 직진 <output id="phase-value-1" for="phase-1">1</output></label>
+                    <input id="phase-1" type="range" min="1" max="97" step="1" value="1">
+                  </div>
+                  <div class="phase-card">
+                    <svg viewBox="0 0 100 100" role="img" aria-label="남북 양방향 보호 좌회전"><path class="phase-road" d="M32 0H68V32H100V68H68V100H32V68H0V32H32Z"/><path class="phase-flow" d="M43 8V39Q43 57 65 57H88M57 92V61Q57 43 35 43H12"/><path class="phase-arrow" d="M80 51L92 57L80 63ZM20 37L8 43L20 49Z"/></svg>
+                    <label for="phase-2">3. 남북 좌회전 <output id="phase-value-2" for="phase-2">1</output></label>
+                    <input id="phase-2" type="range" min="1" max="97" step="1" value="1">
+                  </div>
+                  <div class="phase-card">
+                    <svg viewBox="0 0 100 100" role="img" aria-label="동서 양방향 보호 좌회전"><path class="phase-road" d="M32 0H68V32H100V68H68V100H32V68H0V32H32Z"/><path class="phase-flow" d="M8 57H39Q57 57 57 35V12M92 43H61Q43 43 43 65V88"/><path class="phase-arrow" d="M51 20L57 8L63 20ZM37 80L43 92L49 80Z"/></svg>
+                    <label for="phase-3">4. 동서 좌회전 <output id="phase-value-3" for="phase-3">1</output></label>
+                    <input id="phase-3" type="range" min="1" max="97" step="1" value="1">
+                  </div>
+                </div>
+                <p class="help">마주 보는 두 방향에 동시에 신호를 줍니다. 각 현시는 최소 1 step입니다.</p>
+                <p id="duration-description" class="help"></p>
+              </div>
+            </div>
+            <fieldset id="adaptive-settings" hidden>
+              <legend>신호 현시</legend>
+              <label for="adaptive-pattern">패턴</label>
+              <select id="adaptive-pattern">
+                <option value="algorithm_only">패턴 제어 없음 (알고리즘만)</option>
+                <option value="none">직진·좌회전 동시</option>
+                <option value="combined_only">직진·좌회전 동시 (블록)</option>
+                <option value="straight_first">직진 우선</option>
+                <option value="combined_first">동시 신호 우선</option>
+                <option value="separate">직진·좌회전 분리</option>
+              </select>
+              <div class="field-grid lane-inputs">
+                <label id="first-phase-label"><span id="first-phase-name">첫 현시</span> <input id="adaptive-first" type="number" min="1" value="12"></label>
+                <label id="second-phase-label">둘째 현시 <input id="adaptive-second" type="number" min="1" value="6"></label>
+                <label id="waiting-limit-label"><span id="waiting-limit-name">장기 대기 기준</span> <input id="adaptive-wait" type="number" min="1" max="300" placeholder="선택 사항"></label>
+              </div>
+            </fieldset>
+            <fieldset id="grid-lanes">
+              <legend>차로 수</legend>
+              <div class="field-grid lane-inputs">
+                <label>좌회전 <input id="lanes-L" type="number" min="0" step="1" value="1"></label>
+                <label>직진 <input id="lanes-S" type="number" min="0" step="1" value="1"></label>
+                <label>우회전 <input id="lanes-R" type="number" min="0" step="1" value="1"></label>
+                <label>직진·좌회전 공용 <input id="lanes-LS" type="number" min="0" step="1" value="0"></label>
+              </div>
+            </fieldset>
+            <div class="vehicle-count-setting">
+              <label for="vehicle-count">차량 수 <output id="vehicle-count-value" for="vehicle-count">360대</output></label>
+              <input id="vehicle-count" type="range" min="1" max="10000" step="1" value="360">
+            </div>
+            <div class="controls">
+              <button id="apply" class="primary">시뮬레이션 적용</button>
+              <button id="demo" type="button">배치에 맞는 혼잡 차량 생성</button>
+              <p id="grid-demand-help" class="help">차량 수를 조절하고 슬라이더를 놓으면 선택한 대수로 랜덤 경로를 생성하고 적용합니다. 유입 기간은 30 step입니다.</p>
+            </div>
+            <details>
+              <summary>차량 추가</summary>
+              <div class="field-grid lane-inputs">
+                <label>출발 <select id="vehicle-start"></select></label>
+                <label>도착 <select id="vehicle-destination"></select></label>
+                <label>진입 시각 <input id="vehicle-time" type="number" min="0" step="any" value="0"></label>
+                <button id="add-vehicle" type="button">차량 추가</button>
+              </div>
+            </details>
+            <details>
+              <summary>차량 경로·신호 JSON</summary>
+              <label for="scenario">시나리오 JSON</label>
+              <textarea id="scenario" spellcheck="false" rows="12"></textarea>
+            </details>
+            <p id="error" role="alert"></p>
+          </form>
+        </details>
+  </main>
+  <div id="progress-overlay" role="dialog" aria-modal="true" aria-labelledby="progress-title" tabindex="-1" hidden>
+    <div class="progress-card">
+      <h2 id="progress-title">처리 중</h2>
+      <div class="progress-detail">
+        <p id="progress-message" aria-live="polite">준비하고 있습니다.</p>
+        <output id="progress-percent">처리 중</output>
+      </div>
+      <progress id="operation-progress" max="100" aria-label="작업 진행률"></progress>
+    </div>
+  </div>
+</body>
+</html>

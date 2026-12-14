@@ -1,0 +1,98 @@
+{
+  "rows": 3,
+  "cols": 3,
+  "layout": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "time_step": 1,
+  "lane_counts": {
+    "L": 1,
+    "S": 1,
+    "R": 1,
+    "LS": 0
+  },
+  "lane_capacity": [
+    5,
+    7,
+    4
+  ],
+  "pedestrians": false,
+  "vehicles": [
+    {
+      "id": "V0001",
+      "start": "W1",
+      "destination": "E1",
+      "path": [
+        "1,0->1,1",
+        "1,1->1,2"
+      ],
+      "spawn_time": 0
+    },
+    {
+      "id": "V0002",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "2,1->1,1",
+        "1,1->0,1"
+      ],
+      "spawn_time": 3
+    }
+  ],
+  "test_case": {
+    "id": "complex__minimal",
+    "situation": "차량 두 대만 있는 기능 확인용입니다. 첫 차량은 간선으로, 두 번째는 3초에 측면도로로 들어옵니다. 정확한 DP의 작은 입력으로 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261413,
+    "recommended_max_steps": 48,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 1,
+        "vehicles": 1,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 3,
+        "end_s_exclusive": 4,
+        "vehicles": 1,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "3×3 범위의 여섯 교차로로, 서쪽 순환로와 동쪽·남쪽 분기가 중앙 교차로에서 만납니다.",
+    "vehicles": 2,
+    "last_spawn_s": 3
+  },
+  "control": {
+    "policy": "max_pressure",
+    "pattern": "combined_only",
+    "first": 3
+  }
+}

@@ -8,6 +8,12 @@ from simulator import demo_vehicles, load_scenario
 
 
 class SignalCongestionTests(unittest.TestCase):
+    def test_approximate_dp_selects_phases_at_three_junctions(self):
+        scenario = {"rows": 1, "cols": 3, "control": {"policy": "dp_approx", "durations": [1] * 4},
+                    "vehicles": [{"id": "car", "start": "W0", "destination": "E0",
+                                  "path": ["0,0->0,1", "0,1->0,2"], "spawn_time": 0}]}
+        self.assertEqual(load_scenario(scenario).run(12)["arrived"], 1)
+
     def test_pedestrian_crossing_blocks_conflicting_vehicles_and_clears(self):
         scenario = {"rows": 1, "cols": 1, "signals": {"patterns": [[[True] * 3 for _ in range(4)]],
                                                         "durations": [1]},

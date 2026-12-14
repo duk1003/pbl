@@ -16,8 +16,8 @@ def actions(sim, points, ranks):
     for rank in range(max(map(len, ranks))):
         yield {point: order[rank % len(order)] for point, order in zip(points, ranks)}
     preferred = {point: order[0] for point, order in zip(points, ranks)}
-    for offset in range(min(len(nodes), 8)):
-        i = (sim.tick + offset) % len(nodes)
+    for offset in range(min(len(points), 8)):
+        i = (sim.tick + offset) % len(points)
         if len(ranks[i]) > 1:
             yield {**preferred, points[i]: ranks[i][1]}
 

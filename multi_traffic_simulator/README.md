@@ -70,7 +70,7 @@ python simulator.py scenario.json --trace
 
 신호 정책의 구현은 [geo_engine/algorithms](geo_engine/algorithms)에 있습니다. FIFO, Greedy, 고정 순환, Max Pressure, Webster식 고정 시간제, MPC는 각각 `fifo.py`, `greedy.py`, `round_robin.py`, `max_pressure.py`, `webster.py`, `mpc.py`에 있습니다.
 
-2×3 격자에서 첫 신호 블록의 후보 선정 방식 세 가지를 비교합니다. `multi_traffic_simulator` 폴더에서 실행합니다.
+전체 격자와 일부 교차로만 배치한 격자에서 첫 신호 블록의 후보 선정 방식 세 가지를 비교합니다. 아래 명령은 `multi_traffic_simulator` 폴더에서 기본 2×3 예제를 실행합니다. [세 도로망의 테스트 입력](../test_input_auto/README.md)은 `--scenario`로 불러올 수 있습니다.
 
 ```powershell
 python signal_experiment.py --policy mpc --mpc-candidates compare --max-steps 12

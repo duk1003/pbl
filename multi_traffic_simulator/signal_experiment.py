@@ -1,4 +1,4 @@
-"""Compare four signal-control policies on a full 2x3 grid.
+"""Compare four signal-control policies on a rectangular or sparse grid.
 
 Run python signal_experiment.py --help for options. All policies use the
 geographic engine's grid movement rules and the same scenario.
@@ -24,7 +24,6 @@ else:
 
 
 POLICIES = ("fixed", "greedy", "max_pressure", "mpc")
-GRID = {(row, col) for row in range(2) for col in range(3)}
 
 
 class ExperimentControl(RolloutSignals):
@@ -58,8 +57,8 @@ class ExperimentControl(RolloutSignals):
 def run_policy(scenario, policy, options, *, mpc_candidates="max_pressure"):
     data = {key: value for key, value in scenario.items() if key != "control"}
     sim = load_scenario(data)
-    if sim.geographic or "roads" in data or {node.point for node in sim.intersections} != GRID:
-        raise ValueError("This experiment requires a full 2x3 grid.")
+    if sim.geographic or "roads" in data:
+        raise ValueError("This experiment requires a grid scenario with rows and cols.")
     programs = SignalPrograms(options.green_steps)
     fixed = None
     if policy == "fixed":

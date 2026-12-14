@@ -1,0 +1,105 @@
+{
+  "rows": 2,
+  "cols": 3,
+  "layout": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "time_step": 1,
+  "lane_counts": {
+    "L": 1,
+    "S": 1,
+    "R": 1,
+    "LS": 0
+  },
+  "lane_capacity": [
+    5,
+    7,
+    4
+  ],
+  "pedestrians": false,
+  "bucheon_sites": {
+    "0,0": "A",
+    "0,1": "B",
+    "0,2": "C",
+    "1,0": "D",
+    "1,1": "E",
+    "1,2": "F"
+  },
+  "vehicles": [
+    {
+      "id": "V0001",
+      "start": "W1",
+      "destination": "E1",
+      "path": [
+        "1,0->1,1",
+        "1,1->1,2"
+      ],
+      "spawn_time": 0
+    },
+    {
+      "id": "V0002",
+      "start": "S0",
+      "destination": "N0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 3
+    }
+  ],
+  "test_case": {
+    "id": "bucheon_2x3__minimal",
+    "situation": "차량 두 대만 있는 기능 확인용입니다. 첫 차량은 간선으로, 두 번째는 3초에 측면도로로 들어옵니다. 정확한 DP의 작은 입력으로 사용합니다.",
+    "source": "synthetic",
+    "seed": 20261213,
+    "recommended_max_steps": 48,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 1,
+        "vehicles": 1,
+        "streams": [
+          "main"
+        ]
+      },
+      {
+        "start_s": 3,
+        "end_s_exclusive": 4,
+        "vehicles": 1,
+        "streams": [
+          "cross"
+        ]
+      }
+    ],
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 2,
+    "last_spawn_s": 3
+  },
+  "control": {
+    "policy": "max_pressure",
+    "pattern": "combined_only",
+    "first": 3
+  }
+}
