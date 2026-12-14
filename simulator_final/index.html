@@ -19,10 +19,12 @@
         <button id="geo-zoom-in" type="button" aria-label="지도 확대">+</button>
         <button id="geo-zoom-out" type="button" aria-label="지도 축소">−</button>
         <button id="geo-fit" type="button">전체</button>
+        <button id="geo-basemap" type="button" hidden>일반 지도</button>
       </div>
-      <p><span class="moving-key">●</span> 이동 <span class="waiting-key">●</span> 대기 <span id="geo-estimated-lanes">· 노란 점선은 추정 차로</span></p>
-      <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+      <p id="geo-estimated-lanes">노란 점선은 추정 차로</p>
+      <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors<span id="imagery-credit" hidden> · 위성사진 Esri, Maxar, Earthstar Geographics</span></p>
     </div>
+    <div id="vehicle-tooltip" role="tooltip" hidden>경과시간 <b id="vehicle-elapsed"></b>초</div>
     <p id="file-help" class="panel" hidden>실행 중인 서버에 접속하세요. <a href="http://127.0.0.1:8770/">교통 신호 시뮬레이터 열기</a></p>
 
       <section class="panel playback-panel" aria-label="재생 조작 패널">
@@ -34,6 +36,7 @@
           <label for="playback-speed">재생 속도</label>
           <input id="playback-speed" type="range" min="1" max="100" step="1" value="1">
           <output id="playback-speed-value" for="playback-speed">1배속</output>
+          <span class="elapsed-legend">경과시간 0초 <i aria-hidden="true"></i> <span id="max-elapsed">—</span></span>
         </div>
         <div class="timeline">
           <input id="seek" type="range" aria-label="재생 위치" min="0" max="0" value="0" disabled>

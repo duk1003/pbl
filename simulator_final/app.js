@@ -36,19 +36,81 @@ grassImage.onload = () => {
   repaintMap();
 };
 grassImage.src = '/assets/grass.png';
-const vehicleColors = new Map(), usedVehicleColors = new Set();
+let pointer = null, geographicHitboxes = [];
+
+function recordTrips(data) {
+  // First and last step of every vehicle. Vehicles that never arrive last until the replay ends.
+  data.trips = new Map();
+  data.maxElapsedSteps = 0;
+  data.frames.forEach((frame, i) => {
+    for (const id of frame.spawned) data.trips.set(id, {start: i + 1, end: data.frames.length});
+    for (const id of frame.arrived ?? []) if (data.trips.has(id)) data.trips.get(id).end = i + 1;
+  });
+  for (const id of data.trips.keys()) {
+    data.maxElapsedSteps = Math.max(data.maxElapsedSteps, elapsedSteps(id, data.frames.length, data));
+  }
+}
+
+function elapsedSteps(id, step = index, data = model) {
+  const trip = data.trips.get(id);
+  if (!trip || step < trip.start) return 0;
+  // Same count as the server's travel time: grid trips include the step in which they start.
+  return Math.min(step, trip.end) - trip.start + (data.geometry ? 0 : 1);
+}
+
+function stepSeconds(data = model) {
+  return data.geometry ? data.time_step_seconds : Number(data.scenario.time_step ?? 1);
+}
+
+function secondsText(seconds) {
+  return Number(seconds.toFixed(2)).toLocaleString('ko-KR') + '초';
+}
 
 function vehicleColor(id) {
-  if (!vehicleColors.has(id)) {
-    let color;
-    do {
-      const channels = crypto.getRandomValues(new Uint8Array(3));
-      color = 'rgb(' + Array.from(channels, value => 128 + (value % 128)).join(',') + ')';
-    } while (usedVehicleColors.has(color));
-    vehicleColors.set(id, color);
-    usedVehicleColors.add(color);
+  // #00FF00 when it spawns to #FF0000 at the longest time any vehicle spends in this replay.
+  const ratio = model.maxElapsedSteps ? elapsedSteps(id) / model.maxElapsedSteps : 0;
+  return `rgb(${Math.round(255 * ratio)},${Math.round(255 * (1 - ratio))},0)`;
+}
+
+function carHalfWidth() {
+  return Math.min(4, roadHalf / model.lane_kinds.length * .42);
+}
+
+function vehicleAt(x, y) {
+  let boxes = geographicHitboxes, scale = 1;
+  if (!model.geometry) {
+    scale = camera.zoom;
+    x = (x - camera.x) / scale; y = (y - camera.y) / scale;
+    const halfWidth = carHalfWidth();
+    boxes = Array.from(renderedPositions, ([id, position]) => ({id, position: {...position, halfLength: 5.5, halfWidth}}));
   }
-  return vehicleColors.get(id);
+  const slack = 2 / scale;
+  let nearest = null, limit = Infinity;
+  for (const {id, position} of boxes) {
+    const dx = x - position.x, dy = y - position.y, distance = Math.hypot(dx, dy);
+    if (distance >= limit) continue;
+    const cos = Math.cos(position.angle ?? 0), sin = Math.sin(position.angle ?? 0);
+    if (Math.abs(dx * cos + dy * sin) <= position.halfLength + slack
+        && Math.abs(dy * cos - dx * sin) <= position.halfWidth + slack) {
+      nearest = id; limit = distance;
+    }
+  }
+  return nearest;
+}
+
+function updateVehicleTooltip() {
+  const tooltip = $('vehicle-tooltip');
+  const id = pointer && model ? vehicleAt(pointer.x, pointer.y) : null;
+  tooltip.hidden = id === null;
+  if (id === null) return;
+  const value = $('vehicle-elapsed');
+  value.textContent = secondsText(elapsedSteps(id) * stepSeconds()).slice(0, -1);
+  value.style.color = vehicleColor(id);
+  const {width, height} = tooltip.getBoundingClientRect();
+  const left = pointer.x + 14 + width > viewport.width ? pointer.x - width - 10 : pointer.x + 14;
+  const top = pointer.y + 14 + height > viewport.height ? pointer.y - height - 10 : pointer.y + 14;
+  tooltip.style.left = Math.max(4, left) + 'px';
+  tooltip.style.top = Math.max(4, top) + 'px';
 }
 
 function center(point) {
@@ -259,7 +321,7 @@ function drawRoads(frame) {
 
 function car(id, position) {
   const {x, y} = position;
-  const half = Math.min(4, roadHalf / model.lane_kinds.length * .42);
+  const half = carHalfWidth();
   ctx.save(); ctx.translate(x, y); ctx.rotate(position.angle ?? 0);
   ctx.fillStyle = vehicleColor(id);
   ctx.beginPath(); ctx.roundRect(-5.5, -half, 11, 2 * half, Math.min(half, 2)); ctx.fill();
@@ -446,6 +508,7 @@ function drawMap(animate = false, previousStep = index - 1) {
     for (const [id, location] of displayed) car(id, location);
     if ((t < 1 && motion.size) || fading) animation = requestAnimationFrame(paint);
     renderedPositions = displayed;
+    updateVehicleTooltip();
   }
   renderScene = paint;
   paint(start);
@@ -876,7 +939,9 @@ async function applyScenario() {
     if (data.geometry && model?.geometry && JSON.stringify(scenario.geographic) === JSON.stringify(model.scenario.geographic)) {
       data.geoCamera = model.geoCamera;
     }
+    recordTrips(data);
     model = data;
+    geographicHitboxes = [];
     data.peakQueue = peakQueue;
     renderScene = null;
     renderedPositions.clear();
@@ -894,9 +959,11 @@ async function applyScenario() {
       }
     }
     $('geographic-tools').hidden = !data.geometry;
+    showBasemap();
     $('geo-estimated-lanes').hidden = !Object.values(scenario.geographic?.lane_sources ?? {}).includes('estimated');
     $('peak-queue').hidden = !data.geometry || !peakQueue;
     $('moving-row').hidden = !data.geometry;
+    $('max-elapsed').textContent = secondsText(data.maxElapsedSteps * stepSeconds(data));
     $('queued-label').textContent = data.geometry ? '대기 차량' : '이동중 차량';
     $('comparison').textContent = '현재 도로망과 차량으로 신호 정책별 성능을 비교합니다.';
     showStep(0);
@@ -1325,6 +1392,12 @@ function endDrag(event) {
   canvas.classList.remove('dragging');
   if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
 }
+canvas.addEventListener('pointermove', event => {
+  const rect = canvas.getBoundingClientRect();
+  pointer = event.buttons ? null : {x: event.clientX - rect.left, y: event.clientY - rect.top};
+  updateVehicleTooltip();
+});
+canvas.addEventListener('pointerleave', () => { pointer = null; updateVehicleTooltip(); });
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('lostpointercapture', endDrag);

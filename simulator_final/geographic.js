@@ -30,12 +30,13 @@ function geographicView(geometry) {
   const bounds = worldEdges.flat().reduce((b, {x, y}) => [Math.min(b[0], x), Math.min(b[1], y),
     Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
   const [x0, y0, x1, y1] = bounds;
-  const baseScale = Math.min((mapWidth - 90) / Math.max(x1 - x0, 1e-8),
-    (mapHeight - 90) / Math.max(y1 - y0, 1e-8), 256 * 2 ** 20);
+  const inset = geographicInset();
+  const baseScale = Math.min(Math.max(120, mapWidth - inset.width - 90) / Math.max(x1 - x0, 1e-8),
+    Math.max(120, mapHeight - inset.height - 90) / Math.max(y1 - y0, 1e-8), 256 * 2 ** 20);
   const camera = model.geoCamera ?? {zoom: 1, x: 0, y: 0};
   const scale = baseScale * camera.zoom;
-  const left = (x0 + x1) / 2 - (mapWidth / 2 + camera.x) / scale;
-  const top = (y0 + y1) / 2 - (mapHeight / 2 + camera.y) / scale;
+  const left = (x0 + x1) / 2 - (mapWidth / 2 + inset.x + camera.x) / scale;
+  const top = (y0 + y1) / 2 - (mapHeight / 2 + inset.y + camera.y) / scale;
   const project = coordinate => {
     const {x, y} = mercator(coordinate);
     return {x: (x - left) * scale, y: (y - top) * scale};
@@ -43,13 +44,17 @@ function geographicView(geometry) {
   return {scale, left, top, project};
 }
 
-function visibleTiles({scale, left, top}, viewChanged) {
-  const zoom = Math.max(0, Math.min(19, Math.floor(Math.log2(scale / 256))));
+function visibleTiles({scale, left, top}, viewChanged, satellite = false) {
+  const level = Math.log2(scale / 256);
+  const zoom = Math.max(0, Math.min(19, satellite ? Math.round(level) : Math.floor(level)));
   const count = 2 ** zoom, size = scale / count;
   const tiles = [];
   for (let y = Math.max(0, Math.floor(top * count)); y < Math.min(count, Math.ceil((top + mapHeight / scale) * count)); y++) {
     for (let x = Math.floor(left * count); x < Math.ceil((left + mapWidth / scale) * count); x++) {
-      const url = `https://tile.openstreetmap.org/${zoom}/${(x % count + count) % count}/${y}.png`;
+      const column = (x % count + count) % count;
+      const url = satellite
+        ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${y}/${column}`
+        : `https://tile.openstreetmap.org/${zoom}/${column}/${y}.png`;
       if (!tileImages.has(url)) {
         const image = new Image();
         image.src = url;
@@ -156,16 +161,16 @@ function showPedestrianStatus(frame) {
   }
 }
 
-function drawGeographicVehicle(id, {x, y, halfWidth, halfLength, angle}, waiting) {
+function drawGeographicVehicle(id, {x, y, halfWidth, halfLength, angle}) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-  ctx.fillStyle = waiting ? '#b04e20' : '#165bc2';
+  ctx.fillStyle = vehicleColor(id);
   ctx.strokeStyle = '#263934'; ctx.lineWidth = Math.min(1.8, halfWidth * .6);
   ctx.beginPath(); ctx.roundRect(-halfLength, -halfWidth, 2 * halfLength, 2 * halfWidth, 3.7);
   ctx.stroke(); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.min(1.15, halfWidth * .38);
   ctx.stroke(); ctx.restore();
   ctx.font = `700 ${Math.min(10, halfWidth * 2)}px system-ui`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#111';
   const label = /^V\d+$/.test(id) ? id.slice(1) : id.slice(0, 2);
   if (halfLength >= 6) ctx.fillText(label, x, y + .2);
 }
@@ -221,6 +226,272 @@ function drawMapScale({scale, top}) {
   ctx.fillText(meters >= 1000 ? `${meters / 1000} km` : `${meters} m`, x, y - 7);
 }
 
+// True-scale drawing for maps that give stop-line setbacks in metres (Bucheon). Lanes, cars and
+// queue spacing follow the map scale, with small minimum sizes so they stay visible zoomed out.
+const crossingSeconds = 4, exitMetersPerSecond = 30 / 3.6;
+const signalColors = {go: '#0BC65B', stop: '#F44336', idle: '#939393'};
+let satelliteShown = true;
+
+function pixelsPerMeter({scale, top}) {
+  const latitude = Math.atan(Math.sinh(Math.PI * (1 - 2 * (top + mapHeight / (2 * scale)))));
+  return scale / (40075017 * Math.cos(latitude));
+}
+
+function oppositeEdge(edge) {
+  const cut = edge.lastIndexOf(':'), pairs = {forward: 'backward', backward: 'forward', in: 'out', out: 'in'};
+  return edge.slice(0, cut + 1) + pairs[edge.slice(cut + 1)];
+}
+
+function realScaleLayout(view) {
+  const {geometry} = model, network = model.scenario.geographic;
+  const meter = pixelsPerMeter(view);
+  const pitch = Math.max(3.2, meter * (network.lane_width_m ?? 3));
+  const halfLength = Math.max(4, meter * 4.5) / 2;
+  const halfWidth = Math.min(pitch * .42, Math.max(2.4, meter * 1.9) / 2);
+  const layout = {meter, pitch, halfLength, halfWidth, spacing: Math.max(halfLength * 2 + 1, meter * 6),
+    lines: {}, times: {}, counts: {}, setbacks: {}, approaches: {}, junctions: []};
+  for (const [edge, shape] of Object.entries(geometry.edges)) {
+    layout.lines[edge] = measuredLine(shape.map(view.project));
+    layout.times[edge] = geometry.travel_seconds[edge];
+    layout.counts[edge] = geometry.edge_lane_counts[edge];
+  }
+  for (const [name, port] of Object.entries(network.ports ?? {})) {
+    // The simulated stub stays 30 m; the road and its queue are drawn further out.
+    const outer = (port.display_shape ?? []).slice(1), stub = port.shape.at(-1);
+    const points = [port.shape[0], stub, ...outer].map(view.project);
+    layout.lines[name + ':out'] = measuredLine(points);
+    layout.lines[name + ':in'] = measuredLine([...points].reverse());
+    layout.times[name + ':in'] = [...outer.map(() => 0), ...geometry.travel_seconds[name + ':in']];
+    layout.counts[name + ':out'] = layout.counts[name + ':in'];
+  }
+  for (const [point, edges] of Object.entries(geometry.incoming_edges)) {
+    const arms = edges.map((edge, slot) => {
+      const line = layout.lines[oppositeEdge(edge)], {angle} = along(line, 0);
+      return {edge, slot, line, angle, inside: layout.counts[edge] * pitch, outside: layout.counts[oppositeEdge(edge)] * pitch};
+    });
+    for (const arm of arms) {
+      const crossing = arms.filter(other => Math.abs(Math.cos(other.angle - arm.angle)) < .7)
+        .map(other => Math.max(other.inside, other.outside));
+      arm.setback = Math.max(meter * (network.stop_setback_m[arm.edge] ?? 17), Math.max(0, ...crossing) + pitch * 1.5);
+      layout.setbacks[arm.edge] = arm.setback;
+      layout.approaches[arm.edge] = {point, slot: arm.slot};
+    }
+    layout.junctions.push({point, arms: arms.sort((a, b) => a.angle - b.angle)});
+  }
+  return layout;
+}
+
+function realLaneOffset(lane, pitch) {
+  return (lane + .5) * pitch;
+}
+
+function drawRealRoads(layout, frame, fullRoadIds) {
+  const {meter, pitch, lines, counts, setbacks} = layout;
+  const strokeLanes = (edge, offset, width, color, dash = []) => {
+    traceOffsetLine(lines[edge].points, offset);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.stroke();
+  };
+  ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+  for (const [edge, count] of Object.entries(counts)) {
+    strokeLanes(edge, count * pitch / 2, count * pitch + Math.max(2, meter * 1.2), '#c9c6bd');
+  }
+  for (const [edge, count] of Object.entries(counts)) {
+    const full = fullRoadIds.has(edge.slice(0, edge.lastIndexOf(':')));
+    strokeLanes(edge, count * pitch / 2 - .25, count * pitch + .5, full ? '#57393a' : '#383b3f');
+  }
+  const thin = Math.max(.5, Math.min(1.4, meter * .15));
+  for (const [edge, count] of Object.entries(counts)) {
+    for (let lane = 1; lane < count; lane++) {
+      strokeLanes(edge, lane * pitch, thin, '#ffffff8c', [Math.max(3, meter * 3), Math.max(4, meter * 5)]);
+    }
+    strokeLanes(edge, thin, thin * 1.4, '#e8bd4e');
+  }
+  ctx.setLineDash([]);
+  for (const {point, arms} of layout.junctions) {
+    ctx.fillStyle = '#383b3f'; ctx.beginPath();
+    for (const {line, setback, inside, outside} of arms) {
+      const left = along(line, setback, -inside), right = along(line, setback, outside);
+      ctx.lineTo(left.x, left.y); ctx.lineTo(right.x, right.y);
+    }
+    ctx.closePath(); ctx.fill();
+    const patterns = model.patterns[point], pattern = patterns[frame?.phases[point]];
+    const walking = new Set((frame?.pedestrian_crossings ?? []).filter(([node]) => node === point).map(([, slot]) => slot));
+    for (const {edge, slot, line, setback, inside, outside} of arms) {
+      const across = (distance, from, to, width, color, dash = []) => {
+        const a = along(line, distance, from), b = along(line, distance, to);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.stroke(); ctx.setLineDash([]);
+      };
+      const stripe = Math.max(1, meter * .5);
+      across(setback - meter * 3.5, -inside, outside, Math.max(2, meter * 3.5),
+        walking.has(slot) ? '#00e0c6' : '#ffffffb8', [stripe, stripe]);
+      across(setback, -inside, 0, Math.max(1, meter * .45), '#ffffff');
+      const incoming = lines[edge], lanes = model.approach_lanes[point][slot];
+      lanes.forEach((turns, lane) => {
+        const offset = realLaneOffset(lane, pitch);
+        if (pitch >= 8) {
+          const mark = along(incoming, incoming.length - setback - meter * 9, offset);
+          ctx.save(); ctx.translate(mark.x, mark.y); ctx.rotate(mark.angle + Math.PI / 2);
+          ctx.fillStyle = '#ffffffd0'; ctx.font = `700 ${Math.min(26, pitch * 1.15)}px system-ui`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(turns.map(turn => ['↰', '↑', '↱'][turn]).join(''), 0, 0, pitch * .95); ctx.restore();
+        }
+        if (model.scenario.control && turns.length === 1 && turns[0] === 2) return;
+        const light = along(incoming, incoming.length - setback + meter * 7.5, offset);
+        const state = !pattern ? 'idle' : turns.some(turn => pattern[slot]?.[turn]) ? 'go' : 'stop';
+        ctx.beginPath(); ctx.arc(light.x, light.y, Math.max(1.5, Math.min(4.5, pitch * .28)), 0, Math.PI * 2);
+        ctx.fillStyle = signalColors[state]; ctx.fill();
+      });
+    }
+  }
+  ctx.restore();
+}
+
+function departureLanes(step) {
+  // Queue position (approach edge and lane) each vehicle left at a step, kept for smooth turns.
+  model.departures ??= new Map();
+  if (!model.departures.has(step)) {
+    const moved = new Set(frameAt(step).moved.map(([id]) => id)), sources = new Map();
+    for (const [point, arm, lane, cars] of frameAt(step - 1)?.queues ?? []) {
+      const edge = model.geometry.incoming_edges[point][arm];
+      for (const id of cars) if (moved.has(id)) sources.set(id, {edge, lane});
+    }
+    // A car that reaches a green light leaves straight from the road, without queueing first.
+    for (const [id, edge, , lane] of frameAt(step - 1)?.transit ?? []) {
+      if (moved.has(id)) sources.set(id, {edge, lane: lane ?? 0});
+    }
+    model.departures.set(step, sources);
+  }
+  return model.departures.get(step);
+}
+
+function curveBetween(from, to, t) {
+  const reach = Math.hypot(to.x - from.x, to.y - from.y);
+  const ax = Math.cos(from.angle) * reach, ay = Math.sin(from.angle) * reach;
+  const bx = Math.cos(to.angle) * reach, by = Math.sin(to.angle) * reach;
+  const point = (p, m, q, n) => (2 * t ** 3 - 3 * t ** 2 + 1) * p + (t ** 3 - 2 * t ** 2 + t) * m
+    + (3 * t ** 2 - 2 * t ** 3) * q + (t ** 3 - t ** 2) * n;
+  const slope = (p, m, q, n) => (6 * t ** 2 - 6 * t) * p + (3 * t ** 2 - 4 * t + 1) * m
+    + (6 * t - 6 * t ** 2) * q + (3 * t ** 2 - 2 * t) * n;
+  return {x: point(from.x, ax, to.x, bx), y: point(from.y, ay, to.y, by),
+    angle: Math.atan2(slope(from.y, ay, to.y, by), slope(from.x, ax, to.x, bx))};
+}
+
+function realVehiclePositions(layout, frame, time) {
+  const {meter, pitch, halfLength, halfWidth, spacing, lines, times, counts, setbacks} = layout;
+  const vehicles = [], extra = [];
+  if (!frame) return {vehicles, extra};
+  const headOf = edge => lines[edge].length - setbacks[edge] - halfLength - 1;
+  const recent = new Map();  // vehicle -> {departed, source} for vehicles still turning
+  const exits = [], left = new Set();
+  const longestExit = Math.max(0, ...Object.keys(lines).filter(edge => edge.endsWith(':out')).map(edge => lines[edge].length));
+  const exitTime = longestExit / (meter * exitMetersPerSecond);
+  for (let step = index; step >= 1 && time - frameAt(step).time < Math.max(crossingSeconds, exitTime); step--) {
+    const departed = frameAt(step).time, sources = departureLanes(step);
+    if (step === index) for (const {edge, lane} of sources.values()) left.add(edge + '#' + lane);
+    for (const [id, edge] of frameAt(step).moved) {
+      const source = sources.get(id);
+      if (source && !recent.has(id)) recent.set(id, {departed, source});
+      if (edge.endsWith(':out')) exits.push({id, edge, departed, lane: Math.min(source?.lane ?? 0, counts[edge] - 1)});
+    }
+  }
+  const add = (member, edge, lane, distance, alpha = 1) => {
+    const target = along(lines[edge], distance, realLaneOffset(lane, pitch));
+    const crossing = recent.get(member.id), progress = crossing ? (time - crossing.departed) / crossingSeconds : 1;
+    const position = member.departed === crossing?.departed && progress < 1
+      ? curveBetween(along(lines[crossing.source.edge], headOf(crossing.source.edge),
+        realLaneOffset(crossing.source.lane, pitch)), target, Math.max(0, progress)) : target;
+    vehicles.push({...member, alpha, position: {...position, halfLength, halfWidth}});
+  };
+  for (const [edge, lanes] of geographicLaneGroups(frame, model.geometry.incoming_edges)) {
+    if (edge.endsWith(':out')) continue;
+    const line = lines[edge], head = headOf(edge);
+    const entry = halfLength + (edge.endsWith(':in') ? 0 : setbacks[oppositeEdge(edge)]);
+    let hidden = 0;
+    for (const [lane, members] of lanes) {
+      // The queue closes up over the second after its first car leaves.
+      const advance = left.has(edge + '#' + lane) ? spacing * Math.max(0, 1 - (time - frame.time)) : 0;
+      let previous = head - advance + spacing, queued = false;
+      for (const member of members) {
+        const turned = !member.waiting && !edge.endsWith(':in');
+        let desired = head;
+        if (turned) {
+          // Reach the new road as the turn ends, then spread the rest of the drive over it. Cars
+          // that left one after another keep their gaps instead of sharing one target.
+          const total = times[edge].reduce((sum, seconds) => sum + seconds, 0);
+          const driven = (time - member.departed - crossingSeconds) / Math.max(.1, total - crossingSeconds);
+          desired = entry + (line.length - entry) * Math.max(0, Math.min(1, driven));
+        } else if (!member.waiting) {
+          desired = Math.max(entry, geographicDrivingDistance(line, times[edge], time - member.departed));
+        }
+        queued ||= member.waiting;
+        let distance = Math.min(head, desired, previous - spacing);
+        if (distance < entry - 1) {
+          // Only a queue that fills the road leaves no room; cars still turning are always drawn.
+          if (queued && !(turned && time - member.departed < crossingSeconds)) { hidden++; continue; }
+          distance = entry;
+        }
+        previous = distance;
+        add(member, edge, lane, distance);
+      }
+    }
+    if (hidden) {
+      extra.push({...along(line, edge.endsWith(':in') ? 12 : line.length / 2, counts[edge] * pitch + 14), count: hidden});
+    }
+  }
+  for (const {id, edge, departed, lane} of exits) {
+    const length = lines[edge].length, entry = setbacks[oppositeEdge(edge)] + halfLength;
+    const distance = Math.max(entry, meter * exitMetersPerSecond * Math.max(crossingSeconds, time - departed));
+    if (distance < length) add({id, departed, waiting: false}, edge, lane, distance, Math.min(1, (length - distance) / (length * .2)));
+  }
+  return {vehicles, extra};
+}
+
+function drawRealVehicle(id, {x, y, halfWidth, halfLength, angle}, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(angle);
+  const radius = Math.min(halfWidth, halfLength * .35);
+  ctx.beginPath(); ctx.roundRect(-halfLength, -halfWidth, 2 * halfLength, 2 * halfWidth, radius);
+  ctx.fillStyle = vehicleColor(id); ctx.fill();
+  if (halfLength >= 5) {
+    ctx.fillStyle = '#1d2226b8';
+    ctx.fillRect(halfLength * .18, -halfWidth * .78, halfLength * .3, halfWidth * 1.56);
+    ctx.fillRect(-halfLength * .72, -halfWidth * .72, halfLength * .2, halfWidth * 1.44);
+  }
+  ctx.restore();
+}
+
+function drawGeographicLabels(labels) {
+  ctx.font = '700 12px "Malgun Gothic", system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  for (const {name, x, y} of labels) {
+    const labelWidth = ctx.measureText(name).width + 9;
+    const left = x + labelWidth + 18 < mapWidth ? x + 13 : x - labelWidth - 13;
+    ctx.strokeText(name, left + 4, y - 12); ctx.fillText(name, left + 4, y - 12);
+  }
+}
+
+function drawHiddenCounts(extra) {
+  for (const {x, y, count} of extra) {
+    ctx.font = '700 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const text = `+${count}`, width = ctx.measureText(text).width + 7;
+    ctx.fillStyle = '#000'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x - width / 2, y - 6, width, 12, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillText(text, x, y);
+  }
+}
+
+function geographicInset() {
+  // Keep a true-scale map clear of the open settings panel and the playback bar.
+  if (!model.scenario.geographic?.stop_setback_m) return {x: 0, y: 0, width: 0, height: 0};
+  if (model.geoInset?.size !== mapWidth + ':' + mapHeight) {
+    const settings = document.querySelector('.settings-panel');
+    const left = mapWidth > 760 && settings.open ? settings.getBoundingClientRect().right : 0;
+    const bottom = document.querySelector('.playback-panel').getBoundingClientRect().height + 16;
+    model.geoInset = {size: mapWidth + ':' + mapHeight, x: left / 2, y: -bottom / 2, width: left, height: bottom};
+  }
+  return model.geoInset;
+}
+
 let mapPaintGeneration = 0;
 function drawGeographicMap(animate, surface) {
   const generation = ++mapPaintGeneration;
@@ -267,13 +538,15 @@ function drawGeographicMap(animate, surface) {
   const fullRoadIds = new Set(frame?.full_roads ?? []);
   const fullLines = network.roads.filter(road => fullRoadIds.has(road.id)).map(road => road.shape.map(view.project));
   const groups = geographicLaneGroups(frame, model.geometry.incoming_edges ?? {});
-  const moving = animate && timer !== null && !reducedMotion.matches && frame?.transit?.length;
+  const real = network.stop_setback_m ? realScaleLayout(view) : null;
+  const satellite = network.basemap === 'satellite' && satelliteShown;
+  const moving = animate && timer !== null && !reducedMotion.matches && (real || frame?.transit?.length);
   const interval = playbackInterval();
   const start = performance.now();
   const tiles = visibleTiles(view, () => {
     if (current === model && generation === mapPaintGeneration
         && (!moving || performance.now() - start >= interval)) paint(performance.now());
-  });
+  }, satellite);
 
   function paint(now) {
     const ratio = Math.min(1, Math.max(0, (now - start) / interval));
@@ -283,7 +556,19 @@ function drawGeographicMap(animate, surface) {
     for (const {image, x, y, size} of tiles) {
       if (image.naturalWidth) ctx.drawImage(image, x, y, size + .4, size + .4);
     }
-    ctx.fillStyle = '#f7faf666'; ctx.fillRect(0, 0, mapWidth, mapHeight);
+    ctx.fillStyle = satellite ? '#10182026' : '#f7faf666'; ctx.fillRect(0, 0, mapWidth, mapHeight);
+    if (real) {
+      drawRealRoads(real, frame, fullRoadIds);
+      const {vehicles, extra} = realVehiclePositions(real, frame, (frame?.time ?? 0) + (moving ? ratio * model.time_step_seconds : 0));
+      for (const vehicle of vehicles) drawRealVehicle(vehicle.id, vehicle.position, vehicle.alpha);
+      geographicHitboxes = vehicles;
+      updateVehicleTooltip();
+      drawHiddenCounts(extra);
+      drawGeographicLabels(labels);
+      if (moving && ratio < 1 && timer !== null) animation = requestAnimationFrame(paint);
+      drawMapScale(view);
+      return;
+    }
     ctx.lineJoin = ctx.lineCap = 'round';
     if (detailed) {
       drawGeographicLanes(edges, laneCounts, laneOffset, laneSources, fullRoadIds);
@@ -357,24 +642,13 @@ function drawGeographicMap(animate, surface) {
         });
       }
     }
-    ctx.font = '600 10px "Malgun Gothic", system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    for (const {name, x, y} of labels) {
-      const labelWidth = ctx.measureText(name).width + 9;
-      const left = x + labelWidth + 18 < mapWidth ? x + 13 : x - labelWidth - 13;
-      ctx.fillStyle = '#fffffff5';
-      ctx.beginPath(); ctx.roundRect(left, y - 20, labelWidth, 15, 3); ctx.fill();
-      ctx.fillStyle = '#24474c'; ctx.fillText(name, left + 4, y - 12);
-    }
+    drawGeographicLabels(labels);
     const time = (frame?.time ?? 0) + (moving ? ratio * model.time_step_seconds : 0);
     const {vehicles, extra} = geographicVehiclePositions(groups, edges, model.geometry.travel_seconds, time, detailed, laneOffset);
-    for (const vehicle of vehicles) drawGeographicVehicle(vehicle.id, vehicle.position, vehicle.waiting);
-    for (const {x, y, count} of extra) {
-      ctx.font = '700 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const text = `+${count}`, width = ctx.measureText(text).width + 7;
-      ctx.fillStyle = '#fff4e5'; ctx.strokeStyle = '#884014'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(x - width / 2, y - 6, width, 12, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#72320d'; ctx.fillText(text, x, y);
-    }
+    for (const vehicle of vehicles) drawGeographicVehicle(vehicle.id, vehicle.position);
+    geographicHitboxes = vehicles;
+    updateVehicleTooltip();
+    drawHiddenCounts(extra);
     if (moving && ratio < 1 && timer !== null) animation = requestAnimationFrame(paint);
     drawMapScale(view);
   }
@@ -386,7 +660,9 @@ function zoomGeographic(factor, anchorX = mapWidth / 2, anchorY = mapHeight / 2)
   const camera = model.geoCamera ?? {zoom: 1, x: 0, y: 0};
   const zoom = Math.max(.65, Math.min(8, factor ? camera.zoom * factor : 1));
   const scale = zoom / camera.zoom;
-  const dx = anchorX - mapWidth / 2, dy = anchorY - mapHeight / 2;
+  if (!factor) model.geoInset = null;
+  const inset = geographicInset();
+  const dx = anchorX - mapWidth / 2 - inset.x, dy = anchorY - mapHeight / 2 - inset.y;
   model.geoCamera = {zoom, x: factor ? dx + (camera.x - dx) * scale : 0,
     y: factor ? dy + (camera.y - dy) * scale : 0};
   if (factor && camera.junction) model.geoCamera.junction = camera.junction;
@@ -410,17 +686,25 @@ function junctionAt(geometry, view, bounds, clientX, clientY, radius) {
 
 function focusGeographicJunction(point) {
   const camera = model.geoCamera ?? {zoom: 1, x: 0, y: 0};
-  const zoom = Math.max(3.4, camera.zoom);
-  const factor = zoom / camera.zoom;
-  model.geoCamera = {zoom, x: (mapWidth / 2 + camera.x - point.x) * factor,
-    y: (mapHeight / 2 + camera.y - point.y) * factor, junction: point.id};
+  const zoom = Math.max(model.scenario.geographic.stop_setback_m ? 5 : 3.4, camera.zoom);
+  const factor = zoom / camera.zoom, inset = geographicInset();
+  model.geoCamera = {zoom, x: (mapWidth / 2 + inset.x + camera.x - point.x) * factor,
+    y: (mapHeight / 2 + inset.y + camera.y - point.y) * factor, junction: point.id};
   drawMap(timer !== null);
+}
+
+function showBasemap() {
+  const available = model?.scenario.geographic?.basemap === 'satellite';
+  $('geo-basemap').hidden = !available;
+  $('geo-basemap').textContent = satelliteShown ? '일반 지도' : '위성사진';
+  $('imagery-credit').hidden = !available || !satelliteShown;
 }
 
 function bindGeographicMap() {
   $('geo-zoom-in').onclick = () => zoomGeographic(1.5);
   $('geo-zoom-out').onclick = () => zoomGeographic(1 / 1.5);
   $('geo-fit').onclick = () => zoomGeographic();
+  $('geo-basemap').onclick = () => { satelliteShown = !satelliteShown; showBasemap(); drawMap(timer !== null); };
   let drag;
   canvas.addEventListener('pointerdown', event => {
     if (!model?.geometry || drag || event.button !== 0) return;

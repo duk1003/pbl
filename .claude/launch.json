@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "predicti0nrot",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:/Users/S/Desktop/PROJECTS/predicti0nrot", "run", "dev", "--", "--port", "8766", "--strictPort"],
+      "port": 8766
+    },
+    {
+      "name": "grid-simulator",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["grid_traffic_simulator_1202/serve.py", "--port", "8767"],
+      "port": 8767
+    },
+    {
+      "name": "multi-simulator",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["multi_traffic_simulator/serve.py", "--port", "8768"],
+      "port": 8768
+    },
+    {
+      "name": "final-simulator",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["simulator_final/serve.py", "--port", "8770"],
+      "port": 8770
+    }
+  ]
+}
