@@ -7,15 +7,15 @@ class PlanningError(ValueError):
     """The search found no feasible plan or could not establish optimality."""
 
 
-LIMIT_MESSAGE = "정확한 DP 탐색 한도 초과 · 차량 수나 격자 크기를 줄여 주세요."
+LIMIT_MESSAGE = "정확한 DP 탐색 한도 초과 · 설정의 탐색 한도 배수를 늘리거나 차량 수를 줄여 주세요."
 
 
-def transition_limit(state_size):
-    return min(100000, 6000000 // state_size)
+def transition_limit(state_size, scale=1):
+    return min(100000, 6000000 // state_size) * scale
 
 
-def check_state_limit(states, state_size, history_size):
-    if (len(states) + 1) * (state_size + history_size) > 400000:
+def check_state_limit(states, state_size, history_size, scale=1):
+    if (len(states) + 1) * (state_size + history_size) > 400000 * scale:
         raise PlanningError(LIMIT_MESSAGE)
 
 

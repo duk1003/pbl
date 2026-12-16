@@ -238,7 +238,7 @@
     "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
     "source": "synthetic",
     "seed": 20261214,
-    "recommended_max_steps": 240,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

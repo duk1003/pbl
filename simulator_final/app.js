@@ -521,7 +521,7 @@ function showStep(step, animate = false) {
   const total = model.frames.length;
   $('arrived').textContent = frame?.visited ?? 0;
   $('queued').textContent = frame?.queued ?? 0;
-  $('moving').textContent = frame?.transit?.length ?? 0;
+  $('moving').textContent = frame?.moving ?? 0;
   $('pending').textContent = frame?.pending ?? model.summary.total;
   $('arrival-duration').textContent = frame?.meanArrivalDuration == null ? '—' : frame.meanArrivalDuration.toFixed(2);
   $('step-label').textContent = model.geometry ? `${frame?.time ?? 0} / ${model.summary.last_tick_time ?? 0}초`
@@ -672,6 +672,10 @@ function syncSettings(scenario, data) {
   $('grid-demand-help').hidden = $('vehicle-count').disabled;
   $('demo').textContent = $('vehicle-count').disabled ? '예제 차량 생성' : '배치에 맞는 혼잡 차량 생성';
   $('step-seconds').value = scenario.time_step ?? 1;
+  $('discharge-seconds').value = scenario.discharge_seconds ?? 2;
+  $('turn-bay-settings').hidden = !scenario.midblock_lanes;
+  $('turn-bay').value = scenario.turn_bay_m ?? 60;
+  $('dp-search-scale').value = scenario.dp_search_scale ?? 1;
   $('travel-steps-label').hidden = $('travel-steps').hidden = geographic;
   $('travel-steps').value = scenario.travel_steps ?? 0;
   if (!fixedNetwork) {
@@ -926,7 +930,10 @@ async function applyScenario() {
         totalArrivalDuration += frame.time - entered.get(id) + arrivalOffset;
       }
       frame.visited = visited;
-      frame.queued = frame.queues.reduce((sum, queue) => sum + queue[3].length, 0);
+      const through = (frame.through ?? []).flatMap(([, , cars]) => cars);
+      frame.queued = frame.queues.reduce((sum, queue) => sum + queue[3].length, 0)
+        + through.filter(([, departed]) => departed === null).length;
+      frame.moving = (frame.transit?.length ?? 0) + through.filter(([, departed]) => departed !== null).length;
       if (frame.queued > (data.frames[peakQueue - 1]?.queued ?? 0)) peakQueue = frameIndex + 1;
       frame.pending = data.summary.total - entered.size;
       frame.meanArrivalDuration = visited ? totalArrivalDuration / visited : null;
@@ -1101,6 +1108,7 @@ async function loadTestCase() {
         }
         if (selected === 'dp_exact' && $('dp-deadline').value) scenario.control.dp_deadline = $('dp-deadline').valueAsNumber;
       }
+      if ($('dp-search-scale').valueAsNumber > 1) scenario.dp_search_scale = $('dp-search-scale').valueAsNumber;
       $('step-limit').value = entry.recommended_max_steps;
       $('scenario').value = JSON.stringify(scenario, null, 2);
       await applyScenario();
@@ -1250,11 +1258,12 @@ $('test-case').onchange = showTestDetails;
 $('test-load').onclick = loadTestCase;
 $('compare-quick').onclick = () => comparisonSelection(basicPolicies);
 $('compare-all').onclick = () => comparisonSelection(Object.keys(policyLabels));
-for (const [id, key] of [['step-seconds', 'time_step'], ['travel-steps', 'travel_steps']]) {
+for (const [id, key] of [['step-seconds', 'time_step'], ['discharge-seconds', 'discharge_seconds'],
+  ['turn-bay', 'turn_bay_m'], ['dp-search-scale', 'dp_search_scale'], ['travel-steps', 'travel_steps']]) {
   $(id).onchange = () => {
     try {
       const scenario = readScenario();
-      if (!$(id).validity.valid || !$(id).value) throw new Error('시간 설정의 입력 범위를 확인하세요.');
+      if (!$(id).validity.valid || !$(id).value) throw new Error('입력 범위를 확인하세요.');
       scenario[key] = $(id).valueAsNumber;
       $('scenario').value = JSON.stringify(scenario, null, 2);
     } catch (error) {

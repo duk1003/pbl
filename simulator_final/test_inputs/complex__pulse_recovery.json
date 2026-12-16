@@ -3307,7 +3307,7 @@
     "situation": "행사 종료 직후 15초 동안 전체 차량의 약 80%가 몰립니다. 이후 유입을 줄여 교통이 정상 수준으로 돌아오는 시간을 비교합니다.",
     "source": "synthetic",
     "seed": 20261422,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

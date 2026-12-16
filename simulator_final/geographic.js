@@ -81,7 +81,7 @@ function geographicDrivingDistance(line, segmentSeconds, elapsed) {
   return line.length;
 }
 
-function geographicLaneGroups(frame, incoming) {
+function geographicLaneGroups(frame, incoming, withThrough = false) {
   const byEdge = new Map();
   function members(edge, lane) {
     if (!byEdge.has(edge)) byEdge.set(edge, new Map());
@@ -95,6 +95,10 @@ function geographicLaneGroups(frame, incoming) {
   }
   for (const [id, edge, departed, lane] of frame?.transit ?? []) {
     members(edge, lane ?? 0).push({id, departed, waiting: false});
+  }
+  for (const [edge, track, cars] of withThrough ? frame?.through ?? [] : []) {
+    const behind = members(edge, model.geometry.midblock[edge].feeders.indexOf(track));
+    behind.push(...cars.map(([id, departed]) => departed === null ? {id, waiting: true} : {id, departed, waiting: false}));
   }
   return byEdge;
 }
@@ -249,11 +253,12 @@ function realScaleLayout(view) {
   const halfLength = Math.max(4, meter * 4.5) / 2;
   const halfWidth = Math.min(pitch * .42, Math.max(2.4, meter * 1.9) / 2);
   const layout = {meter, pitch, halfLength, halfWidth, spacing: Math.max(halfLength * 2 + 1, meter * 6),
-    lines: {}, times: {}, counts: {}, setbacks: {}, approaches: {}, junctions: []};
+    lines: {}, times: {}, counts: {}, startCounts: {}, widening: {}, setbacks: {}, approaches: {}, junctions: []};
   for (const [edge, shape] of Object.entries(geometry.edges)) {
     layout.lines[edge] = measuredLine(shape.map(view.project));
     layout.times[edge] = geometry.travel_seconds[edge];
     layout.counts[edge] = geometry.edge_lane_counts[edge];
+    layout.startCounts[edge] = geometry.midblock?.[edge]?.lanes ?? layout.counts[edge];
   }
   for (const [name, port] of Object.entries(network.ports ?? {})) {
     // The simulated stub stays 30 m; the road and its queue are drawn further out.
@@ -262,12 +267,12 @@ function realScaleLayout(view) {
     layout.lines[name + ':out'] = measuredLine(points);
     layout.lines[name + ':in'] = measuredLine([...points].reverse());
     layout.times[name + ':in'] = [...outer.map(() => 0), ...geometry.travel_seconds[name + ':in']];
-    layout.counts[name + ':out'] = layout.counts[name + ':in'];
+    layout.counts[name + ':out'] = layout.startCounts[name + ':out'] = layout.startCounts[name + ':in'];
   }
   for (const [point, edges] of Object.entries(geometry.incoming_edges)) {
     const arms = edges.map((edge, slot) => {
       const line = layout.lines[oppositeEdge(edge)], {angle} = along(line, 0);
-      return {edge, slot, line, angle, inside: layout.counts[edge] * pitch, outside: layout.counts[oppositeEdge(edge)] * pitch};
+      return {edge, slot, line, angle, inside: layout.counts[edge] * pitch, outside: layout.startCounts[oppositeEdge(edge)] * pitch};
     });
     for (const arm of arms) {
       const crossing = arms.filter(other => Math.abs(Math.cos(other.angle - arm.angle)) < .7)
@@ -278,31 +283,81 @@ function realScaleLayout(view) {
     }
     layout.junctions.push({point, arms: arms.sort((a, b) => a.angle - b.angle)});
   }
+  for (const [edge, road] of Object.entries(geometry.midblock ?? {})) {
+    // The widened part holds exactly the cars the simulation lets stand in each stop-line lane.
+    const head = realHead(layout, edge), start = Math.min(head, layout.setbacks[oppositeEdge(edge)] ?? 0);
+    const full = Math.max(start + 1, head - (road.bay_cars - .5) * layout.spacing);
+    layout.widening[edge] = {...road, full, taper: Math.max(start, full - Math.max(layout.spacing * 3, meter * 30))};
+  }
   return layout;
 }
 
-function realLaneOffset(lane, pitch) {
-  return (lane + .5) * pitch;
+function realHead({lines, setbacks, halfLength}, edge) {
+  return lines[edge].length - setbacks[edge] - halfLength - 1;
+}
+
+function widenedShare(road, distance) {
+  return Math.max(0, Math.min(1, (distance - road.taper) / (road.full - road.taper)));
+}
+
+function realLaneOffset(layout, edge, lane, distance) {
+  const road = layout.widening[edge];
+  const shared = road ? road.feeders[lane] : lane;
+  return (shared + .5 + (road ? (lane - shared) * widenedShare(road, distance) : 0)) * layout.pitch;
+}
+
+function fillWideningRoad({lines, counts, startCounts, widening, pitch}, edge, margin, color) {
+  const line = lines[edge], road = widening[edge];
+  const distances = [0, ...line.distances, road.taper, road.full, line.length]
+    .filter(distance => distance >= 0 && distance <= line.length).sort((a, b) => a - b);
+  const width = distance => startCounts[edge] + (counts[edge] - startCounts[edge]) * widenedShare(road, distance);
+  ctx.beginPath();
+  for (const distance of distances) {
+    const {x, y} = along(line, distance, width(distance) * pitch + margin);
+    ctx.lineTo(x, y);
+  }
+  for (const distance of distances.reverse()) {
+    const {x, y} = along(line, distance, -margin);
+    ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill();
 }
 
 function drawRealRoads(layout, frame, fullRoadIds) {
-  const {meter, pitch, lines, counts, setbacks} = layout;
+  const {meter, pitch, lines, counts, setbacks, widening} = layout;
   const strokeLanes = (edge, offset, width, color, dash = []) => {
     traceOffsetLine(lines[edge].points, offset);
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.stroke();
   };
   ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
   for (const [edge, count] of Object.entries(counts)) {
-    strokeLanes(edge, count * pitch / 2, count * pitch + Math.max(2, meter * 1.2), '#c9c6bd');
+    const margin = Math.max(1, meter * .6);
+    if (widening[edge]) fillWideningRoad(layout, edge, margin, '#c9c6bd');
+    else strokeLanes(edge, count * pitch / 2, count * pitch + margin * 2, '#c9c6bd');
   }
   for (const [edge, count] of Object.entries(counts)) {
     const full = fullRoadIds.has(edge.slice(0, edge.lastIndexOf(':')));
-    strokeLanes(edge, count * pitch / 2 - .25, count * pitch + .5, full ? '#57393a' : '#383b3f');
+    const color = full ? '#57393a' : '#383b3f';
+    if (widening[edge]) fillWideningRoad(layout, edge, .25, color);
+    else strokeLanes(edge, count * pitch / 2 - .25, count * pitch + .5, color);
   }
   const thin = Math.max(.5, Math.min(1.4, meter * .15));
   for (const [edge, count] of Object.entries(counts)) {
+    const road = widening[edge], dash = [Math.max(3, meter * 3), Math.max(4, meter * 5)];
     for (let lane = 1; lane < count; lane++) {
-      strokeLanes(edge, lane * pitch, thin, '#ffffff8c', [Math.max(3, meter * 3), Math.max(4, meter * 5)]);
+      if (!road) { strokeLanes(edge, lane * pitch, thin, '#ffffff8c', dash); continue; }
+      // A line between two shared lanes stays dashed up to the stop line; each added lane starts a solid one.
+      const line = lines[edge], shared = road.feeders[lane], added = shared === road.feeders[lane - 1];
+      const from = added ? road.full : 0, to = line.length - setbacks[edge];
+      const points = [from, ...[...line.distances, road.taper, road.full].filter(value => value > from && value < to), to]
+        .sort((a, b) => a - b);
+      ctx.beginPath();
+      for (const distance of points) {
+        const {x, y} = along(line, distance, (shared + (lane - shared) * widenedShare(road, distance)) * pitch);
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = added ? '#ffffffc8' : '#ffffff8c'; ctx.lineWidth = thin;
+      ctx.setLineDash(added ? [] : dash); ctx.stroke();
     }
     strokeLanes(edge, thin, thin * 1.4, '#e8bd4e');
   }
@@ -328,7 +383,7 @@ function drawRealRoads(layout, frame, fullRoadIds) {
       across(setback, -inside, 0, Math.max(1, meter * .45), '#ffffff');
       const incoming = lines[edge], lanes = model.approach_lanes[point][slot];
       lanes.forEach((turns, lane) => {
-        const offset = realLaneOffset(lane, pitch);
+        const offset = (lane + .5) * pitch;
         if (pitch >= 8) {
           const mark = along(incoming, incoming.length - setback - meter * 9, offset);
           ctx.save(); ctx.translate(mark.x, mark.y); ctx.rotate(mark.angle + Math.PI / 2);
@@ -378,10 +433,10 @@ function curveBetween(from, to, t) {
 }
 
 function realVehiclePositions(layout, frame, time) {
-  const {meter, pitch, halfLength, halfWidth, spacing, lines, times, counts, setbacks} = layout;
+  const {meter, pitch, halfLength, halfWidth, spacing, lines, times, counts, setbacks, widening} = layout;
   const vehicles = [], extra = [];
   if (!frame) return {vehicles, extra};
-  const headOf = edge => lines[edge].length - setbacks[edge] - halfLength - 1;
+  const headOf = edge => realHead(layout, edge);
   const recent = new Map();  // vehicle -> {departed, source} for vehicles still turning
   const exits = [], left = new Set();
   const longestExit = Math.max(0, ...Object.keys(lines).filter(edge => edge.endsWith(':out')).map(edge => lines[edge].length));
@@ -396,31 +451,44 @@ function realVehiclePositions(layout, frame, time) {
     }
   }
   const add = (member, edge, lane, distance, alpha = 1) => {
-    const target = along(lines[edge], distance, realLaneOffset(lane, pitch));
+    const target = along(lines[edge], distance, realLaneOffset(layout, edge, lane, distance));
     const crossing = recent.get(member.id), progress = crossing ? (time - crossing.departed) / crossingSeconds : 1;
     const position = member.departed === crossing?.departed && progress < 1
       ? curveBetween(along(lines[crossing.source.edge], headOf(crossing.source.edge),
-        realLaneOffset(crossing.source.lane, pitch)), target, Math.max(0, progress)) : target;
+        (crossing.source.lane + .5) * pitch), target, Math.max(0, progress)) : target;
     vehicles.push({...member, alpha, position: {...position, halfLength, halfWidth}});
   };
-  for (const [edge, lanes] of geographicLaneGroups(frame, model.geometry.incoming_edges)) {
+  // Reach the new road as the turn ends, then spread the rest of the drive over it. Cars that left
+  // one after another keep their gaps instead of sharing one target.
+  const arrivalDistance = ({departed}, from, to, seconds) => {
+    const driven = (time - departed - crossingSeconds) / Math.max(.1, seconds - crossingSeconds);
+    return from + (to - from) * Math.max(0, Math.min(1, driven));
+  };
+  const tracks = new Map((frameAt(index - 1)?.through ?? []).flatMap(([, track, cars]) => cars.map(([id]) => [id, track])));
+  const groups = geographicLaneGroups(frame, model.geometry.incoming_edges);
+  const through = new Map();
+  for (const [edge, track, cars] of frame.through ?? []) {
+    if (!through.has(edge)) through.set(edge, []);
+    through.get(edge).push([track, cars.map(([id, departed]) => departed === null ? {id, waiting: true} : {id, departed, waiting: false})]);
+  }
+  const settle = Math.max(0, 1 - (time - frame.time));  // a queue closes up over the second after a departure
+  for (const edge of new Set([...groups.keys(), ...through.keys()])) {
     if (edge.endsWith(':out')) continue;
-    const line = lines[edge], head = headOf(edge);
+    const line = lines[edge], head = headOf(edge), road = widening[edge];
     const entry = halfLength + (edge.endsWith(':in') ? 0 : setbacks[oppositeEdge(edge)]);
     let hidden = 0;
-    for (const [lane, members] of lanes) {
-      // The queue closes up over the second after its first car leaves.
-      const advance = left.has(edge + '#' + lane) ? spacing * Math.max(0, 1 - (time - frame.time)) : 0;
-      let previous = head - advance + spacing, queued = false;
+    // Through-lane cars stop one space behind the widened part, where the simulation holds them.
+    const gate = road ? road.full - spacing / 2 : 0;
+    for (const [lane, members] of groups.get(edge) ?? []) {
+      let previous = head - (left.has(edge + '#' + lane) ? spacing * settle : 0) + spacing, queued = false;
       for (const member of members) {
-        const turned = !member.waiting && !edge.endsWith(':in');
+        const turned = !member.waiting && !edge.endsWith(':in') && !road;
         let desired = head;
-        if (turned) {
-          // Reach the new road as the turn ends, then spread the rest of the drive over it. Cars
-          // that left one after another keep their gaps instead of sharing one target.
-          const total = times[edge].reduce((sum, seconds) => sum + seconds, 0);
-          const driven = (time - member.departed - crossingSeconds) / Math.max(.1, total - crossingSeconds);
-          desired = entry + (line.length - entry) * Math.max(0, Math.min(1, driven));
+        if (road && !member.waiting) {
+          const driven = (time - member.departed - road.through_seconds) / road.approach_seconds;
+          desired = gate + (head - gate) * Math.max(0, Math.min(1, driven));
+        } else if (turned) {
+          desired = arrivalDistance(member, entry, line.length, times[edge].reduce((sum, seconds) => sum + seconds, 0));
         } else if (!member.waiting) {
           desired = Math.max(entry, geographicDrivingDistance(line, times[edge], time - member.departed));
         }
@@ -433,6 +501,21 @@ function realVehiclePositions(layout, frame, time) {
         }
         previous = distance;
         add(member, edge, lane, distance);
+      }
+    }
+    for (const [track, members] of through.get(edge) ?? []) {
+      const forked = (frame.forked ?? []).some(([id, name]) => name === edge && tracks.get(id) === track);
+      let previous = gate - (forked ? spacing * settle : 0) + spacing, queued = false;
+      for (const member of members) {
+        const desired = member.waiting ? gate : arrivalDistance(member, entry, gate, road.through_seconds);
+        queued ||= member.waiting;
+        let distance = Math.min(gate, desired, previous - spacing);
+        if (distance < entry - 1) {
+          if (queued && !(!member.waiting && time - member.departed < crossingSeconds)) { hidden++; continue; }
+          distance = entry;
+        }
+        previous = distance;
+        add(member, edge, road.feeders.indexOf(track), distance);
       }
     }
     if (hidden) {
@@ -537,7 +620,7 @@ function drawGeographicMap(animate, surface) {
   const frame = frameAt(index);
   const fullRoadIds = new Set(frame?.full_roads ?? []);
   const fullLines = network.roads.filter(road => fullRoadIds.has(road.id)).map(road => road.shape.map(view.project));
-  const groups = geographicLaneGroups(frame, model.geometry.incoming_edges ?? {});
+  const groups = geographicLaneGroups(frame, model.geometry.incoming_edges ?? {}, true);
   const real = network.stop_setback_m ? realScaleLayout(view) : null;
   const satellite = network.basemap === 'satellite' && satelliteShown;
   const moving = animate && timer !== null && !reducedMotion.matches && (real || frame?.transit?.length);

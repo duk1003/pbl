@@ -33,7 +33,7 @@
     "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
     "source": "synthetic",
     "seed": 20261214,
-    "recommended_max_steps": 240,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -59,7 +59,7 @@
     "situation": "낮 시간의 배경 교통을 가정합니다. 동서 양방향, 남북 통과, 좌회전, 합류 수요가 2분 동안 비슷한 빈도로 발생합니다.",
     "source": "synthetic",
     "seed": 20261215,
-    "recommended_max_steps": 320,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -85,7 +85,7 @@
     "situation": "출근 방향 쏠림입니다. 같은 유입 창에서 약 80%가 동쪽으로 향하는 간선·합류 차량이고 나머지는 역방향과 남북 차량입니다.",
     "source": "synthetic",
     "seed": 20261216,
-    "recommended_max_steps": 420,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -117,7 +117,7 @@
     "situation": "시차를 둔 교대 피크입니다. 처음 45초는 동쪽, 다음 45초는 서쪽, 마지막 45초는 남북 방향이 우세합니다.",
     "source": "synthetic",
     "seed": 20261217,
-    "recommended_max_steps": 420,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -155,7 +155,7 @@
     "situation": "상류 신호에서 풀린 차량 무리를 가정합니다. 20초 간격의 다섯 번의 3초 유입에 동서 차량이 번갈아 몰립니다.",
     "source": "synthetic",
     "seed": 20261218,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -208,7 +208,7 @@
     "situation": "주차장이나 진입로 주변처럼 좌회전 수요가 많습니다. 차량의 약 80%는 첫째 또는 중간 교차로에서 보호 좌회전이 필요한 경로를 사용합니다.",
     "source": "synthetic",
     "seed": 20261219,
-    "recommended_max_steps": 340,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -239,7 +239,7 @@
     "situation": "학교 주변 하교 시간대를 가정합니다. 남북 통과와 좌회전 차량이 늘고, 양보에 따른 용량 변화를 볼 수 있도록 시뮬레이터의 가상 보행자를 켭니다.",
     "source": "synthetic",
     "seed": 20261220,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -270,7 +270,7 @@
     "situation": "공사로 하류 연결로 한 곳의 직진 차로 저장 용량이 1대로 줄어든 경우입니다. 동쪽으로 향하는 간선과 합류 차량을 집중시켜 상류 대기열 전파를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261221,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -301,7 +301,7 @@
     "situation": "행사 종료 직후 15초 동안 전체 차량의 약 80%가 몰립니다. 이후 유입을 줄여 교통이 정상 수준으로 돌아오는 시간을 비교합니다.",
     "source": "synthetic",
     "seed": 20261222,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -350,7 +350,7 @@
     "situation": "6개 교통 흐름에서 90초 동안 매우 많은 차량이 동시에 유입됩니다. 연결로 두 곳의 직진 저장 용량을 1대로 줄여 포화, 잔류 차량, 교착 여부를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261223,
-    "recommended_max_steps": 600,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -405,7 +405,7 @@
     "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
     "source": "synthetic",
     "seed": 20261314,
-    "recommended_max_steps": 240,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -431,7 +431,7 @@
     "situation": "낮 시간의 배경 교통을 가정합니다. 동서 양방향, 남북 통과, 좌회전, 합류 수요가 2분 동안 비슷한 빈도로 발생합니다.",
     "source": "synthetic",
     "seed": 20261315,
-    "recommended_max_steps": 320,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -457,7 +457,7 @@
     "situation": "출근 방향 쏠림입니다. 같은 유입 창에서 약 80%가 동쪽으로 향하는 간선·합류 차량이고 나머지는 역방향과 남북 차량입니다.",
     "source": "synthetic",
     "seed": 20261316,
-    "recommended_max_steps": 420,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -489,7 +489,7 @@
     "situation": "시차를 둔 교대 피크입니다. 처음 45초는 동쪽, 다음 45초는 서쪽, 마지막 45초는 남북 방향이 우세합니다.",
     "source": "synthetic",
     "seed": 20261317,
-    "recommended_max_steps": 420,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -527,7 +527,7 @@
     "situation": "상류 신호에서 풀린 차량 무리를 가정합니다. 20초 간격의 다섯 번의 3초 유입에 동서 차량이 번갈아 몰립니다.",
     "source": "synthetic",
     "seed": 20261318,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -580,7 +580,7 @@
     "situation": "주차장이나 진입로 주변처럼 좌회전 수요가 많습니다. 차량의 약 80%는 첫째 또는 중간 교차로에서 보호 좌회전이 필요한 경로를 사용합니다.",
     "source": "synthetic",
     "seed": 20261319,
-    "recommended_max_steps": 340,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -611,7 +611,7 @@
     "situation": "학교 주변 하교 시간대를 가정합니다. 남북 통과와 좌회전 차량이 늘고, 양보에 따른 용량 변화를 볼 수 있도록 시뮬레이터의 가상 보행자를 켭니다.",
     "source": "synthetic",
     "seed": 20261320,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -642,7 +642,7 @@
     "situation": "공사로 하류 연결로 한 곳의 직진 차로 저장 용량이 1대로 줄어든 경우입니다. 동쪽으로 향하는 간선과 합류 차량을 집중시켜 상류 대기열 전파를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261321,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -673,7 +673,7 @@
     "situation": "행사 종료 직후 15초 동안 전체 차량의 약 80%가 몰립니다. 이후 유입을 줄여 교통이 정상 수준으로 돌아오는 시간을 비교합니다.",
     "source": "synthetic",
     "seed": 20261322,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -722,7 +722,7 @@
     "situation": "6개 교통 흐름에서 90초 동안 매우 많은 차량이 동시에 유입됩니다. 연결로 두 곳의 직진 저장 용량을 1대로 줄여 포화, 잔류 차량, 교착 여부를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261323,
-    "recommended_max_steps": 600,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -777,7 +777,7 @@
     "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
     "source": "synthetic",
     "seed": 20261414,
-    "recommended_max_steps": 240,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -803,7 +803,7 @@
     "situation": "낮 시간의 배경 교통을 가정합니다. 동서 양방향, 남북 통과, 좌회전, 합류 수요가 2분 동안 비슷한 빈도로 발생합니다.",
     "source": "synthetic",
     "seed": 20261415,
-    "recommended_max_steps": 320,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -829,7 +829,7 @@
     "situation": "출근 방향 쏠림입니다. 같은 유입 창에서 약 80%가 동쪽으로 향하는 간선·합류 차량이고 나머지는 역방향과 남북 차량입니다.",
     "source": "synthetic",
     "seed": 20261416,
-    "recommended_max_steps": 420,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -861,7 +861,7 @@
     "situation": "시차를 둔 교대 피크입니다. 처음 45초는 동쪽, 다음 45초는 서쪽, 마지막 45초는 남북 방향이 우세합니다.",
     "source": "synthetic",
     "seed": 20261417,
-    "recommended_max_steps": 420,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -899,7 +899,7 @@
     "situation": "상류 신호에서 풀린 차량 무리를 가정합니다. 20초 간격의 다섯 번의 3초 유입에 동서 차량이 번갈아 몰립니다.",
     "source": "synthetic",
     "seed": 20261418,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -952,7 +952,7 @@
     "situation": "주차장이나 진입로 주변처럼 좌회전 수요가 많습니다. 차량의 약 80%는 첫째 또는 중간 교차로에서 보호 좌회전이 필요한 경로를 사용합니다.",
     "source": "synthetic",
     "seed": 20261419,
-    "recommended_max_steps": 340,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -983,7 +983,7 @@
     "situation": "학교 주변 하교 시간대를 가정합니다. 남북 통과와 좌회전 차량이 늘고, 양보에 따른 용량 변화를 볼 수 있도록 시뮬레이터의 가상 보행자를 켭니다.",
     "source": "synthetic",
     "seed": 20261420,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -1014,7 +1014,7 @@
     "situation": "공사로 하류 연결로 한 곳의 직진 차로 저장 용량이 1대로 줄어든 경우입니다. 동쪽으로 향하는 간선과 합류 차량을 집중시켜 상류 대기열 전파를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261421,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -1045,7 +1045,7 @@
     "situation": "행사 종료 직후 15초 동안 전체 차량의 약 80%가 몰립니다. 이후 유입을 줄여 교통이 정상 수준으로 돌아오는 시간을 비교합니다.",
     "source": "synthetic",
     "seed": 20261422,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -1094,7 +1094,7 @@
     "situation": "6개 교통 흐름에서 90초 동안 매우 많은 차량이 동시에 유입됩니다. 연결로 두 곳의 직진 저장 용량을 1대로 줄여 포화, 잔류 차량, 교착 여부를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261423,
-    "recommended_max_steps": 600,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,
@@ -1120,7 +1120,7 @@
     "situation": "월요일 야간 합성 입력의 처음 120초입니다. 밤 시간 수요의 실제 자료 기반 경로 비중을 비교합니다.",
     "source": "multi_traffic_simulator/bucheon/cases/mon_night.csv",
     "bucheon_start_time": "22:00",
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
     "vehicles": 80,
     "last_spawn_s": 118,
@@ -1131,7 +1131,7 @@
     "situation": "월요일 오전 합성 입력의 처음 120초입니다. 출근 시간에 추정한 교차로별 회전 비중과 유입 시각을 사용합니다.",
     "source": "multi_traffic_simulator/bucheon/cases/mon_am.csv",
     "bucheon_start_time": "08:00",
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
     "vehicles": 223,
     "last_spawn_s": 119,
@@ -1142,7 +1142,7 @@
     "situation": "월요일 오후 합성 입력의 처음 120초입니다. 오전과 다른 출입구별 수요 및 회전 패턴을 비교합니다.",
     "source": "multi_traffic_simulator/bucheon/cases/mon_pm.csv",
     "bucheon_start_time": "18:00",
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
     "vehicles": 229,
     "last_spawn_s": 119,

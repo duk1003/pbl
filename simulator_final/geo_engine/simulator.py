@@ -8,7 +8,7 @@ import json
 from abc import ABC, abstractmethod
 from bisect import bisect_right
 from collections import defaultdict, deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import IntEnum
 from fractions import Fraction
@@ -24,8 +24,10 @@ if __package__:
     from .algorithms.round_robin import choose_direction
     from .evaluation import Evaluation
     from .clearance import count_all_red, green_index, is_all_red, next_green_tick
+    from .headway import DISCHARGE_SECONDS, headway_ticks, next_departure
+    from .midblock import approach_ticks, car_count, feeders, settings as midblock_settings, split_shape, widens
     from .pedestrians import PedestrianCrossings
-    from .scenario_options import grid_travel_settings, grid_travel_ticks
+    from .scenario_options import grid_travel_settings, grid_travel_ticks, search_scale
     from .signals import BUCHEON_INPUT_IDS, BucheonControl, POLICY as BUCHEON_POLICY
 else:
     from algorithms import ADVANCED_POLICIES
@@ -35,8 +37,10 @@ else:
     from algorithms.round_robin import choose_direction
     from evaluation import Evaluation
     from clearance import count_all_red, green_index, is_all_red, next_green_tick
+    from headway import DISCHARGE_SECONDS, headway_ticks, next_departure
+    from midblock import approach_ticks, car_count, feeders, settings as midblock_settings, split_shape, widens
     from pedestrians import PedestrianCrossings
-    from scenario_options import grid_travel_settings, grid_travel_ticks
+    from scenario_options import grid_travel_settings, grid_travel_ticks, search_scale
     from signals import BUCHEON_INPUT_IDS, BucheonControl, POLICY as BUCHEON_POLICY
 
 
@@ -89,6 +93,18 @@ class Lane:
     vehicle_capacity: Fraction | None
     vehicles: deque[Vehicle] = field(default_factory=deque)
     movements: tuple[int, ...] = ()
+    headway: Fraction | int = 1
+    free_at: Fraction | int = 0
+    feeds: tuple[Lane, ...] = ()  # approach lanes a through lane opens into at a fork
+
+    def depart(self, tick):
+        self.free_at = next_departure(self.free_at, tick, self.headway)
+        return self.vehicles.popleft()
+
+    def cars_ahead(self, movement):
+        """The line a car joins here, including the approach lane this one opens into."""
+        beyond = (len(lane.vehicles) for lane in self.feeds if movement in lane.movements)
+        return len(self.vehicles) + min(beyond, default=0)
 
     def is_full(self, reserved=0):
         return (self.vehicle_capacity is not None
@@ -107,13 +123,25 @@ class Edge(ABC):
     shape: tuple = field(default=(), kw_only=True)
     travel_ticks: int = field(default=0, kw_only=True)
     travel_seconds: tuple[float, ...] = field(default=(), kw_only=True)
+    # Two parts of one road that widens: the through lanes and the approach after their fork.
+    approach: Edge | None = field(default=None, kw_only=True)
+    through: Edge | None = field(default=None, kw_only=True)
+    road_shape: tuple = field(default=(), kw_only=True)
+    joined: Edge | None = field(default=None, kw_only=True)
+    entry_storage: int | None = field(default=None, kw_only=True)  # cars that fit before the stop line of an entry
+
+    @property
+    def whole_road(self):
+        """The road with the lanes of both its parts, for measures taken from junction to junction."""
+        return self.joined or self
 
     def eligible_lanes(self, movement):
         return (lane for lane in self.lanes if movement in lane.movements)
 
-    def pick_lane(self, movement, reservations):
-        choices = [(len(lane.vehicles) + reservations.get(lane, 0), len(lane.movements), lane)
-                   for lane in self.eligible_lanes(movement) if not lane.is_full(reservations.get(lane, 0))]
+    def pick_lane(self, movement, reservations, source=None):
+        choices = [(lane.cars_ahead(movement) + reservations.get(lane, 0), len(lane.movements), lane)
+                   for lane in self.eligible_lanes(movement) if not lane.is_full(reservations.get(lane, 0))
+                   and (source is None or not source.feeds or lane in source.feeds)]
         return min(choices, default=(0, 0, None), key=lambda item: item[:2])[2]
 
     @abstractmethod
@@ -157,16 +185,16 @@ class RoadCapacity:
 class FiniteEdge(Edge):
     road_capacity: RoadCapacity | None = None
 
-    def receiving_lane(self, vehicle, reservations=None):
+    def receiving_lane(self, vehicle, reservations=None, source=None):
         # The next lane is chosen for the turn at this edge's head.
         reservations = reservations or {}
         capacity = self.road_capacity
         if capacity is not None and capacity.is_full(reservations.get(capacity, 0)):
             return None
-        return self.pick_lane(vehicle.route[vehicle.progression + 1].movement, reservations)
+        return self.pick_lane(vehicle.route[vehicle.progression + 1].movement, reservations, source)
 
-    def reserve_lane(self, vehicle, reservations):
-        lane = self.receiving_lane(vehicle, reservations)
+    def reserve_lane(self, vehicle, reservations, source=None):
+        lane = self.receiving_lane(vehicle, reservations, source)
         if lane is not None:
             reservations[lane] += 1
             if self.road_capacity is not None:
@@ -216,6 +244,12 @@ class Vehicle:
     queued_since: int = 0
     entered_at: Fraction | None = None
     arrived_at: Fraction | None = None
+    fork_waits: dict[int, int] = field(default_factory=dict)  # progression on an approach -> ticks held at its fork
+
+    @property
+    def waiting_since(self):
+        """When the car would have reached the stop line had its fork not held it."""
+        return self.queued_since - self.fork_waits.get(self.progression, 0)
 
     @property
     def has_arrived(self):
@@ -231,6 +265,8 @@ class Vehicle:
         if self.progression > len(self.path) or edge is not self.next_edge:
             raise RuntimeError(f"Invalid route transition for {self.id}")
         self.progression += 1
+        if edge.through is not None:
+            self.fork_waits[self.progression] = tick - self.queued_since
         self.queued_since = tick + edge.travel_ticks
 
     @property
@@ -256,6 +292,7 @@ class Intersection:
     inward_edges: tuple[Edge | None, ...]
     outward_edges: tuple[Edge | None, ...]
     signalized: bool = True
+    fork_of: tuple | None = None  # (junction, arm) whose approach widens here
     _phase_ends: tuple[Fraction, ...] = field(init=False, repr=False)
 
     def __post_init__(self):
@@ -266,6 +303,8 @@ class Intersection:
 
 
 class DirectionControl:
+    search_scale = 1
+
     def __init__(self, settings, time_step=Fraction(1), *, geographic=False):
         self.policy = settings["policy"]
         # Old files used the presence of a deadline to select the mode.
@@ -341,24 +380,24 @@ class DirectionControl:
         for direction, edge in enumerate(intersection.inward_edges):
             if edge is None:
                 continue
-            queues = [lane.vehicles for lane in edge.lanes if lane.vehicles
-                      and lane.vehicles[0].route[lane.vehicles[0].progression].movement != LaneProgressDirection.RIGHT]
-            oldest = oldest_waiting(queues, tick)
+            lanes = [lane for lane in edge.lanes if lane.vehicles
+                     and lane.vehicles[0].route[lane.vehicles[0].progression].movement != LaneProgressDirection.RIGHT]
+            oldest = oldest_waiting([lane.vehicles for lane in lanes], tick)
             if self.policy == MAX_PRESSURE_POLICY:
-                options.append(self.max_pressure_priority(intersection, direction, queues, tick, oldest))
+                options.append(self.max_pressure_priority(intersection, direction, lanes, tick, oldest))
             else:
                 rate = 0
                 if self.policy in ("greedy", "dp_greedy"):
-                    count = sum(1 for _ in self.projected_crossings(intersection, direction, queues, tick))
+                    count = sum(1 for _ in self.projected_crossings(intersection, direction, lanes, tick))
                     rate = throughput_rate(count, next_green_tick(tick, len(self.block)) - tick)
                 options.append((-rate, oldest, direction))
         return options
 
-    def projected_crossings(self, intersection, direction, queues, tick):
-        return projected_crossings(self, intersection, direction, queues, tick, FiniteEdge)
+    def projected_crossings(self, intersection, direction, lanes, tick):
+        return projected_crossings(self, intersection, direction, lanes, tick, FiniteEdge)
 
-    def max_pressure_priority(self, intersection, direction, queues, tick, oldest_waiting):
-        return direction_priority(self, intersection, direction, queues, tick, InfiniteEdge, oldest_waiting)
+    def max_pressure_priority(self, intersection, direction, lanes, tick, oldest_waiting):
+        return direction_priority(self, intersection, direction, lanes, tick, InfiniteEdge, oldest_waiting)
 
 
 def storage_pressure(edge):
@@ -389,7 +428,11 @@ def movement_between(incoming, outgoing):
 def segments_for(start, path, destination):
     route = []
     edges = (start, *path, destination)
-    for incoming, outgoing in zip(edges, edges[1:]):
+    for incoming, outgoing in reversed(tuple(zip(edges, edges[1:]))):
+        if incoming.approach is not None:
+            # A through lane is chosen for the turn at the junction beyond its fork.
+            route.append(Segment(incoming.head, incoming.head_slot, route[-1].movement, outgoing.tail_slot))
+            continue
         if incoming.head != outgoing.tail:
             raise ValueError(f"Disconnected edges {incoming.id} and {outgoing.id}")
         source, movement, target = movement_between(incoming, outgoing)
@@ -398,7 +441,7 @@ def segments_for(start, path, destination):
         if not any(movement in lane.movements for lane in incoming.lanes):
             raise ValueError(f"No lane for {movement.name} on {incoming.id}")
         route.append(Segment(incoming.head, source, movement, target))
-    return tuple(route)
+    return tuple(reversed(route))
 
 
 @dataclass(frozen=True)
@@ -497,7 +540,7 @@ class Simulator:
                     if not lane.vehicles:
                         continue
                     vehicle = lane.vehicles[0]
-                    if vehicle.queued_since > self.tick:
+                    if lane.free_at > self.tick or vehicle.queued_since > self.tick:
                         continue
                     segment = vehicle.route[vehicle.progression]
                     movement = segment.movement
@@ -516,7 +559,7 @@ class Simulator:
                             or movement not in lane.movements):
                         raise RuntimeError(f"Lane and path disagree for {vehicle.id}")
                     (right_turns if free_right else candidates).append(
-                        Crossing(lane, target, vehicle, unsignalized=not intersection.signalized))
+                        Crossing(lane, target, vehicle, unsignalized=not intersection.signalized and intersection.fork_of is None))
 
         # Reserve destination space against the start-of-slice queues.
         # A vehicle entering an edge becomes a candidate on the following slice.
@@ -525,13 +568,13 @@ class Simulator:
         occupied_exits = set()
         occupied_unsignalized = set()
         for group, must_yield in ((candidates, False), (right_turns, True)):
-            group.sort(key=lambda move: (move.vehicle.queued_since, move.vehicle.input_order))
+            group.sort(key=lambda move: (move.vehicle.waiting_since, move.vehicle.input_order))
             for move in group:
                 target, vehicle = move.target_edge, move.vehicle
                 if (must_yield and target in occupied_exits) or (move.unsignalized and target.tail in occupied_unsignalized):
                     yielded.append((vehicle.id, target.id))
                     continue
-                lane = target.reserve_lane(vehicle, reservations) if isinstance(target, FiniteEdge) else None
+                lane = target.reserve_lane(vehicle, reservations, move.source_lane) if isinstance(target, FiniteEdge) else None
                 if isinstance(target, FiniteEdge) and lane is None:
                     blocked.append((vehicle.id, target.id))
                     continue
@@ -542,7 +585,7 @@ class Simulator:
                     occupied_exits.add(target)
 
         for move, _ in accepted:
-            move.source_lane.vehicles.popleft()
+            move.source_lane.depart(self.tick)
         moved = []
         for move, lane in accepted:
             vehicle = move.vehicle
@@ -862,7 +905,37 @@ def geographic_travel(distances, settings, direction, time_step):
     return {"travel_ticks": duration, "travel_seconds": tuple(seconds if direction == "forward" else seconds[::-1])}
 
 
+def widen(edge, count, bay, distances, car_meters, time_step):
+    """Split a road at the point where it widens and return the fork between its two parts."""
+    entry = isinstance(edge, InfiniteEdge)
+    meters = sum(distances)
+    stop_lanes, point = edge.lanes, f"{edge.id}:fork"
+    per_lane = car_count(bay, car_meters)
+    for lane in stop_lanes:
+        lane.vehicle_capacity = per_lane if lane.vehicle_capacity is None else min(per_lane, lane.vehicle_capacity)
+    edge.road_shape = edge.shape
+    before, after = (edge.shape, edge.shape) if entry else split_shape(edge.shape, distances, bay)
+    ticks = approach_ticks(edge, bay, meters, time_step, entry=entry)
+    approach = FiniteEdge(f"{edge.id}:approach", point, edge.head, None, stop_lanes, tail_slot=0,
+                          head_slot=edge.head_slot, shape=after, travel_ticks=ticks, through=edge)
+    sources = feeders([lane.movements for lane in stop_lanes], count)
+    through = []
+    for index in range(count):
+        feeds = tuple(lane for lane, source in zip(stop_lanes, sources) if source == index)
+        movements = tuple(sorted({turn for lane in feeds for turn in lane.movements}))
+        capacity = None if entry else car_count(meters - bay, car_meters)
+        through.append(Lane(capacity, movements=movements, feeds=feeds))
+    fork = Intersection(point, (), (), (edge,), (approach,), signalized=False, fork_of=(edge.head, edge.head_slot))
+    edge.lanes, edge.head, edge.head_slot = tuple(through), point, 0
+    edge.shape, edge.travel_ticks, edge.approach = before, edge.travel_ticks - ticks, approach
+    if not entry:  # an entry road has no measured length beyond its approach
+        edge.joined = approach.joined = replace(edge, lanes=(*through, *stop_lanes))
+    return fork
+
+
 def build_geographic_network(geographic, lane_counts, default_counts, edge_overrides, lane_overrides, data, time_step):
+    midblock_counts, turn_bay = midblock_settings(data, as_number)
+    forks = []
     def coordinate(pair):
         lat, lon = (float(value) for value in pair)
         if not (-90 < lat < 90 and -180 <= lon <= 180):
@@ -923,7 +996,12 @@ def build_geographic_network(geographic, lane_counts, default_counts, edge_overr
                 edge = finite[key] = FiniteEdge(key, tail, head, None, lanes, shared_capacity, tail_slot=tail_slot,
                                                head_slot=head_slot, shape=line,
                                                **geographic_travel(distances, road, suffix, time_step))
-            inward[head].append(edge)
+                if widens(edge, midblock_counts.get(key), turn_bay, sum(distances), entry=False):
+                    ordered = distances if suffix == "forward" else distances[::-1]
+                    forks.append(widen(edge, midblock_counts[key], turn_bay, ordered, occupied_length, time_step))
+                    if shared_capacity is not None:
+                        shared_capacity.lanes.extend(edge.lanes)
+            inward[head].append(edge and (edge.approach or edge))
             outward[tail].append(edge)
     for name, port in geographic.get("ports", {}).items():
         node = port["node"]
@@ -936,6 +1014,9 @@ def build_geographic_network(geographic, lane_counts, default_counts, edge_overr
             lanes = edge_lanes((None,) * 4, lane_counts, lane_overrides.get(key))
             source = starts[name] = InfiniteEdge(key, None, node, None, lanes, head_slot=slot, shape=shape[::-1],
                                                 **geographic_travel(distances, port, "backward", time_step))
+            source.entry_storage = len(lanes) * car_count(turn_bay, occupied_length)
+            if widens(source, midblock_counts.get(key), turn_bay, sum(distances), entry=True):
+                forks.append(widen(source, midblock_counts[key], turn_bay, distances[::-1], occupied_length, time_step))
         if port.get("exit", True):
             key = name + ":out"
             lanes = edge_lanes((None,) * 4, lane_counts, lane_overrides[key]) if key in lane_overrides else ()
@@ -943,12 +1024,15 @@ def build_geographic_network(geographic, lane_counts, default_counts, edge_overr
                                                      **geographic_travel(distances, port, "forward", time_step))
         if source is None and sink is None:
             raise ValueError("Geographic ports must allow entry, exit or both")
-        inward[node].append(source)
+        inward[node].append(source and (source.approach or source))
         outward[node].append(sink)
     unknown = (edge_overrides.keys() - finite.keys()) | (
         lane_overrides.keys() - finite.keys() - {edge.id for edge in (*starts.values(), *destinations.values())})
     if unknown:
         raise ValueError(f"Unknown geographic edge IDs: {', '.join(sorted(unknown))}")
+    unknown = midblock_counts.keys() - finite.keys() - {edge.id for edge in starts.values()}
+    if unknown:
+        raise ValueError(f"midblock_lanes: 알 수 없는 도로 {', '.join(sorted(unknown))}")
     if not nodes or any(not inward[node] for node in nodes):
         raise ValueError("Geographic intersections require at least one connected road or port")
     intersections = []
@@ -961,6 +1045,7 @@ def build_geographic_network(geographic, lane_counts, default_counts, edge_overr
             patterns, durations = cycle(settings, size) if settings is not None else default_cycle(size, 12)
         intersections.append(Intersection(node, patterns, durations, tuple(inward[node]), tuple(outward[node]),
                                           signalized=node in signal_nodes))
+    intersections.extend(forks)
     return intersections, finite, starts, destinations
 
 
@@ -983,6 +1068,8 @@ def load_scenario(data):
                           for kind in lanes)
                    for lanes in lane_overrides.values())):
         raise ValueError("edge_lanes must map an edge ID to a nonempty list of lane movements (L, S, R or combinations)")
+    if geographic is None:
+        midblock_settings(data, as_number)
     if geographic is not None:
         intersections, finite, starts, destinations = build_geographic_network(
             geographic, lane_counts, default_counts if "lane_capacity" in data else None,
@@ -1006,6 +1093,12 @@ def load_scenario(data):
             points, connections, road_capacities, lane_counts, default_counts, edge_overrides, lane_overrides,
             default_signals, signal_changes, travel_steps, travel_overrides)
 
+    headway = headway_ticks(as_number(data.get("discharge_seconds", DISCHARGE_SECONDS), "discharge_seconds"), time_step)
+    for intersection in intersections:
+        for edge in intersection.inward_edges:
+            for lane in edge.lanes if edge is not None else ():
+                lane.headway = headway
+
     inputs = []
     ids = set()
     for item in data.get("vehicles", []):
@@ -1021,7 +1114,8 @@ def load_scenario(data):
             raise ValueError(f"{vehicle_id} path must be a list of finite edge IDs")
         try:
             start, destination = starts[item["start"]], destinations[item["destination"]]
-            path = tuple(finite[edge] for edge in raw_path)
+            roads = tuple(finite[edge] for edge in raw_path)
+            path = tuple(part for road in (start, *roads) for part in (road, road.approach) if part is not None)[1:]
         except KeyError as error:
             raise ValueError(f"Vehicle {vehicle_id} refers to unknown edge {error.args[0]}") from error
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
@@ -1032,6 +1126,7 @@ def load_scenario(data):
         control = BucheonControl(settings, time_step, intersections, data.get("bucheon_sites"))
     elif settings is not None and policy not in ADVANCED_POLICIES:
         control = DirectionControl(settings, time_step, geographic=geographic is not None)
+        control.search_scale = search_scale(data)
     sim = Simulator(intersections, inputs, time_step, control, geographic=geographic is not None,
                     pedestrians=data.get("pedestrians", False))
     if policy in ADVANCED_POLICIES:
@@ -1048,6 +1143,7 @@ def route_options(intersections, start):
     visited = {start}
     while pending:
         incoming, path = pending.popleft()
+        incoming = incoming.approach or incoming
         for outgoing in intersections[incoming.head].outward_edges:
             if outgoing is None:
                 continue

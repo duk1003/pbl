@@ -6,10 +6,12 @@ from heapq import nsmallest
 
 if "." in __package__:
     from ..clearance import is_all_red, next_green_tick
+    from ..headway import next_departure
     from ..signals import approach_names
     from ..simulator import FiniteEdge, Pattern
 else:
     from clearance import is_all_red, next_green_tick
+    from headway import next_departure
     from signals import approach_names
     from simulator import FiniteEdge, Pattern
 
@@ -54,23 +56,25 @@ class SignalPrograms:
     def greedy_priority(self, node, pattern, tick):
         end = self.block_end(tick)
         crossings = list(project_phase_crossings(node, pattern, tick, end))
-        oldest = min(((v.queued_since, v.input_order) for v in crossings),
+        oldest = min(((v.waiting_since, v.input_order) for v in crossings),
                      default=(float("inf"), float("inf")))
         return -throughput_rate(len(crossings), end - tick), oldest
 
 
 def project_phase_crossings(node, pattern, tick, end):
     """Estimate discharge from every approach served by a phase."""
-    lanes = [(side, lane.vehicles) for side, edge in enumerate(node.inward_edges) if edge is not None
+    lanes = [(side, lane) for side, edge in enumerate(node.inward_edges) if edge is not None
              for lane in edge.lanes if lane.vehicles and any(pattern.allowed[side][m] for m in lane.movements)]
     cursors = [0] * len(lanes)
+    free = [lane.free_at for _, lane in lanes]
     # Capacity reservations persist across this local estimate; the rollout uses the live movement rules.
     reserved = defaultdict(int)
     for step in range(tick, end):
         if is_all_red(step):
             continue
-        for i, (side, queue) in enumerate(lanes):
-            if cursors[i] == len(queue):
+        for i, (side, lane) in enumerate(lanes):
+            queue = lane.vehicles
+            if cursors[i] == len(queue) or free[i] > step:
                 continue
             vehicle = queue[cursors[i]]
             movement = vehicle.route[vehicle.progression].movement
@@ -80,6 +84,7 @@ def project_phase_crossings(node, pattern, tick, end):
             if isinstance(target, FiniteEdge) and target.reserve_lane(vehicle, reserved) is None:
                 continue
             cursors[i] += 1
+            free[i] = next_departure(free[i], step, lane.headway)
             yield vehicle
 
 
@@ -124,13 +129,13 @@ class Forecast:
     @contextmanager
     def branch(self):
         sim = self.sim
-        queues = tuple(tuple(lane.vehicles) for lane in self.lanes)
+        queues = tuple((tuple(lane.vehicles), lane.free_at) for lane in self.lanes)
         exiting = tuple(sim.exiting)
         arrivals = len(sim.arrivals)
         tick = sim.tick
         control = sim.control
         vehicles = [(v, v.progression, v.queued_since, v.arrived_at)
-                    for queue in (*queues, exiting) for v in queue]
+                    for queue in (*(cars for cars, _ in queues), exiting) for v in queue]
         try:
             yield sim
         finally:
@@ -138,9 +143,10 @@ class Forecast:
             sim.control = control
             del sim.arrivals[arrivals:]
             sim.exiting[:] = exiting
-            for lane, queue in zip(self.lanes, queues):
+            for lane, (queue, free_at) in zip(self.lanes, queues):
                 lane.vehicles.clear()
                 lane.vehicles.extend(queue)
+                lane.free_at = free_at
             for vehicle, progression, queued_since, arrived_at in vehicles:
                 vehicle.progression = progression
                 vehicle.queued_since = queued_since

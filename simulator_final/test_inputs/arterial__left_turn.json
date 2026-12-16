@@ -925,7 +925,7 @@
     "situation": "주차장이나 진입로 주변처럼 좌회전 수요가 많습니다. 차량의 약 80%는 첫째 또는 중간 교차로에서 보호 좌회전이 필요한 경로를 사용합니다.",
     "source": "synthetic",
     "seed": 20261319,
-    "recommended_max_steps": 340,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

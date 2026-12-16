@@ -2247,7 +2247,7 @@
     "situation": "상류 신호에서 풀린 차량 무리를 가정합니다. 20초 간격의 다섯 번의 3초 유입에 동서 차량이 번갈아 몰립니다.",
     "source": "synthetic",
     "seed": 20261418,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

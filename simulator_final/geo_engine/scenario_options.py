@@ -12,3 +12,11 @@ def grid_travel_settings(data):
 
 def grid_travel_ticks(extra_steps):
     return 1 + extra_steps if extra_steps else 0
+
+
+def search_scale(data):
+    """How many times the default search limits an exact DP may use."""
+    scale = data.get("dp_search_scale", 1)
+    if type(scale) is not int or not 1 <= scale <= 100:
+        raise ValueError("정확한 DP의 탐색 한도 배수는 1~100의 정수로 입력하세요.")
+    return scale

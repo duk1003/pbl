@@ -243,3 +243,25 @@ test('cars turning into a nearly empty road together are all drawn, and only a f
   assert.equal(visible + hidden[0], 60);
   assert.ok(visible >= 35 && visible <= 41);
 });
+
+test('a road widens by splitting its shared lanes', () => {
+  const h = harness({...base});
+  const offsets = h.run(`(() => {
+    const layout = {pitch: 10, widening: {road: {lanes: 2, feeders: [0, 0, 1, 1], taper: 100, full: 120}}};
+    return [0, 1, 2, 3].map(lane => [50, 110, 150].map(distance => realLaneOffset(layout, 'road', lane, distance)));
+  })()`);
+  assert.deepEqual(JSON.parse(JSON.stringify(offsets)), [[5, 5, 5], [5, 10, 15], [15, 20, 25], [15, 25, 35]]);
+});
+
+test('lane discharge interval defaults to two seconds and is stored in the scenario', () => {
+  const h = harness({...base});
+  h.run('syncSettings(readScenario())');
+  assert.equal(h.element('discharge-seconds').value, 2);
+  Object.assign(h.element('discharge-seconds'), {value: 1.5, validity: {valid: true}});
+  h.element('discharge-seconds').onchange();
+  assert.equal(JSON.parse(h.element('scenario').value).discharge_seconds, 1.5);
+  assert.equal(h.element('dp-search-scale').value, 1);
+  Object.assign(h.element('dp-search-scale'), {value: 10, validity: {valid: true}});
+  h.element('dp-search-scale').onchange();
+  assert.equal(JSON.parse(h.element('scenario').value).dp_search_scale, 10);
+});

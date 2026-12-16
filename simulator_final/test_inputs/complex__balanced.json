@@ -1299,7 +1299,7 @@
     "situation": "낮 시간의 배경 교통을 가정합니다. 동서 양방향, 남북 통과, 좌회전, 합류 수요가 2분 동안 비슷한 빈도로 발생합니다.",
     "source": "synthetic",
     "seed": 20261415,
-    "recommended_max_steps": 320,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

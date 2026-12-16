@@ -25,7 +25,8 @@ if __package__:
     from .geo_engine.pedestrians import PedestrianCrossings
     from .geo_engine.evaluation import Evaluation
     from .geo_engine.clearance import count_all_red, green_index, is_all_red, next_green_tick
-    from .geo_engine.scenario_options import grid_travel_settings, grid_travel_ticks
+    from .geo_engine.headway import DISCHARGE_SECONDS, headway_ticks, next_departure
+    from .geo_engine.scenario_options import grid_travel_settings, grid_travel_ticks, search_scale
 else:
     from geo_engine.algorithms.fifo import oldest_waiting
     from geo_engine.algorithms.greedy import grid_throughput, throughput_rate
@@ -34,7 +35,8 @@ else:
     from geo_engine.pedestrians import PedestrianCrossings
     from geo_engine.evaluation import Evaluation
     from geo_engine.clearance import count_all_red, green_index, is_all_red, next_green_tick
-    from geo_engine.scenario_options import grid_travel_settings, grid_travel_ticks
+    from geo_engine.headway import DISCHARGE_SECONDS, headway_ticks, next_departure
+    from geo_engine.scenario_options import grid_travel_settings, grid_travel_ticks, search_scale
 
 
 class LaneProgressDirection(IntEnum):
@@ -89,6 +91,12 @@ class Lane:
     vehicle_capacity: Fraction | None
     vehicles: deque[Vehicle] = field(default_factory=deque)
     movements: tuple[int, ...] = ()
+    headway: Fraction | int = 1
+    free_at: Fraction | int = 0
+
+    def depart(self, tick):
+        self.free_at = next_departure(self.free_at, tick, self.headway)
+        return self.vehicles.popleft()
 
     def is_full(self, reserved=0):
         return (self.vehicle_capacity is not None
@@ -191,6 +199,10 @@ class Vehicle:
         return len(self.route) + sum(max(0, edge.travel_ticks - 1) for edge in self.path)
 
     @property
+    def waiting_since(self):
+        return self.queued_since
+
+    @property
     def has_arrived(self):
         return self.arrived_at is not None
 
@@ -230,6 +242,8 @@ class Intersection:
 
 
 class DirectionControl:
+    search_scale = 1
+
     def __init__(self, settings):
         self.policy = settings["policy"]
         # Old files used the presence of a deadline to select the mode.
@@ -272,20 +286,20 @@ class DirectionControl:
         for phase, pattern in enumerate(self.patterns):
             # A blocked head must not keep winning FIFO's age comparison and
             # hold every other approach at red indefinitely.
-            queues = [(direction, lane.vehicles)
+            lanes = [(direction, lane)
                       for direction, edge in enumerate(intersection.inward_edges)
                       for lane in edge.lanes if lane.vehicles
                       and (not edge.travel_ticks or lane.vehicles[0].queued_since <= tick) and pattern.allows(
                           direction, lane.vehicles[0].route[lane.vehicles[0].progression].movement)
                       and lane.vehicles[0].next_edge.may_put(lane.vehicles[0])]
-            oldest = oldest_waiting(queue for _, queue in queues)
+            oldest = oldest_waiting(lane.vehicles for _, lane in lanes)
             score = 0
             if self.policy == "max_pressure":
-                score = grid_pressure(queues, FiniteEdge)
+                score = grid_pressure([(direction, lane.vehicles) for direction, lane in lanes], FiniteEdge)
             if self.policy in ("greedy", "dp_greedy"):
                 duration = self.durations[phase]
                 end = next_green_tick(tick, duration)
-                score = throughput_rate(grid_throughput(queues, pattern, tick, end, FiniteEdge), end - tick)
+                score = throughput_rate(grid_throughput(lanes, pattern, tick, end, FiniteEdge), end - tick)
             options.append((-score, oldest, phase))
         return min(options)[2]
 
@@ -414,7 +428,7 @@ class Simulator:
                     if not lane.vehicles:
                         continue
                     vehicle = lane.vehicles[0]
-                    if incoming.travel_ticks and vehicle.queued_since > self.tick:
+                    if lane.free_at > self.tick or incoming.travel_ticks and vehicle.queued_since > self.tick:
                         continue
                     segment = vehicle.route[vehicle.progression]
                     movement = segment.movement
@@ -455,7 +469,7 @@ class Simulator:
                     occupied_exits.add(target)
 
         for move, _ in accepted:
-            move.source_lane.vehicles.popleft()
+            move.source_lane.depart(self.tick)
         moved = []
         arrived = []
         for move, lane in accepted:
@@ -659,6 +673,12 @@ def load_scenario(data):
         rows, cols, points, lane_counts, default_counts, edge_overrides, default_signals, signal_changes,
         travel_steps, travel_overrides)
 
+    headway = headway_ticks(as_number(data.get("discharge_seconds", DISCHARGE_SECONDS), "discharge_seconds"), time_step)
+    for intersection in intersections:
+        for edge in intersection.inward_edges:
+            for lane in edge.lanes if edge is not None else ():
+                lane.headway = headway
+
     inputs = []
     ids = set()
     for item in data["vehicles"]:
@@ -679,6 +699,8 @@ def load_scenario(data):
             raise ValueError(f"Vehicle {vehicle_id} refers to unknown edge {error.args[0]}") from error
         inputs.append(VehicleInput(vehicle_id, start, destination, path, time))
     control = DirectionControl(data["control"]) if "control" in data else None
+    if control is not None:
+        control.search_scale = search_scale(data)
     return Simulator(intersections, inputs, time_step, control, pedestrians=data.get("pedestrians", False))
 
 

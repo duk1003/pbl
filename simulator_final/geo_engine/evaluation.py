@@ -21,16 +21,19 @@ class Evaluation:
         self.vehicles = {v.id: v for _, v in simulator.pending}
         self.vehicle_count = len(self.vehicles)
         self.time_step = simulator.time_step
-        self.points = {node.point: i for i, node in enumerate(simulator.intersections)}
-        self.approaches = [(node.point, side) for node in simulator.intersections
+        junctions = [node for node in simulator.intersections if getattr(node, "fork_of", None) is None]
+        self.points = {node.point: i for i, node in enumerate(junctions)}
+        self.approaches = [(node.point, side) for node in junctions
                            for side, edge in enumerate(node.inward_edges) if edge is not None]
         indices = {approach: i for i, approach in enumerate(self.approaches)}
-        self.lanes = [(indices[node.point, side], lane) for node in simulator.intersections
+        # Cars waiting where a road widens belong to the approach they are queueing for.
+        self.lanes = [(indices[getattr(node, "fork_of", None) or (node.point, side)], lane) for node in simulator.intersections
                       for side, edge in enumerate(node.inward_edges) if edge is not None for lane in edge.lanes]
         demand = [0] * len(self.approaches)
         for vehicle in self.vehicles.values():
             for segment in vehicle.route:
-                demand[indices[segment.intersection, segment.source]] += 1
+                if segment.intersection in self.points:
+                    demand[indices[segment.intersection, segment.source]] += 1
         self.demand = tuple(demand)
         last_release = max((ceil(t / self.time_step) for t, _ in simulator.pending), default=0)
         longest_route = max((v.free_travel_ticks if simulator.geographic else v.grid_free_travel_ticks
@@ -61,7 +64,8 @@ class Evaluation:
             for vehicle_id in moved:
                 vehicle = self.vehicles[vehicle_id]
                 point = vehicle.route[vehicle.progression - 1].intersection
-                counts[self.points[point]] += 1
+                if point in self.points:
+                    counts[self.points[point]] += 1
             crossings = tuple(counts)
         return Measures(tuple(waits), frozenset(stopped), measures.stops + len(stopped - measures.stopped),
                         approach_waits, totals, peaks, crossings)

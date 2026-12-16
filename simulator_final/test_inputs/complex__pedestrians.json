@@ -1522,7 +1522,7 @@
     "situation": "학교 주변 하교 시간대를 가정합니다. 남북 통과와 좌회전 차량이 늘고, 양보에 따른 용량 변화를 볼 수 있도록 시뮬레이터의 가상 보행자를 켭니다.",
     "source": "synthetic",
     "seed": 20261420,
-    "recommended_max_steps": 360,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

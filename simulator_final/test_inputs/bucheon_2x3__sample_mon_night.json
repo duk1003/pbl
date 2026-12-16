@@ -774,7 +774,7 @@
     "situation": "월요일 야간 합성 입력의 처음 120초입니다. 밤 시간 수요의 실제 자료 기반 경로 비중을 비교합니다.",
     "source": "multi_traffic_simulator/bucheon/cases/mon_night.csv",
     "bucheon_start_time": "22:00",
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
     "vehicles": 80,
     "last_spawn_s": 118

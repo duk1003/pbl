@@ -14,8 +14,8 @@ def direction_priority(control, intersection, direction, queues, tick, infinite_
         difference = upstream - downstream_pressures[target]
         score += difference if control.starvation_steps is None else max(0.0, difference)
         count += 1
-        if control.starvation_steps is not None and tick - vehicle.queued_since >= control.starvation_steps:
-            oldest_overdue = min(oldest_overdue, (vehicle.queued_since, vehicle.input_order))
+        if control.starvation_steps is not None and tick - vehicle.waiting_since >= control.starvation_steps:
+            oldest_overdue = min(oldest_overdue, (vehicle.waiting_since, vehicle.input_order))
     if control.starvation_steps is None:
         rotation = tick // len(control.block)
         tie_break = (direction - rotation) % len(intersection.inward_edges)
@@ -25,7 +25,10 @@ def direction_priority(control, intersection, direction, queues, tick, infinite_
 
 
 def storage_pressure(edge, infinite_edge_type):
+    edge = edge.whole_road
     occupancy = sum(len(lane.vehicles) for lane in edge.lanes)
+    if edge.entry_storage:
+        return min(1.0, occupancy / edge.entry_storage)
     if isinstance(edge, infinite_edge_type):
         # Map an unbounded entry queue to [0, 1). Exit edges have no queue.
         return occupancy / (occupancy + 1)

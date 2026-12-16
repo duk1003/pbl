@@ -1385,7 +1385,7 @@
     "situation": "시차를 둔 교대 피크입니다. 처음 45초는 동쪽, 다음 45초는 서쪽, 마지막 45초는 남북 방향이 우세합니다.",
     "source": "synthetic",
     "seed": 20261317,
-    "recommended_max_steps": 420,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

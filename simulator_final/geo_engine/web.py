@@ -74,45 +74,63 @@ def simulate_for_web(scenario, max_steps, progress=None):
         progress(None, "교차로와 차로를 구성하고 있습니다.")
     sim = load_scenario(scenario)
     geographic = "geographic" in scenario
+    junctions = [node for node in sim.intersections if node.fork_of is None]
+    forks = [node for node in sim.intersections if node.fork_of is not None]
     nodes = {
         point_id(intersection.point): display_patterns(
             sim.control.patterns_at(intersection) if sim.control and intersection.signalized else intersection.patterns,
             len(intersection.inward_edges), intersection.signalized)
-        for intersection in sim.intersections
+        for intersection in junctions
     }
     ports = {}
     explicit_ports = {}
     arms = {}
     approach_lanes = {}
     roads = []
-    first_edge = next((edge for node in sim.intersections for edge in node.inward_edges if edge is not None), None)
+    first_edge = next((edge for node in junctions for edge in node.inward_edges if edge is not None), None)
     lane_kinds = [lane.movements for lane in first_edge.lanes] if first_edge else []
     geo_arms, geo_edges, geo_travel, geo_incoming, geo_lane_counts = {}, {}, {}, {}, {}
-    geo_storage = {}
+    geo_storage, geo_midblock = {}, {}
     entries, exits = [], []
-    for intersection in sim.intersections:
+
+    def road_of(edge):
+        # The page shows a road that widens as one road, under the through part's ID.
+        return edge.through or edge
+
+    for intersection in junctions:
         point = point_id(intersection.point)
         arms[point] = [None] * 4
         approach_lanes[point] = [[lane.movements for lane in edge.lanes] if edge else []
                                  for edge in intersection.inward_edges]
         if geographic:
             geo_arms[point] = []
-            geo_incoming[point] = [edge.id if edge else None for edge in intersection.inward_edges]
+            geo_incoming[point] = [road_of(edge).id if edge else None for edge in intersection.inward_edges]
             for slot, (incoming, outgoing) in enumerate(zip(intersection.inward_edges, intersection.outward_edges)):
-                line = outgoing.shape if outgoing else incoming.shape[::-1]
+                whole = road_of(outgoing or incoming)
+                line = (whole.road_shape or whole.shape)[::1 if outgoing else -1]
                 geo_arms[point].append(line)
                 for edge, names in ((incoming, entries), (outgoing, exits)):
                     if edge is not None:
-                        geo_edges[edge.id] = edge.shape
+                        edge = road_of(edge)
+                        stop_lanes = (edge.approach or edge).lanes
+                        geo_edges[edge.id] = edge.road_shape or edge.shape
                         geo_travel[edge.id] = edge.travel_seconds
-                        geo_lane_counts[edge.id] = max(1, len(edge.lanes))
+                        geo_lane_counts[edge.id] = max(1, len(stop_lanes))
+                        if edge.approach is not None:
+                            geo_midblock[edge.id] = {
+                                "lanes": len(edge.lanes),
+                                "feeders": [next(i for i, through in enumerate(edge.lanes) if lane in through.feeds)
+                                            for lane in stop_lanes],
+                                "bay_cars": ceil(max(lane.vehicle_capacity for lane in stop_lanes)),
+                                "through_seconds": float(edge.travel_ticks * sim.time_step),
+                                "approach_seconds": float(edge.approach.travel_ticks * sim.time_step)}
                     if isinstance(edge, InfiniteEdge):
                         name = edge.id.rsplit(":", 1)[0]
                         names.append(name)
                         ports[name] = (point, slot)
-                if isinstance(incoming, FiniteEdge):
-                    name, direction = incoming.id.rsplit(":", 1)
-                    geo_storage.setdefault(name, {})[direction] = incoming
+                if incoming is not None and isinstance(road_of(incoming), FiniteEdge):
+                    name, direction = road_of(incoming).id.rsplit(":", 1)
+                    geo_storage.setdefault(name, {})[direction] = road_of(incoming)
             continue
         for direction, edge in enumerate(intersection.outward_edges):
             if isinstance(edge, InfiniteEdge):
@@ -136,24 +154,26 @@ def simulate_for_web(scenario, max_steps, progress=None):
         cols = 1 + max(intersection.point[1] for intersection in sim.intersections)
     else:
         rows, cols = scenario["rows"], scenario["cols"]
+
     storage_limits = {}
     for name, directions in geo_storage.items():
-        limits = {direction: sum(ceil(lane.vehicle_capacity) for lane in edge.lanes)
+        limits = {direction: sum(ceil(lane.vehicle_capacity) for lane in edge.whole_road.lanes)
                   for direction, edge in directions.items()}
         shared = next(iter(directions.values())).road_capacity
         total = sum(limits.values())
         storage_limits[name] = {"directions": limits, "total": min(total, shared.limit) if shared else total}
     frames = []
+    fork_edges = {node.outward_edges[0].id: node.inward_edges[0].id for node in forks}
 
     def record(event):
         queues, transit = [], []
         tick = sim.tick - 1
 
         def travel(vehicle, edge, lane=0):
-            departed = vehicle.queued_since - edge.travel_ticks
-            transit.append((vehicle.id, edge.id, float(departed * sim.time_step), lane))
+            departed = vehicle.queued_since - edge.travel_ticks - (edge.through.travel_ticks if edge.through else 0)
+            transit.append((vehicle.id, road_of(edge).id, float(departed * sim.time_step), lane))
 
-        for intersection in sim.intersections:
+        for intersection in junctions:
             point = point_id(intersection.point)
             for direction, edge in enumerate(intersection.inward_edges):
                 if edge is None:
@@ -170,10 +190,27 @@ def simulate_for_web(scenario, max_steps, progress=None):
         if geographic:
             for vehicle in sim.exiting:
                 travel(vehicle, vehicle.destination)
+        # Cars still on the through lanes, front first, with the time they entered (None once they wait).
+        through, forked = [], []
+        for node in forks:
+            edge = node.inward_edges[0]
+            for index, lane in enumerate(edge.lanes):
+                if lane.vehicles:
+                    through.append((edge.id, index, [
+                        (vehicle.id, float((vehicle.queued_since - edge.travel_ticks) * sim.time_step)
+                         if vehicle.queued_since > tick else None) for vehicle in lane.vehicles]))
+        moved = []
+        for vehicle, edge_id in event["moved"]:
+            (forked if edge_id in fork_edges else moved).append((vehicle, edge_id))
+        if forks:
+            event = {**event, "moved": moved, "through": through,
+                     "forked": [(vehicle, fork_edges[edge_id]) for vehicle, edge_id in forked],
+                     "blocked": [entry for entry in event["blocked"] if entry[1] not in fork_edges],
+                     "phases": {point: phase for point, phase in event["phases"].items() if point in nodes}}
         storage = {}
         full_roads = []
         for name, directions in geo_storage.items():
-            occupancy = {direction: sum(len(lane.vehicles) for lane in edge.lanes)
+            occupancy = {direction: sum(len(lane.vehicles) for lane in edge.whole_road.lanes)
                          for direction, edge in directions.items()}
             storage[name] = occupancy
             limits = storage_limits[name]
@@ -193,7 +230,8 @@ def simulate_for_web(scenario, max_steps, progress=None):
     return {"rows": rows, "cols": cols, "patterns": nodes, "roads": roads, "explicit_ports": explicit_ports,
             "ports": ports, "arms": arms, "lane_kinds": lane_kinds, "approach_lanes": approach_lanes,
             **({"geometry": {"arms": geo_arms, "edges": geo_edges, "travel_seconds": geo_travel,
-                             "incoming_edges": geo_incoming, "edge_lane_counts": geo_lane_counts},
+                             "incoming_edges": geo_incoming, "edge_lane_counts": geo_lane_counts,
+                             "midblock": geo_midblock},
                 "time_step_seconds": float(sim.time_step), "entry_ports": entries, "exit_ports": exits,
                 "road_capacities": storage_limits}
                if geographic else {}),

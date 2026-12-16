@@ -4181,7 +4181,7 @@
     "situation": "6개 교통 흐름에서 90초 동안 매우 많은 차량이 동시에 유입됩니다. 연결로 두 곳의 직진 저장 용량을 1대로 줄여 포화, 잔류 차량, 교착 여부를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261323,
-    "recommended_max_steps": 600,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

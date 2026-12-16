@@ -108,6 +108,14 @@
             </div>
             <label for="step-seconds">1 step 시간 (초)</label>
             <input id="step-seconds" type="number" min="0.1" step="0.1" value="1">
+            <label for="discharge-seconds">차로당 통과 간격 (초)</label>
+            <input id="discharge-seconds" type="number" min="0.1" max="60" step="0.1" value="2">
+            <p class="help">녹색일 때 한 차로에서 앞차와 뒤차가 나가는 간격입니다. 2초면 차로당 시간당 1,800대이며, 1 step 시간보다 짧게 적용되지는 않습니다.</p>
+            <div id="turn-bay-settings" hidden>
+              <label for="turn-bay">넓어지는 구간 길이 (m)</label>
+              <input id="turn-bay" type="number" min="6" max="1000" step="1" value="60">
+              <p class="help">정지선 앞에서 차로가 늘어나는 구간입니다. 그 뒤에서는 여러 방향이 한 차로를 함께 쓰며, 자기 방향 차로가 차면 뒤차까지 막힙니다.</p>
+            </div>
             <label id="travel-steps-label" for="travel-steps">격자 연결도로 주행시간 (추가 step)</label>
             <input id="travel-steps" type="number" min="0" max="10000" value="0">
             <div id="grid-capacity" class="road-capacity-setting">
@@ -154,6 +162,9 @@
             <label id="dp-deadline-label" hidden>정확한 DP 마감 (step)
               <input id="dp-deadline" type="number" min="1" max="10000" placeholder="실행 한도 사용">
             </label>
+            <label for="dp-search-scale">정확한 DP 탐색 한도 (배)</label>
+            <input id="dp-search-scale" type="number" min="1" max="100" step="1" value="1">
+            <p class="help">정확한 DP가 “탐색 한도 초과”로 멈추면 늘리세요. 계산 시간과 메모리도 그만큼 늘어납니다. 알고리즘 비교에도 적용합니다.</p>
             <label><input id="pedestrians" type="checkbox" aria-describedby="pedestrian-help"> 보행자 고려</label>
             <p id="pedestrian-help" class="help">예제 보행자가 횡단하는 동안 차량이 양보합니다.</p>
             <div id="pattern-settings">

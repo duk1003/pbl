@@ -45,12 +45,12 @@ def webster_programs(sim, green_steps, design_seconds, max_cycle_seconds):
         for direction in directions:
             lanes = node.inward_edges[direction].lanes
             left, straight = (movements[node.point, direction, movement] for movement in (0, 1))
-            # Each eligible lane can serve at most one vehicle per simulation tick.
+            # Each eligible lane can serve at most one vehicle per discharge headway.
             critical = max(left / max(1, sum(0 in lane.movements for lane in lanes)),
                            straight / max(1, sum(1 in lane.movements for lane in lanes)),
                            (left + straight) / max(1, sum(bool({0, 1}.intersection(lane.movements))
                                                           for lane in lanes)))
-            ratios.append(critical * step_seconds / design_seconds)
+            ratios.append(critical * float(lanes[0].headway) * step_seconds / design_seconds)
 
         minimum_green = len(directions) * green_steps
         minimum = next_green_tick(0, minimum_green)

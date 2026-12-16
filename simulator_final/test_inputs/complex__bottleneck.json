@@ -3538,7 +3538,7 @@
     "situation": "공사로 하류 연결로 한 곳의 직진 차로 저장 용량이 1대로 줄어든 경우입니다. 동쪽으로 향하는 간선과 합류 차량을 집중시켜 상류 대기열 전파를 관찰합니다.",
     "source": "synthetic",
     "seed": 20261421,
-    "recommended_max_steps": 480,
+    "recommended_max_steps": 1000,
     "windows": [
       {
         "start_s": 0,

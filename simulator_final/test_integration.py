@@ -1,11 +1,15 @@
 import json
 import threading
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from serve import ALL_POLICIES, Handler, ROOT, Server, compare_for_web, simulate_for_web
+from geo_engine.midblock import feeders
+from geo_engine.simulator import Pattern, storage_pressure
+from serve import (ALL_POLICIES, Handler, ROOT, Server, compare_for_web, current, load_scenario, simulate_for_web,
+                   uses_current_engine)
 from geo_engine.algorithms import mpc
 
 
@@ -50,6 +54,209 @@ class FinalSimulatorTests(unittest.TestCase):
                 result = simulate_for_web({**scenario, "control": control}, 20)
                 self.assertEqual(result["summary"]["arrival_times"]["trip"], 6)
                 self.assertEqual(result["summary"]["mean_delay"], 0)
+
+    def test_lane_headway_spaces_departures_in_both_engines(self):
+        base = {"rows": 1, "cols": 1, "vehicles": [
+            {"id": str(i), "start": "W0", "destination": "E0", "path": [], "spawn_time": 0} for i in range(4)]}
+        signals = {"patterns": [[[True] * 3 for _ in range(4)]], "durations": [1]}
+        # Steps 3, 7 and 11 are all red; a car held there leaves at the next green step.
+        for seconds, expected in ((1, [0, 1, 2, 4]), (1.5, [0, 2, 4, 6]), (2, [0, 2, 4, 6]), (None, [0, 2, 4, 6]),
+                                  (3, [0, 4, 8, 12])):
+            scenario = {**base, "signals": signals, **({} if seconds is None else {"discharge_seconds": seconds})}
+            for engine in ({}, {"edge_lanes": {"W0:in": ["S"]}}):
+                with self.subTest(seconds=seconds, engine=engine):
+                    result = simulate_for_web({**scenario, **engine}, 20)
+                    self.assertEqual(sorted(result["summary"]["arrival_times"].values()), expected)
+        for seconds in (0, -1, 61, "2"):
+            with self.subTest(seconds=seconds), self.assertRaises(ValueError):
+                simulate_for_web({**base, "signals": signals, "discharge_seconds": seconds}, 1)
+
+    def test_planning_restores_the_headway_of_every_lane(self):
+        scenario = self.scenario("bucheon_2x3__balanced")
+        for control in ({"policy": "mpc_greedy"}, {"policy": "dp_approx", "durations": [2] * 4},
+                        {"policy": "dp_approx", "pattern": "combined_only", "first": 3}):
+            with self.subTest(control=control):
+                entry = {**scenario, "control": control}
+                sim = (current.load_scenario if uses_current_engine(entry) else load_scenario)(entry)
+                lanes = [lane for node in sim.intersections for edge in node.inward_edges for lane in edge.lanes]
+                last = {}
+                for tick in range(60):
+                    queued = {lane: lane.vehicles[0] for lane in lanes if lane.vehicles}
+                    sim.step()
+                    for lane, head in queued.items():
+                        if head not in lane.vehicles:
+                            self.assertGreaterEqual(tick - last.get(lane, -2), 2)
+                            last[lane] = tick
+                            self.assertEqual(lane.free_at, tick + 2)
+                self.assertTrue(last)
+
+    def narrow_scenario(self, vehicles, lanes=("L", "S", "S", "R"), **extra):
+        """One junction with a 400 m western road that has two lanes until it widens."""
+        with (ROOT / "map_road_importer/extracted/bucheon_map.json").open(encoding="utf-8") as source:
+            scenario = json.load(source)
+        scenario.pop("demand_presets")
+        scenario["edge_lanes"]["A-B:forward"] = list(lanes)
+        scenario["midblock_lanes"] = {"A-B:forward": 2}
+        ends = {"L": ("B.N", []), "S": ("C.E", ["B-C:forward"]), "R": ("E.S", ["B-E:forward"])}
+        scenario["vehicles"] = [
+            {"id": f"{turn}{i}", "start": "A.W", "destination": ends[turn][0],
+             "path": ["A-B:forward", *ends[turn][1]], "spawn_time": i} for i, turn in enumerate(vehicles)]
+        return {**scenario, **extra}
+
+    def test_shared_lanes_split_into_straight_and_right(self):
+        self.assertEqual(feeders([(0,), (1,), (1,), (2,)], 2), (0, 0, 1, 1))
+        self.assertEqual(feeders([(0,), (1,), (2,)], 2), (0, 1, 1))
+        self.assertEqual(feeders([(0,), (1,), (1, 2)], 2), (0, 0, 1))
+        self.assertEqual(feeders([(0,), *[(1,)] * 5, (2,)], 5), (0, 0, 1, 2, 3, 4, 4))
+
+    def approach_of(self, sim, road="A-B:forward"):
+        return next(edge.approach for node in sim.intersections for edge in node.inward_edges
+                    if edge is not None and edge.id == road)
+
+    def test_a_full_approach_lane_holds_later_cars_for_other_turns(self):
+        # Straight cars wait at a red light; a right turn that entered last can always go once it gets through.
+        for waiting, passes in ((10, True), (11, False)):
+            with self.subTest(waiting=waiting):
+                sim = current.load_scenario(self.narrow_scenario("S" * waiting + "R", lanes=("L", "S", "R")))
+                approach = self.approach_of(sim)
+                left, straight, right = approach.lanes
+                self.assertEqual([lane.vehicle_capacity for lane in approach.lanes], [10] * 3)
+                through = approach.through.lanes[1]
+                self.assertEqual(through.feeds, (straight, right))
+                vehicles = sorted((v for _, v in sim.pending), key=lambda v: v.input_order)
+                sim.pending.clear()
+                for vehicle in vehicles:  # place the whole queue on the shared lane
+                    vehicle.progression = vehicle.path.index(approach.through) + 1
+                    vehicle.queued_since = 0
+                    through.vehicles.append(vehicle)
+                sim.control = SimpleNamespace(
+                    policy="greedy", patterns_at=lambda node: (Pattern(((False,) * 3,) * 4),),
+                    phase_at=lambda node, tick, choices=None: 0)
+                for _ in range(80):
+                    sim.step()
+                self.assertEqual(len(straight.vehicles), 10)
+                self.assertEqual(not through.vehicles, passes)
+                self.assertEqual(vehicles[-1] in right.vehicles, passes)
+
+    def test_a_shared_lane_releases_one_car_per_headway(self):
+        sim = current.load_scenario(self.narrow_scenario("SRSRSRSR", lanes=("L", "S", "R")))
+        through = self.approach_of(sim).through.lanes[1]
+        released = []
+        for tick in range(400):
+            head = through.vehicles[0] if through.vehicles else None
+            sim.step()
+            if head is not None and head not in through.vehicles:
+                released.append(tick)
+        self.assertEqual(len(released), 8)
+        self.assertTrue(all(b - a >= 2 for a, b in zip(released, released[1:])))
+
+    def test_cars_choose_a_through_lane_by_the_whole_line_ahead(self):
+        sim = current.load_scenario(self.narrow_scenario("SSSS"))
+        approach = self.approach_of(sim)
+        _, beside_left, beside_right, _ = approach.lanes
+        waiting = [vehicle for _, vehicle in sim.pending]
+        beside_left.vehicles.extend(waiting[:2])
+        self.assertIs(approach.through.pick_lane(1, {}), approach.through.lanes[1])
+        beside_right.vehicles.extend(waiting[:3])
+        self.assertIs(approach.through.pick_lane(1, {}), approach.through.lanes[0])
+
+    def test_waiting_time_includes_the_hold_at_the_fork(self):
+        sim = current.load_scenario(self.narrow_scenario("S"))
+        approach, vehicle = self.approach_of(sim), sim.pending[0][1]
+        vehicle.progression = vehicle.path.index(approach)
+        vehicle.queued_since = 100  # reached the fork at 100 and passed it 30 ticks later
+        vehicle.advance_to(approach, 130)
+        self.assertEqual(vehicle.queued_since, 130 + approach.travel_ticks)
+        self.assertEqual(vehicle.waiting_since, 100 + approach.travel_ticks)
+        vehicle.advance_to(vehicle.next_edge, 200)
+        self.assertEqual(vehicle.waiting_since, vehicle.queued_since)
+
+    def test_max_pressure_measures_a_split_road_from_junction_to_junction(self):
+        sim = current.load_scenario(self.narrow_scenario("SSSS"))
+        approach, waiting = self.approach_of(sim), [vehicle for _, vehicle in sim.pending]
+        approach.lanes[1].vehicles.extend(waiting[:1])
+        approach.through.lanes[0].vehicles.extend(waiting[1:])
+        for part in (approach, approach.through):
+            self.assertEqual(storage_pressure(part), 4 / (2 * 71 + 4 * 10))
+        with (ROOT / "map_road_importer/extracted/bucheon_map.json").open(encoding="utf-8") as source:
+            bucheon = current.load_scenario(json.load(source))
+        # Entry roads count the cars that fit in the last 60 m, whether the road widens there or not.
+        plain = next(edge for node in bucheon.intersections for edge in node.inward_edges
+                     if edge is not None and edge.id == "F.E:in")
+        for entry in (self.approach_of(bucheon, "A.N:in"), plain):
+            self.assertEqual(storage_pressure(entry), 0)
+            entry.lanes[0].vehicles.append(waiting[0])
+            self.assertEqual(storage_pressure(entry), 1 / (10 * len(entry.lanes)))
+        plain.lanes[0].vehicles.extend(waiting * 50)
+        self.assertEqual(storage_pressure(plain), 1)
+
+    def test_a_split_road_keeps_its_length_and_travel_time(self):
+        wide = self.narrow_scenario("S")
+        narrow = current.load_scenario(wide)
+        full = current.load_scenario({key: value for key, value in wide.items() if key != "midblock_lanes"})
+        approach = self.approach_of(narrow)
+        road = next(edge for node in full.intersections for edge in node.outward_edges if edge.id == "A-B:forward")
+        self.assertEqual(approach.travel_ticks + approach.through.travel_ticks, road.travel_ticks)
+        self.assertEqual([lane.vehicle_capacity for lane in approach.through.lanes], [71, 71])
+        self.assertEqual(approach.through.shape[-1], approach.shape[0])
+        self.assertEqual((approach.through.shape[0], approach.shape[-1]), (road.shape[0], road.shape[-1]))
+        times = [sim.run(400)["mean_delay"] for sim in (narrow, full)]
+        self.assertEqual(*times)
+        # A widened part as long as the road leaves nothing to split.
+        long = current.load_scenario({**wide, "turn_bay_m": 1000})
+        self.assertFalse(any(node.fork_of for node in long.intersections))
+
+    def test_every_policy_finishes_on_widening_roads(self):
+        for policy in ("bucheon_tod", "round_robin", "fifo", "greedy", "max_pressure", "webster", "mpc_greedy",
+                       "dp_approx", "dp_greedy"):
+            with self.subTest(policy=policy):
+                scenario = {**self.narrow_scenario("SSRLSR" * 5), "turn_bay_m": 6}
+                result = compare_for_web(scenario, 3000, policies=[policy])[policy]
+                self.assertTrue(result["complete"])
+                self.assertEqual(set(result["evaluation"]["throughput_by_intersection"]), set("ABCDEF"))
+
+    def test_page_data_shows_a_split_road_as_one(self):
+        result = simulate_for_web(self.narrow_scenario("SSRLSR" * 3), 2000)
+        self.assertEqual(set(result["patterns"]), set("ABCDEF"))
+        self.assertEqual(result["geometry"]["midblock"]["A-B:forward"]["feeders"], [0, 0, 1, 1])
+        self.assertEqual(result["geometry"]["edge_lane_counts"]["A-B:forward"], 4)
+        text = json.dumps(result)
+        self.assertNotIn(":approach", text)
+        self.assertNotIn(":fork", text)
+        for frame in result["frames"]:
+            shown = [v for *_, cars in frame["queues"] for v in cars] + [entry[0] for entry in frame["transit"]]
+            shown += [v for *_, cars in frame["through"] for v, _ in cars]
+            self.assertEqual(len(shown), len(set(shown)))
+
+    def test_route_search_crosses_split_roads(self):
+        with (ROOT / "map_road_importer/extracted/bucheon_map.json").open(encoding="utf-8") as source:
+            scenario = json.load(source)
+        self.assertEqual(current.find_vehicle_path(scenario, "A.W", "C.E"), ["A-B:forward", "B-C:forward"])
+
+    def test_midblock_lane_settings_are_checked(self):
+        scenario = self.narrow_scenario("S")
+        for extra in ({"midblock_lanes": {"A-B:forward": 0}}, {"midblock_lanes": {"A-B:forward": 5}},
+                      {"midblock_lanes": {"missing": 2}}, {"turn_bay_m": 5}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                current.load_scenario({**scenario, **extra})
+        with self.assertRaises(ValueError):
+            simulate_for_web({"rows": 1, "cols": 1, "vehicles": [], "edge_lanes": {"W0:in": ["S"]},
+                              "midblock_lanes": {"W0:in": 1}}, 1)
+
+    def test_exact_dp_search_limit_can_be_raised(self):
+        for case in ("arterial__minimal", "complex__minimal"):
+            scenario = self.scenario(case)
+            for control in ({"policy": "dp_exact", "durations": [1] * 4}, {**scenario["control"], "policy": "dp_exact"}):
+                with self.subTest(case=case, control=control), patch("geo_engine.algorithms.dp_exact.transition_limit",
+                                                                     lambda size, scale=1: scale // 100 * 10 ** 6):
+                    entry = {**scenario, "control": control}
+                    low = compare_for_web(entry, 48, policies=["dp_exact"])["dp_exact"]
+                    high = compare_for_web({**entry, "dp_search_scale": 100}, 48, policies=["dp_exact"])["dp_exact"]
+                    self.assertIn("탐색 한도", low["planning_error"])
+                    self.assertTrue(high["complete"])
+        for scale in (0, 101, 1.5, True):
+            with self.subTest(scale=scale), self.assertRaises(ValueError):
+                simulate_for_web({**self.scenario("arterial__minimal"), "dp_search_scale": scale}, 1)
 
     def test_max_pressure_example_retains_its_downstream_capacity_effect(self):
         scenario = json.loads((ROOT / "max_pressure_example.json").read_bytes())

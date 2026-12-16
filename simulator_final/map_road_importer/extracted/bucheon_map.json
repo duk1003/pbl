@@ -623,6 +623,29 @@
       "SR"
     ]
   },
+  "midblock_lanes": {
+    "A-B:forward": 2,
+    "A-B:backward": 2,
+    "A-D:forward": 2,
+    "A-D:backward": 2,
+    "B-C:forward": 2,
+    "B-C:backward": 2,
+    "B-E:forward": 5,
+    "B-E:backward": 5,
+    "C-F:forward": 2,
+    "C-F:backward": 2,
+    "D-E:forward": 2,
+    "D-E:backward": 2,
+    "A.N:in": 2,
+    "A.W:in": 2,
+    "B.N:in": 5,
+    "C.E:in": 2,
+    "C.N:in": 2,
+    "D.S:in": 2,
+    "D.W:in": 2,
+    "E.S:in": 5,
+    "F.S:in": 2
+  },
   "control": {
     "policy": "bucheon_tod",
     "start_time": "08:00"

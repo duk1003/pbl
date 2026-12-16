@@ -3,13 +3,16 @@ from . import dp_approx, dp_exact, dp_greedy
 
 if "." in __package__:
     from ..clearance import green_index, is_all_red, next_green_tick
+    from ..headway import remaining_headway
 else:
     from clearance import green_index, is_all_red, next_green_tick
+    from headway import remaining_headway
 
 
 class NetworkDP:
     def __init__(self, sim, deadline):
         self.sim = sim
+        self.search_scale = sim.control.search_scale
         self.deadline = (deadline or 10000) if sim.control.policy == "dp_exact" else None
         self.plan = {}
         self.blocks = hasattr(sim.control, "block")
@@ -32,7 +35,7 @@ class NetworkDP:
     def save(self):
         s = self.sim
         return (s.tick, tuple(s.pending), tuple(s.arrivals), self.extra_state(),
-                self.signals().copy(), [tuple(lane.vehicles) for lane in self.lanes],
+                self.signals().copy(), [(tuple(lane.vehicles), lane.free_at) for lane in self.lanes],
                 [(v.progression, v.queued_since, v.entered_at, v.arrived_at) for v in self.vehicles])
 
     def restore(self, state):
@@ -49,9 +52,10 @@ class NetworkDP:
         s.pending.clear()
         s.pending.extend(pending)
         s.arrivals[:] = arrived
-        for lane, queue in zip(self.lanes, queues):
+        for lane, (queue, free_at) in zip(self.lanes, queues):
             lane.vehicles.clear()
             lane.vehicles.extend(queue)
+            lane.free_at = free_at
         for v, record in zip(self.vehicles, records):
             v.progression, v.queued_since, v.entered_at, v.arrived_at = record
 
@@ -65,7 +69,7 @@ class NetworkDP:
                            if end > green_index(s.tick))
         queues = tuple(tuple((v.input_order, v.progression, v.queued_since) for v in lane.vehicles)
                        for lane in self.lanes)
-        return active, queues
+        return active, queues, tuple(remaining_headway(lane.free_at, s.tick) for lane in self.lanes)
 
     def ranked_phases(self, node):
         control = self.sim.control
@@ -74,9 +78,9 @@ class NetworkDP:
             for i, edge in enumerate(node.inward_edges):
                 if edge is None:
                     continue
-                queues = [lane.vehicles for lane in edge.lanes if lane.vehicles]
-                count = sum(1 for _ in control.projected_crossings(node, i, queues, self.sim.tick))
-                oldest = min((q[0].queued_since for q in queues), default=float("inf"))
+                lanes = [lane for lane in edge.lanes if lane.vehicles]
+                count = sum(1 for _ in control.projected_crossings(node, i, lanes, self.sim.tick))
+                oldest = min((lane.vehicles[0].queued_since for lane in lanes), default=float("inf"))
                 scores.append((-count, oldest, i))
             return [i for _, _, i in sorted(scores)] or [0]
         counts = [0] * 4
@@ -144,7 +148,7 @@ class NetworkDP:
         transitions = 0
         # Bound peak storage and work independently of the simulation deadline.
         state_size = len(self.vehicles) + len(self.lanes) + 1
-        transition_limit = dp_exact.transition_limit(state_size)
+        transition_limit = dp_exact.transition_limit(state_size, self.search_scale)
         try:
             while layer and next(iter(layer.values()))[1][0] < end:
                 following = {}
@@ -172,7 +176,7 @@ class NetworkDP:
                         key = self.key()
                         if key not in following or value < following[key][0]:
                             if exact:
-                                dp_exact.check_state_limit(following, state_size, len(history))
+                                dp_exact.check_state_limit(following, state_size, len(history), self.search_scale)
                             following[key] = value, self.save(), history
                 if not exact:
                     following = dp_approx.retain_states(following)
