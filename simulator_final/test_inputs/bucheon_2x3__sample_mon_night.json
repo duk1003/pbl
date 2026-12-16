@@ -1,0 +1,787 @@
+{
+  "rows": 2,
+  "cols": 3,
+  "layout": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "time_step": 1,
+  "lane_counts": {
+    "L": 1,
+    "S": 1,
+    "R": 1,
+    "LS": 0
+  },
+  "lane_capacity": [
+    5,
+    7,
+    4
+  ],
+  "pedestrians": false,
+  "bucheon_sites": {
+    "0,0": "A",
+    "0,1": "B",
+    "0,2": "C",
+    "1,0": "D",
+    "1,1": "E",
+    "1,2": "F"
+  },
+  "vehicles": [
+    {
+      "id": "mon_night-00001",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 0
+    },
+    {
+      "id": "mon_night-00002",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 1
+    },
+    {
+      "id": "mon_night-00003",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 4
+    },
+    {
+      "id": "mon_night-00004",
+      "start": "W1",
+      "destination": "S0",
+      "path": [],
+      "spawn_time": 6
+    },
+    {
+      "id": "mon_night-00005",
+      "start": "S2",
+      "destination": "S1",
+      "path": [
+        "1,2->1,1"
+      ],
+      "spawn_time": 6
+    },
+    {
+      "id": "mon_night-00006",
+      "start": "S2",
+      "destination": "W0",
+      "path": [
+        "1,2->0,2",
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 7
+    },
+    {
+      "id": "mon_night-00007",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 9
+    },
+    {
+      "id": "mon_night-00008",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 9
+    },
+    {
+      "id": "mon_night-00009",
+      "start": "W1",
+      "destination": "W0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 12
+    },
+    {
+      "id": "mon_night-00010",
+      "start": "W0",
+      "destination": "S1",
+      "path": [
+        "0,0->0,1",
+        "0,1->1,1"
+      ],
+      "spawn_time": 13
+    },
+    {
+      "id": "mon_night-00011",
+      "start": "S0",
+      "destination": "N0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 13
+    },
+    {
+      "id": "mon_night-00012",
+      "start": "W0",
+      "destination": "S1",
+      "path": [
+        "0,0->0,1",
+        "0,1->1,1"
+      ],
+      "spawn_time": 14
+    },
+    {
+      "id": "mon_night-00013",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 14
+    },
+    {
+      "id": "mon_night-00014",
+      "start": "W1",
+      "destination": "S1",
+      "path": [
+        "1,0->1,1"
+      ],
+      "spawn_time": 14
+    },
+    {
+      "id": "mon_night-00015",
+      "start": "S1",
+      "destination": "E1",
+      "path": [
+        "1,1->1,2"
+      ],
+      "spawn_time": 14
+    },
+    {
+      "id": "mon_night-00016",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 18
+    },
+    {
+      "id": "mon_night-00017",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 18
+    },
+    {
+      "id": "mon_night-00018",
+      "start": "S2",
+      "destination": "W1",
+      "path": [
+        "1,2->1,1",
+        "1,1->1,0"
+      ],
+      "spawn_time": 19
+    },
+    {
+      "id": "mon_night-00019",
+      "start": "S2",
+      "destination": "E1",
+      "path": [],
+      "spawn_time": 20
+    },
+    {
+      "id": "mon_night-00020",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 23
+    },
+    {
+      "id": "mon_night-00021",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 24
+    },
+    {
+      "id": "mon_night-00022",
+      "start": "W0",
+      "destination": "N0",
+      "path": [],
+      "spawn_time": 26
+    },
+    {
+      "id": "mon_night-00023",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 30
+    },
+    {
+      "id": "mon_night-00024",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 32
+    },
+    {
+      "id": "mon_night-00025",
+      "start": "S0",
+      "destination": "N0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 32
+    },
+    {
+      "id": "mon_night-00026",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 32
+    },
+    {
+      "id": "mon_night-00027",
+      "start": "S0",
+      "destination": "N0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 33
+    },
+    {
+      "id": "mon_night-00028",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 35
+    },
+    {
+      "id": "mon_night-00029",
+      "start": "S1",
+      "destination": "E0",
+      "path": [
+        "1,1->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 35
+    },
+    {
+      "id": "mon_night-00030",
+      "start": "S2",
+      "destination": "N2",
+      "path": [
+        "1,2->0,2"
+      ],
+      "spawn_time": 35
+    },
+    {
+      "id": "mon_night-00031",
+      "start": "W1",
+      "destination": "S0",
+      "path": [],
+      "spawn_time": 38
+    },
+    {
+      "id": "mon_night-00032",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 38
+    },
+    {
+      "id": "mon_night-00033",
+      "start": "N1",
+      "destination": "S0",
+      "path": [
+        "0,1->0,0",
+        "0,0->1,0"
+      ],
+      "spawn_time": 39
+    },
+    {
+      "id": "mon_night-00034",
+      "start": "N2",
+      "destination": "S2",
+      "path": [
+        "0,2->1,2"
+      ],
+      "spawn_time": 39
+    },
+    {
+      "id": "mon_night-00035",
+      "start": "N2",
+      "destination": "S2",
+      "path": [
+        "0,2->1,2"
+      ],
+      "spawn_time": 47
+    },
+    {
+      "id": "mon_night-00036",
+      "start": "S1",
+      "destination": "E1",
+      "path": [
+        "1,1->1,2"
+      ],
+      "spawn_time": 50
+    },
+    {
+      "id": "mon_night-00037",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 52
+    },
+    {
+      "id": "mon_night-00038",
+      "start": "S0",
+      "destination": "W1",
+      "path": [],
+      "spawn_time": 52
+    },
+    {
+      "id": "mon_night-00039",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 57
+    },
+    {
+      "id": "mon_night-00040",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 58
+    },
+    {
+      "id": "mon_night-00041",
+      "start": "S0",
+      "destination": "N0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 60
+    },
+    {
+      "id": "mon_night-00042",
+      "start": "W0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 63
+    },
+    {
+      "id": "mon_night-00043",
+      "start": "N2",
+      "destination": "S2",
+      "path": [
+        "0,2->1,2"
+      ],
+      "spawn_time": 63
+    },
+    {
+      "id": "mon_night-00044",
+      "start": "S0",
+      "destination": "N0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 63
+    },
+    {
+      "id": "mon_night-00045",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 66
+    },
+    {
+      "id": "mon_night-00046",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 67
+    },
+    {
+      "id": "mon_night-00047",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 69
+    },
+    {
+      "id": "mon_night-00048",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 72
+    },
+    {
+      "id": "mon_night-00049",
+      "start": "E0",
+      "destination": "S2",
+      "path": [
+        "0,2->1,2"
+      ],
+      "spawn_time": 73
+    },
+    {
+      "id": "mon_night-00050",
+      "start": "N2",
+      "destination": "S2",
+      "path": [
+        "0,2->1,2"
+      ],
+      "spawn_time": 75
+    },
+    {
+      "id": "mon_night-00051",
+      "start": "W1",
+      "destination": "S0",
+      "path": [],
+      "spawn_time": 77
+    },
+    {
+      "id": "mon_night-00052",
+      "start": "W1",
+      "destination": "E0",
+      "path": [
+        "1,0->1,1",
+        "1,1->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 77
+    },
+    {
+      "id": "mon_night-00053",
+      "start": "S2",
+      "destination": "N0",
+      "path": [
+        "1,2->0,2",
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 77
+    },
+    {
+      "id": "mon_night-00054",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 83
+    },
+    {
+      "id": "mon_night-00055",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 83
+    },
+    {
+      "id": "mon_night-00056",
+      "start": "S2",
+      "destination": "E1",
+      "path": [],
+      "spawn_time": 83
+    },
+    {
+      "id": "mon_night-00057",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 86
+    },
+    {
+      "id": "mon_night-00058",
+      "start": "S1",
+      "destination": "E1",
+      "path": [
+        "1,1->1,2"
+      ],
+      "spawn_time": 91
+    },
+    {
+      "id": "mon_night-00059",
+      "start": "N2",
+      "destination": "S1",
+      "path": [
+        "0,2->1,2",
+        "1,2->1,1"
+      ],
+      "spawn_time": 93
+    },
+    {
+      "id": "mon_night-00060",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 93
+    },
+    {
+      "id": "mon_night-00061",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 94
+    },
+    {
+      "id": "mon_night-00062",
+      "start": "S1",
+      "destination": "N2",
+      "path": [
+        "1,1->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 95
+    },
+    {
+      "id": "mon_night-00063",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 100
+    },
+    {
+      "id": "mon_night-00064",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 100
+    },
+    {
+      "id": "mon_night-00065",
+      "start": "N2",
+      "destination": "E0",
+      "path": [],
+      "spawn_time": 101
+    },
+    {
+      "id": "mon_night-00066",
+      "start": "S0",
+      "destination": "W0",
+      "path": [
+        "1,0->0,0"
+      ],
+      "spawn_time": 101
+    },
+    {
+      "id": "mon_night-00067",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 102
+    },
+    {
+      "id": "mon_night-00068",
+      "start": "W1",
+      "destination": "E1",
+      "path": [
+        "1,0->1,1",
+        "1,1->1,2"
+      ],
+      "spawn_time": 102
+    },
+    {
+      "id": "mon_night-00069",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 103
+    },
+    {
+      "id": "mon_night-00070",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 104
+    },
+    {
+      "id": "mon_night-00071",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 105
+    },
+    {
+      "id": "mon_night-00072",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 106
+    },
+    {
+      "id": "mon_night-00073",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 108
+    },
+    {
+      "id": "mon_night-00074",
+      "start": "N0",
+      "destination": "S0",
+      "path": [
+        "0,0->1,0"
+      ],
+      "spawn_time": 111
+    },
+    {
+      "id": "mon_night-00075",
+      "start": "N1",
+      "destination": "S1",
+      "path": [
+        "0,1->1,1"
+      ],
+      "spawn_time": 112
+    },
+    {
+      "id": "mon_night-00076",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 112
+    },
+    {
+      "id": "mon_night-00077",
+      "start": "S1",
+      "destination": "E1",
+      "path": [
+        "1,1->1,2"
+      ],
+      "spawn_time": 113
+    },
+    {
+      "id": "mon_night-00078",
+      "start": "W0",
+      "destination": "N2",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 114
+    },
+    {
+      "id": "mon_night-00079",
+      "start": "S1",
+      "destination": "E1",
+      "path": [
+        "1,1->1,2"
+      ],
+      "spawn_time": 116
+    },
+    {
+      "id": "mon_night-00080",
+      "start": "S1",
+      "destination": "N1",
+      "path": [
+        "1,1->0,1"
+      ],
+      "spawn_time": 118
+    }
+  ],
+  "test_case": {
+    "id": "bucheon_2x3__sample_mon_night",
+    "situation": "월요일 야간 합성 입력의 처음 120초입니다. 밤 시간 수요의 실제 자료 기반 경로 비중을 비교합니다.",
+    "source": "multi_traffic_simulator/bucheon/cases/mon_night.csv",
+    "bucheon_start_time": "22:00",
+    "recommended_max_steps": 480,
+    "network": "부천 A–F 여섯 교차로의 연결 관계를 단순화한 2×3 격자입니다. 위쪽은 도약로, 아래쪽은 계남로에 대응합니다.",
+    "vehicles": 80,
+    "last_spawn_s": 118
+  },
+  "control": {
+    "policy": "max_pressure",
+    "pattern": "combined_only",
+    "first": 3
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "rows": 1,
+  "cols": 3,
+  "layout": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "time_step": 1,
+  "lane_counts": {
+    "L": 1,
+    "S": 1,
+    "R": 1,
+    "LS": 0
+  },
+  "lane_capacity": [
+    5,
+    7,
+    4
+  ],
+  "pedestrians": false,
+  "vehicles": [
+    {
+      "id": "V0001",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 1
+    },
+    {
+      "id": "V0002",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 14
+    },
+    {
+      "id": "V0003",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 18
+    },
+    {
+      "id": "V0004",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 18
+    },
+    {
+      "id": "V0005",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 18
+    },
+    {
+      "id": "V0006",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 19
+    },
+    {
+      "id": "V0007",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 26
+    },
+    {
+      "id": "V0008",
+      "start": "S1",
+      "destination": "W0",
+      "path": [
+        "0,1->0,0"
+      ],
+      "spawn_time": 29
+    },
+    {
+      "id": "V0009",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 33
+    },
+    {
+      "id": "V0010",
+      "start": "W0",
+      "destination": "S2",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 36
+    },
+    {
+      "id": "V0011",
+      "start": "W0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 39
+    },
+    {
+      "id": "V0012",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 48
+    },
+    {
+      "id": "V0013",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 60
+    },
+    {
+      "id": "V0014",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 68
+    },
+    {
+      "id": "V0015",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 76
+    },
+    {
+      "id": "V0016",
+      "start": "N0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 84
+    },
+    {
+      "id": "V0017",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 86
+    },
+    {
+      "id": "V0018",
+      "start": "W0",
+      "destination": "S2",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 88
+    },
+    {
+      "id": "V0019",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 90
+    },
+    {
+      "id": "V0020",
+      "start": "S1",
+      "destination": "W0",
+      "path": [
+        "0,1->0,0"
+      ],
+      "spawn_time": 94
+    },
+    {
+      "id": "V0021",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 96
+    },
+    {
+      "id": "V0022",
+      "start": "N1",
+      "destination": "S1",
+      "path": [],
+      "spawn_time": 98
+    },
+    {
+      "id": "V0023",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 101
+    },
+    {
+      "id": "V0024",
+      "start": "W0",
+      "destination": "S2",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 101
+    },
+    {
+      "id": "V0025",
+      "start": "E0",
+      "destination": "W0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 103
+    },
+    {
+      "id": "V0026",
+      "start": "S1",
+      "destination": "W0",
+      "path": [
+        "0,1->0,0"
+      ],
+      "spawn_time": 105
+    },
+    {
+      "id": "V0027",
+      "start": "S2",
+      "destination": "N2",
+      "path": [],
+      "spawn_time": 105
+    },
+    {
+      "id": "V0028",
+      "start": "E0",
+      "destination": "N0",
+      "path": [
+        "0,2->0,1",
+        "0,1->0,0"
+      ],
+      "spawn_time": 106
+    },
+    {
+      "id": "V0029",
+      "start": "S1",
+      "destination": "W0",
+      "path": [
+        "0,1->0,0"
+      ],
+      "spawn_time": 106
+    },
+    {
+      "id": "V0030",
+      "start": "S0",
+      "destination": "E0",
+      "path": [
+        "0,0->0,1",
+        "0,1->0,2"
+      ],
+      "spawn_time": 116
+    }
+  ],
+  "test_case": {
+    "id": "arterial__sparse__high",
+    "scenario_id": "arterial__sparse",
+    "demand_level": "high",
+    "situation": "한밤중처럼 차량이 2분 동안 드문드문 들어옵니다. 교차로를 비운 뒤에도 불필요하게 대기하는지 확인합니다.",
+    "source": "synthetic",
+    "seed": 20261314,
+    "recommended_max_steps": 240,
+    "windows": [
+      {
+        "start_s": 0,
+        "end_s_exclusive": 120,
+        "vehicles": 30,
+        "streams": [
+          "main",
+          "reverse",
+          "cross",
+          "left",
+          "merge",
+          "detour"
+        ]
+      }
+    ],
+    "network": "동서 간선도로를 따라 신호교차로 세 곳이 이어지고, 각 교차로에 남북 생활도로가 접속하는 구조입니다.",
+    "vehicles": 30,
+    "last_spawn_s": 116
+  },
+  "control": {
+    "policy": "max_pressure",
+    "pattern": "combined_only",
+    "first": 3
+  }
+}

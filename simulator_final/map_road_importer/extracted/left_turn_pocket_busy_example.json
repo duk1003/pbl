@@ -1,0 +1,622 @@
+{
+  "map_name": "차로 확장 혼잡 예제 · 직진 2차로와 좌회전 포켓",
+  "map_source": "합류와 대기열 확인을 위한 가상 도로망",
+  "time_step": 1,
+  "max_steps": 180,
+  "spillback_watch": {
+    "upstream": "A:forward",
+    "downstream": "B:forward",
+    "destination_edge": "north:out"
+  },
+  "geographic": {
+    "nodes": {
+      "1": [
+        37.5115,
+        126.7563
+      ],
+      "M": [
+        37.5115,
+        126.7573
+      ],
+      "2": [
+        37.5115,
+        126.75765
+      ]
+    },
+    "roads": [
+      {
+        "id": "A",
+        "from": "1",
+        "to": "M",
+        "shape": [
+          [
+            37.5115,
+            126.7563
+          ],
+          [
+            37.5115,
+            126.7573
+          ]
+        ],
+        "oneway": 1,
+        "estimated_speed_kph": 30
+      },
+      {
+        "id": "B",
+        "from": "M",
+        "to": "2",
+        "shape": [
+          [
+            37.5115,
+            126.7573
+          ],
+          [
+            37.5115,
+            126.75765
+          ]
+        ],
+        "oneway": 1,
+        "estimated_speed_kph": 30
+      }
+    ],
+    "ports": {
+      "west": {
+        "node": "1",
+        "shape": [
+          [
+            37.5115,
+            126.7563
+          ],
+          [
+            37.5115,
+            126.7559
+          ]
+        ],
+        "exit": false
+      },
+      "east": {
+        "node": "2",
+        "shape": [
+          [
+            37.5115,
+            126.75765
+          ],
+          [
+            37.5115,
+            126.75805
+          ]
+        ],
+        "enter": false
+      },
+      "north": {
+        "node": "2",
+        "shape": [
+          [
+            37.5115,
+            126.75765
+          ],
+          [
+            37.51182,
+            126.75765
+          ]
+        ],
+        "enter": false
+      }
+    },
+    "signalized_nodes": [
+      "1",
+      "2"
+    ],
+    "lane_transition_nodes": [
+      "M"
+    ],
+    "place_labels": {
+      "교차로 1": [
+        37.51155,
+        126.7563
+      ],
+      "좌회전 차로 시작": [
+        37.51155,
+        126.7573
+      ],
+      "교차로 2": [
+        37.51155,
+        126.75765
+      ]
+    }
+  },
+  "edge_lanes": {
+    "west:in": [
+      "S",
+      "S"
+    ],
+    "A:forward": [
+      "S",
+      "S"
+    ],
+    "B:forward": [
+      "L",
+      "S",
+      "S"
+    ],
+    "east:out": [
+      "S",
+      "S"
+    ],
+    "north:out": [
+      "L"
+    ]
+  },
+  "edge_capacities": {
+    "B:forward": [
+      5,
+      5,
+      5
+    ]
+  },
+  "intersections": {
+    "1": {
+      "patterns": [
+        [
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false
+          ]
+        ]
+      ],
+      "durations": [
+        1
+      ]
+    },
+    "2": {
+      "patterns": [
+        [
+          [
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ]
+      ],
+      "durations": [
+        30,
+        20
+      ]
+    }
+  },
+  "vehicles": [
+    {
+      "id": "V01",
+      "spawn_time": 0,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V02",
+      "spawn_time": 0,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V03",
+      "spawn_time": 0,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V04",
+      "spawn_time": 0,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V05",
+      "spawn_time": 0,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V06",
+      "spawn_time": 0,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V07",
+      "spawn_time": 1,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V08",
+      "spawn_time": 1,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V09",
+      "spawn_time": 2,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V10",
+      "spawn_time": 2,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V11",
+      "spawn_time": 3,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V12",
+      "spawn_time": 3,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V13",
+      "spawn_time": 4,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V14",
+      "spawn_time": 4,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V15",
+      "spawn_time": 5,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V16",
+      "spawn_time": 5,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V17",
+      "spawn_time": 6,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V18",
+      "spawn_time": 6,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V19",
+      "spawn_time": 7,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V20",
+      "spawn_time": 7,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V21",
+      "spawn_time": 8,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V22",
+      "spawn_time": 8,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V23",
+      "spawn_time": 9,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V24",
+      "spawn_time": 9,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V25",
+      "spawn_time": 10,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V26",
+      "spawn_time": 10,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V27",
+      "spawn_time": 11,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V28",
+      "spawn_time": 11,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V29",
+      "spawn_time": 12,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V30",
+      "spawn_time": 12,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V31",
+      "spawn_time": 13,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V32",
+      "spawn_time": 13,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V33",
+      "spawn_time": 14,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V34",
+      "spawn_time": 14,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V35",
+      "spawn_time": 15,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V36",
+      "spawn_time": 15,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V37",
+      "spawn_time": 16,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V38",
+      "spawn_time": 16,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V39",
+      "spawn_time": 17,
+      "start": "west",
+      "destination": "east",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    },
+    {
+      "id": "V40",
+      "spawn_time": 17,
+      "start": "west",
+      "destination": "north",
+      "path": [
+        "A:forward",
+        "B:forward"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "map_name": "차로 확장 예제 · 직진 1차로와 좌회전 포켓",
+  "map_source": "합류와 대기열 확인을 위한 가상 도로망",
+  "time_step": 1,
+  "max_steps": 100,
+  "geographic": {
+    "nodes": {
+      "1": [37.5115, 126.7563],
+      "M": [37.5115, 126.7573],
+      "2": [37.5115, 126.75765]
+    },
+    "roads": [
+      {
+        "id": "A",
+        "from": "1",
+        "to": "M",
+        "shape": [[37.5115, 126.7563], [37.5115, 126.7573]],
+        "oneway": 1,
+        "estimated_speed_kph": 30
+      },
+      {
+        "id": "B",
+        "from": "M",
+        "to": "2",
+        "shape": [[37.5115, 126.7573], [37.5115, 126.75765]],
+        "oneway": 1,
+        "estimated_speed_kph": 30
+      }
+    ],
+    "ports": {
+      "west": {
+        "node": "1",
+        "shape": [[37.5115, 126.7563], [37.5115, 126.7559]],
+        "exit": false
+      },
+      "east": {
+        "node": "2",
+        "shape": [[37.5115, 126.75765], [37.5115, 126.75805]],
+        "enter": false
+      },
+      "north": {
+        "node": "2",
+        "shape": [[37.5115, 126.75765], [37.51182, 126.75765]],
+        "enter": false
+      }
+    },
+    "signalized_nodes": ["1", "2"],
+    "lane_transition_nodes": ["M"],
+    "place_labels": {
+      "교차로 1": [37.51155, 126.7563],
+      "좌회전 차로 시작": [37.51155, 126.7573],
+      "교차로 2": [37.51155, 126.75765]
+    }
+  },
+  "edge_lanes": {
+    "west:in": ["S"],
+    "A:forward": ["S"],
+    "B:forward": ["L", "S"],
+    "east:out": ["S"],
+    "north:out": ["L"]
+  },
+  "edge_capacities": {
+    "B:forward": [5, 5, 5]
+  },
+  "intersections": {
+    "1": {
+      "patterns": [[[false, false, false], [false, true, false]]],
+      "durations": [1]
+    },
+    "2": {
+      "patterns": [
+        [[false, true, false], [false, false, false], [false, false, false]],
+        [[true, false, false], [false, false, false], [false, false, false]]
+      ],
+      "durations": [30, 20]
+    }
+  },
+  "vehicles": [
+    {"id": "V01", "spawn_time": 0, "start": "west", "destination": "north", "path": ["A:forward", "B:forward"]},
+    {"id": "V02", "spawn_time": 0, "start": "west", "destination": "north", "path": ["A:forward", "B:forward"]},
+    {"id": "V03", "spawn_time": 0, "start": "west", "destination": "north", "path": ["A:forward", "B:forward"]},
+    {"id": "V04", "spawn_time": 0, "start": "west", "destination": "north", "path": ["A:forward", "B:forward"]},
+    {"id": "V05", "spawn_time": 0, "start": "west", "destination": "north", "path": ["A:forward", "B:forward"]},
+    {"id": "V06", "spawn_time": 0, "start": "west", "destination": "north", "path": ["A:forward", "B:forward"]},
+    {"id": "V07", "spawn_time": 1, "start": "west", "destination": "east", "path": ["A:forward", "B:forward"]},
+    {"id": "V08", "spawn_time": 1, "start": "west", "destination": "east", "path": ["A:forward", "B:forward"]}
+  ]
+}
